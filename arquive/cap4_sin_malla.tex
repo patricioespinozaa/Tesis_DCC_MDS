@@ -1,0 +1,1078 @@
+% ============================================================
+%  Capítulo: Pipeline sin acceso a la malla (triangulación multivista)
+%  Fuentes: docs/pipeline_sin_malla.md, docs/implementacion_pipeline_sin_malla.md,
+%  docs/implementacion_pipeline_experiments.md, docs/diagnostico_conditioning_axis.md,
+%  docs/experimentos_pipeline_sin_malla.md, docs/reporte_resultados_sin_malla.md,
+%  results/experiments_{26_08,27_08,15_09,22_09}_2026, results/diagnostics/.
+%  Las tablas extensas de resultados viven en cap4_tablas.tex (generado desde los CSV).
+% ============================================================
+
+\chapter{Estimación de simetrías sin acceso a la malla: triangulación multivista}
+\label{cap:sin_malla}
+\label{chap:sin_malla}
+
+% Este capítulo nombra muchos archivos y funciones en \texttt, que no admiten
+% corte de línea; \sloppy evita que se salgan del margen (solo en este capítulo).
+\begingroup
+\sloppy
+
+Este capítulo documenta una segunda línea de trabajo, desarrollada en paralelo
+al pipeline de los capítulos anteriores: estimar el eje o el plano de simetría
+\emph{sin usar la malla del objeto en ningún paso de la estimación}. Los puntos
+2D que Molmo2 marca en cada vista se combinan geométricamente entre vistas
+calibradas (triangulación), y la malla se usa únicamente para evaluar.
+
+El capítulo es deliberadamente exhaustivo: registra cada decisión de diseño,
+cada filtro aplicado a los datos, cada experimento (incluidos los exploratorios
+y los que no se llegaron a correr a escala completa), los errores de
+implementación encontrados y cómo se corrigieron, y un análisis de por qué cada
+métrica sube o baja. Su objetivo es permitir una revisión completa del trabajo,
+no solo presentar el resultado final.
+
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!50,
+  title={\bfseries Resumen de hallazgos del capítulo}, fonttitle=\small]
+\begin{enumerate}
+  \item \textbf{Eje: el pipeline sin malla rinde al nivel del azar.} Una
+        dirección uniforme al azar obtiene, analíticamente, error medio
+        $57.30°$ y AUC $0.0997$. El mejor baseline (\texttt{axis\_v05\_1},
+        $n_v=26$) obtiene $57.36°$ y $0.104$. Trece de los catorce prompts con
+        baseline son indistinguibles del azar o peores.
+  \item \textbf{Mecanismo identificado.} Los ejes de referencia están
+        orientados al azar, todas las cámaras miran al origen con ``arriba''
+        $=+Y$, y Molmo2 marca mayoritariamente la columna central de la imagen
+        ($x\approx 500$). La triangulación de esos puntos devuelve el eje
+        vertical del render, no el del objeto.
+  \item \textbf{Única señal sobre el azar en eje:} \texttt{axis\_v08}, el prompt
+        diseñado contra el colapso al centro (error $55.5°$, $z=-3.6$).
+  \item \textbf{Plano: los valores altos no son atribuibles todavía a Molmo2.}
+        Los planos de referencia están en la pose canónica de ShapeNet; en la
+        muestra local, un predictor que ignora la imagen (``siempre el plano
+        $X$'') obtiene $F1_{\text{ref}}=0.742$, más que el pipeline.
+  \item \textbf{Los prompts bilaterales son incompatibles con los estimadores
+        sin malla}, que suponen que los dos puntos de una vista están
+        \emph{sobre} el eje o la traza del plano.
+  \item \textbf{Ninguna ablación de triangulación mejora la tarea de fondo.}
+        EXP-F (gate con la malla real) mejora $F1_{\text{ref}}$ y precisión, pero
+        absteniéndose en cerca de un tercio de los objetos.
+  \item \textbf{Las métricas de plano excluyen a los objetos sin predicción}, lo
+        que sesga cualquier comparación entre configuraciones con distinta
+        cobertura.
+\end{enumerate}
+\end{tcolorbox}
+
+% ------------------------------------------------------------
+\section{Motivación y alcance}
+\label{sec:sm_motivacion}
+
+El pipeline de los capítulos anteriores convierte los puntos 2D de Molmo2 a 3D
+mediante \textit{ray casting} contra la malla original y ajusta el eje o plano
+sobre esos puntos 3D. Aunque Molmo2 nunca ve la malla, la predicción final sí
+depende de ella: la retroproyección es parte constitutiva del método de
+estimación, no solo de la evaluación. Esa fue la objeción central de un revisor
+del artículo enviado a ECCV 2026: \emph{``A 2D point defines a ray, not a 3D
+location, so this step cannot be applied to photographs alone without depth
+estimation or cross-view triangulation.''}
+
+\paragraph{Objetivo.} Sacar la malla completamente de la ruta de estimación. El
+eje o plano debe surgir solo de los puntos 2D de Molmo2 y de los parámetros de
+cámara, que ya son conocidos porque se generaron al renderizar. La malla queda
+reservada para la validación final (error angular contra la referencia,
+SDE$_{\text{ref}}$, $F1_{\text{ref}}$).
+
+\paragraph{Por qué no basta comparar en 2D.} Se descartó explícitamente
+comparar la traza 2D predicha con la proyección 2D de la referencia en una sola
+vista: bajo proyección, una vista es consistente con una familia completa de
+interpretaciones 3D distintas (ambigüedad de retroproyección). La solución
+adoptada es combinar al menos dos vistas calibradas.
+
+\paragraph{Qué se reutiliza.} El renderizado (\texttt{ImagesGenerator/}) y la
+inferencia de Molmo2 (\texttt{MolmoPointing/}) se reutilizan sin cambios: el
+pipeline sin malla lee los mismos archivos \texttt{molmo\_multiview\_<ID>.json}.
+El pipeline con malla (\texttt{map\_to\_3d.py} + \texttt{estimate\_symmetry.py})
+se mantiene íntegro como punto de comparación; nada se eliminó.
+
+% ------------------------------------------------------------
+\section{Método}
+\label{sec:sm_metodo}
+
+\subsection{Rayos de cámara}
+
+Para cada vista $i$ se conocen $R_i$, $T_i$, el campo de visión ($60°$) y la
+resolución, leídos del \texttt{manifest.json} de cada objeto (no se asume un
+tamaño fijo). Cada punto de Molmo2 $(x, y)\in[0,1000]^2$ se convierte a
+coordenadas normalizadas de dispositivo y se retroproyecta como un rayo
+$\mathbf{r}(\lambda) = \mathbf{C}_i + \lambda\,\hat{\mathbf{u}}$, con
+$\mathbf{C}_i$ el centro de la cámara (misma convención que en la
+sección~\ref{sec:extraccion_vlm} y siguientes). A diferencia del pipeline con
+malla, el rayo nunca se intersecta con la superficie.
+
+\subsection{Eje: triangulación de planos de interpretación}
+\label{sec:sm_eje}
+
+\paragraph{Selección del par de puntos por vista.} De todos los puntos que
+devuelve una vista, independientemente de su \texttt{obj\_id}, se toma el par
+con mayor distancia euclidiana en píxeles (\texttt{widest\_pair}). Con
+exactamente dos puntos (Flujo A) el resultado es idéntico a usar los roles
+``arriba''/``abajo''; con más puntos (Flujo C, prompts \texttt{\_6pts}) se
+queda con el par más separado. Una vista con menos de dos puntos se descarta.
+
+\paragraph{Plano de interpretación.} Con los rayos $\hat{\mathbf{u}}_a$,
+$\hat{\mathbf{u}}_b$ de los dos puntos, el plano que contiene al centro de
+cámara y a ambos rayos tiene normal
+\begin{equation}
+  \hat{\mathbf{n}}_i = \frac{\hat{\mathbf{u}}_a \times \hat{\mathbf{u}}_b}
+                            {\|\hat{\mathbf{u}}_a \times \hat{\mathbf{u}}_b\|},
+  \label{eq:sm_interp}
+\end{equation}
+y la vista se descarta si $\|\hat{\mathbf{u}}_a \times \hat{\mathbf{u}}_b\| < 10^{-9}$
+(rayos casi paralelos). Si ambos puntos están sobre la proyección del eje, el
+eje 3D está contenido en ese plano.
+
+\paragraph{Triangulación.} Todo punto $\mathbf{X}$ del eje satisface
+$\hat{\mathbf{n}}_i\cdot(\mathbf{X}-\mathbf{C}_i)=0$ para cada vista válida.
+Apilando las $k\geq 2$ normales en $N\in\mathbb{R}^{k\times 3}$:
+\begin{itemize}
+  \item la dirección $\hat{\mathbf{d}}$ es el vector singular derecho de $N$
+        asociado al menor valor singular (el vector ``más ortogonal'' a todas
+        las normales), y
+  \item el punto de anclaje $\mathbf{p}$ es la solución de mínimos cuadrados de
+        $N\mathbf{p} = \mathbf{b}$, con $b_i=\hat{\mathbf{n}}_i\cdot\mathbf{C}_i$.
+\end{itemize}
+Se requieren al menos dos vistas válidas; por eso $n_v=1$ es estructuralmente
+imposible en este pipeline y no se evalúa. En el baseline, las normales de
+todas las combinaciones de tamaño e iluminación se agrupan en un único
+sistema; en las ablaciones se procesa cada combinación por separado y se
+conserva la que usa más vistas (en la práctica todas las corridas usan una sola
+combinación, 224~px y \textit{flat}, por lo que no hay diferencia).
+
+\paragraph{Por qué no se necesitan correspondencias entre vistas.} Un objeto con
+simetría de revolución se ve bilateralmente simétrico respecto de la
+proyección de su eje desde cualquier ángulo, así que no hace falta saber qué
+punto de una vista corresponde a cuál de otra: basta con que la recta 2D de cada
+vista aproxime la proyección del eje. Esta propiedad justificó el método, y a la
+vez es su supuesto crítico: \textbf{los dos puntos de cada vista deben estar
+sobre el eje}. El pipeline con malla tenía un modo \texttt{midpoint} para los
+prompts bilaterales (que marcan puntos a ambos lados del eje); el pipeline sin
+malla no tiene un equivalente, lo que resulta decisivo en los resultados
+(§\ref{sec:sm_res_eje}).
+
+\subsection{Plano: consolidación secuencial de candidatos}
+\label{sec:sm_plano}
+
+El plano es más difícil: la silueta de un objeto con simetría especular solo es
+bilateralmente simétrica en la imagen cuando la cámara mira desde una
+dirección contenida en el propio plano (vista ``de canto''). Desde otras
+direcciones, el heurístico del prompt deja de aproximar la traza real. Además,
+una sola recta 3D triangulada determina solo una dirección \emph{dentro} del
+plano; se necesita una segunda recta independiente para fijar la normal.
+
+El algoritmo implementado (\texttt{estimate\_plane\_no\_mesh} y
+\texttt{detect\_planes\_no\_mesh}) es:
+\begin{enumerate}
+  \item \textbf{Vistas válidas}: aquellas que contienen los dos roles fijos
+        \texttt{obj\_id}~1 y \texttt{obj\_id}~2 (no se usa \texttt{widest\_pair},
+        porque en los prompts bilaterales de plano los roles sí tienen un
+        significado geométrico). Se requieren al menos 4.
+  \item \textbf{Rectas por par de vistas}: para cada par de vistas válidas se
+        triangula una recta 3D con el procedimiento de la
+        sección~\ref{sec:sm_eje} restringido a esas dos vistas.
+  \item \textbf{Normales candidatas}: para cada par de rectas que no comparten
+        vistas, $\hat{\mathbf{n}} = \hat{\mathbf{d}}_a\times\hat{\mathbf{d}}_b$
+        normalizado; se descartan si $\|\hat{\mathbf{d}}_a\times\hat{\mathbf{d}}_b\|<10^{-6}$.
+  \item \textbf{Puntaje ``de canto''}: con $\hat{\mathbf{f}}_j$ la dirección del
+        eje óptico de la vista $j$, cada candidata recibe
+        $s(\hat{\mathbf{n}})=$ media de los $\max(2,\lfloor m/2\rfloor)$ menores
+        valores de $|\hat{\mathbf{f}}_j\cdot\hat{\mathbf{n}}|$ sobre las $m$
+        vistas válidas. Se elige la candidata de menor puntaje. Este puntaje no
+        usa la malla, solo las poses de cámara.
+  \item \textbf{Reajuste}: se consideran ``buenas'' las vistas con
+        $|\hat{\mathbf{f}}_j\cdot\hat{\mathbf{n}}| < 0.5$; si hay al menos dos
+        rectas formadas solo por vistas buenas, la normal se reestima como la
+        dirección más ortogonal a todas ellas (SVD). El origen del plano es el
+        promedio de los puntos de las rectas usadas.
+  \item \textbf{Consolidación multiplano}: se retiran del conjunto las vistas
+        buenas del plano aceptado y se repite el procedimiento hasta alcanzar
+        \texttt{max\_planes} planos, quedar con menos de 4 vistas, fallar el
+        ajuste, o encontrar una candidata a menos de $15°$ de un plano ya
+        aceptado (duplicado). El conjunto de datos contiene 692 objetos con un
+        plano de referencia, 152 con dos y 6 con tres.
+\end{enumerate}
+Las corridas de producción usan \texttt{max\_planes}$=3$, umbral de duplicado
+$15°$ y umbral ``de canto'' $0.5$. Estos tres valores estaban fijos en el código
+y solo se barrieron sobre la muestra de 30 objetos
+(§\ref{sec:sm_grilla}).
+
+\subsection{Filtros y criterios de descarte}
+\label{sec:sm_filtros}
+
+La Tabla~\ref{tab:sm_filtros} reúne todos los filtros que eliminan puntos,
+vistas, candidatos u objetos en algún punto del pipeline sin malla, desde el
+parseo de la salida de Molmo2 hasta la evaluación. Es la referencia para
+interpretar la cobertura ($N_{obj}$) de cada resultado.
+
+\begin{table}[htbp]
+\centering
+\caption{Filtros y criterios de descarte del pipeline sin malla, en el orden en
+que se aplican.}
+\label{tab:sm_filtros}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.3cm}p{6.2cm}p{3.2cm}p{3.6cm}}
+\toprule
+Etapa & Criterio & Valor & Efecto \\
+\midrule
+Parseo de Molmo2 & Grupos con menos de 4 tokens numéricos o índice de imagen fuera de rango & fijo & El punto se pierde sin aviso \\
+Selección de par (eje) & Vista con menos de 2 puntos & 2 & Vista descartada \\
+Selección de par (plano) & Vista sin \texttt{obj\_id} 1 o sin \texttt{obj\_id} 2 & roles fijos & Vista descartada \\
+Filtro fuera del objeto (opcional) & Punto sobre fondo blanco: los tres canales RGB del píxel $>250$ & umbral RGB 250 & Según política (abajo) \\
+\quad política \texttt{none} & No filtra & -- & Comportamiento de todas las corridas a escala completa \\
+\quad política \texttt{per\_point} & Elimina los puntos fuera del objeto; invalida la vista si quedan menos de 2 & \texttt{min\_points}=2 & Pérdida parcial \\
+\quad política \texttt{any} & Invalida la vista si \emph{algún} punto cae fuera & -- & La más agresiva \\
+\quad política \texttt{both} & Invalida la vista solo si \emph{todos} sus puntos caen fuera & -- & La más permisiva \\
+Plano de interpretación & $\|\hat{\mathbf{u}}_a\times\hat{\mathbf{u}}_b\|<10^{-9}$ & $10^{-9}$ & Vista descartada \\
+Mínimo de vistas & Eje: $\geq 2$ vistas válidas; plano: $\geq 4$ & 2 / 4 & Objeto sin predicción en ese $n_v$ \\
+Candidatas de normal & Rectas que comparten vista; producto cruz $<10^{-6}$ & $10^{-6}$ & Candidata descartada \\
+Vistas ``de canto'' & $|\hat{\mathbf{f}}\cdot\hat{\mathbf{n}}|<0.5$ para el reajuste & 0.5 & Vista excluida del reajuste \\
+Duplicados & Candidata a menos de $15°$ de un plano aceptado & $15°$ & Detiene la búsqueda \\
+Máximo de planos & \texttt{max\_planes} & 1 o 3 & Detiene la búsqueda \\
+Gate SDE (solo EXP-F) & SDE$_{\text{ref}}$ contra la malla real $>$ umbral, o NaN & 0.02 & Rechaza la candidata y detiene la búsqueda \\
+RANSAC 2D (solo EXP-C) & Distancia perpendicular a la recta 2D de consenso & 20 unidades Molmo, 200 iter., semilla 42 & Descarta puntos no colineales \\
+Evaluación (plano) & Par predicción--referencia con error angular $<15°$ & $15°$ & Define recall y precisión \\
+Evaluación (general) & Objeto sin predicción & -- & Eje: $90°$ imputado; plano multiplano: excluido \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Métricas}
+\label{sec:sm_metricas}
+
+\paragraph{Error angular, AUC y precisión.} Idénticos al pipeline con malla:
+$\varepsilon_\theta=\arccos(|\hat{\mathbf{d}}_{pred}\cdot\hat{\mathbf{d}}_{gt}|)\in[0°,90°]$,
+AUC integrada hasta $45°$ (todo error mayor cuenta como fallo total) y
+P@$\{5°,10°,15°\}$. En plano un-solo-plano se toma el mejor emparejamiento
+entre los planos de referencia.
+
+\paragraph{Error de traslación.} Distancia del \emph{punto de anclaje}
+predicho a la recta (o plano) de referencia, sin normalizar ($\bar{t}$) o
+normalizada por la diagonal de la caja delimitadora ($\bar{t}_n$). No es una
+distancia entre rectas: como la referencia pasa por el origen, que es también
+el punto al que miran todas las cámaras, un ancla cerca del centro del objeto
+tiene error bajo aunque la dirección sea incorrecta.
+
+\paragraph{Recall y precisión de planos.} Solo en modo multiplano
+(\texttt{evaluate\_plane\_multiset}): cada plano predicho se empareja de forma
+voraz con el plano de referencia aún libre de menor error angular, y cuenta
+como acierto si ese error es menor a $15°$. Recall $=$ aciertos / planos de
+referencia; precisión $=$ aciertos / planos predichos.
+
+\paragraph{SDE$_{\text{ref}}$.} Portada del repositorio de
+referencia~\cite{aguirre2026enhanced}: se muestrean 1.000 puntos sobre la
+superficie real (ponderados por área, semilla 0), se reflejan respecto del
+plano predicho (o se rotan $180°$ alrededor del eje predicho, extensión propia
+del proyecto) y se promedia la distancia \emph{al cuadrado} a la malla
+completa mediante un árbol AABB, sin normalizar. No usa la referencia.
+
+\paragraph{$F1_{\text{ref}}$.} Portada del mismo repositorio. Cada plano se
+representa como $[\hat{\mathbf{n}}, d]$ con $d=-\mathbf{o}\cdot\hat{\mathbf{n}}$;
+una predicción acierta si $\min(\|p-g\|,\|p+g\|)$ es menor que un umbral
+$\tau\in\{0.05, 0.10, 0.15, 0.20\}$. Los conteos TP/FP/FN se acumulan sobre
+todo el conjunto de datos (no por objeto) y el F1 final es el promedio sobre
+los cuatro umbrales. La variante voraz, fiel al original, cuenta un falso
+positivo por cada comparación predicción--referencia fallida, por lo que
+penaliza fuertemente la sobrepredicción de planos. La variante $F1^{H}_{\text{ref}}$
+usa asignación óptima (algoritmo húngaro). Es mucho más estricta que el recall a
+$15°$: un error de normal de $15°$ equivale a una distancia de 0.26 y no pasa
+ningún umbral; se necesitan menos de ${\sim}11.5°$ para el más laxo y menos de
+${\sim}3°$ para el más estricto, además de un desplazamiento $d$ parecido.
+
+\subsection{Población de cada métrica y cobertura}
+\label{sec:sm_cobertura}
+
+\texttt{Mapping/evaluate.py} trata de forma distinta a los objetos sin predicción:
+\begin{itemize}
+  \item \textbf{Eje y plano un-solo-plano}: las métricas angulares se calculan
+        sobre los 850 objetos, imputando $90°$ y precisión 0 a los faltantes; la
+        traslación y SDE$_{\text{ref}}$, solo sobre los que tienen predicción.
+  \item \textbf{Plano multiplano}: recall, precisión \emph{y} $F1_{\text{ref}}$ se
+        calculan solo sobre los objetos con predicción. Un objeto sin
+        predicción no suma falsos negativos.
+\end{itemize}
+La cobertura del pipeline de plano va del 19\% al 100\% según la configuración,
+por lo que las comparaciones directas están sesgadas: una configuración que
+se abstiene en los objetos difíciles mejora sus métricas. Para corregirlo en el
+análisis se definen
+\begin{equation}
+  R_{adj} = R\cdot\frac{N_{obj}}{850}, \qquad
+  F1_{adj} = \frac{2\,R_{adj}\,P}{R_{adj}+P},
+\end{equation}
+que cuentan cada objeto sin predicción como recall 0; la precisión no cambia.
+$F1_{\text{ref}}$ no puede ajustarse sin los conteos TP/FP/FN por umbral, que no
+se guardan en los CSV de resumen.
+
+\subsection{Referencias sin información}
+\label{sec:sm_azar}
+
+Para interpretar un error angular hace falta saber cuánto obtendría un
+predictor que no mira la imagen.
+
+\paragraph{Eje: dirección uniforme al azar.} Para una dirección uniforme en la
+esfera, el ángulo sin signo $\varphi\in[0°,90°]$ respecto de un eje fijo tiene
+densidad $\sin\varphi$. De ahí:
+\begin{align}
+  \mathbb{E}[\varphi] &= \int_0^{\pi/2}\varphi\sin\varphi\,d\varphi = 1\ \text{rad} = 57.30°,
+  \qquad \text{mediana} = 60°, \\
+  \sigma &= \sqrt{\pi-3}\ \text{rad} = 21.56°, \\
+  \text{P@}\theta &= 1-\cos\theta,
+  \qquad \text{AUC}_{45} = 1-\frac{\sin(\pi/4)}{\pi/4} = 0.0997.
+\end{align}
+Así, P@5°$=0.0038$, P@10°$=0.0152$ y P@15°$=0.0341$. Como los objetos sin
+predicción reciben $90°$, el valor esperado bajo azar para una fila con $N_{obj}$
+objetos predichos es $(N_{obj}\cdot 57.30 + (850-N_{obj})\cdot 90)/850$, y su error
+estándar $21.56\sqrt{N_{obj}}/850$. El estadístico $z$ de las tablas es la
+diferencia entre el error medio observado y ese valor esperado, dividida por el
+error estándar: $z<-2$ indica mejor que el azar y $z>2$, peor.
+
+\paragraph{Plano: predictores triviales.} Para plano se usan predictores que
+siempre devuelven el mismo conjunto de planos del mundo que pasan por el
+origen (``siempre $X$'', ``siempre $\{X,Z\}$'', etc.), evaluados con las mismas
+funciones de \texttt{evaluate.py}
+(\texttt{Pipeline\_Experiments/diagnostics/trivial\_baselines.py}). Su
+pertinencia se explica en la sección~\ref{sec:sm_orientacion}.
+
+% ------------------------------------------------------------
+\section{Prompts evaluados en el pipeline sin malla}
+\label{sec:sm_prompts}
+
+Todos los prompts se registran en \texttt{MolmoPointing/prompts\_registry.py}
+(pares \texttt{\_single}/\texttt{\_multi}). Los prompts \texttt{v00}--\texttt{v05}
+y sus versiones mejoradas \texttt{\_1} se describen en la
+sección~\ref{sec:extraccion_vlm} y en el Anexo. La Tabla~\ref{tab:sm_prompts_nuevos}
+resume las rondas posteriores, diseñadas a partir de los resultados de las
+anteriores.
+
+\begin{table}[htbp]
+\centering
+\caption{Prompts agregados después de la ronda v\_1 y motivación de cada uno.}
+\label{tab:sm_prompts_nuevos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.2cm}p{7.4cm}p{6.2cm}}
+\toprule
+Prompt & Qué pide a Molmo2 & Motivación \\
+\midrule
+\multicolumn{3}{l}{\textit{Ronda 2: a partir del ranking v00--v05\_1}} \\
+\texttt{axis\_v06} & Polos de \texttt{v04\_1} con una regla explícita de centro de curvatura para tapas redondeadas & Tapas redondeadas sin un punto de salida del eje bien definido \\
+\texttt{axis\_v07} & Corte más angosto (cuello o cintura) & Contraste controlado: inversión del ancla ``más ancha'' de \texttt{v02} \\
+\texttt{plane\_v06} & Costura de \texttt{v02} con restricción explícita de no bilateralidad y respaldo tipo \texttt{v04} & Reforzar la costura \\
+\texttt{plane\_v07} & Fórmula de punto medio de \texttt{v04\_1} anclada a la orientación propia del plano, no a la vertical de la imagen & Evitar suponer que el plano es vertical en la imagen \\
+\midrule
+\multicolumn{3}{l}{\textit{Ronda 3: seis puntos por vista}} \\
+\texttt{axis\_v06\_6pts} & \texttt{v06} con 6 puntos a lo largo del eje (polos y 4 intermedios), exigiendo que caigan dentro del objeto & Hipótesis de que más puntos mejorarían el condicionamiento (luego descartada, §\ref{sec:sm_diag_cond}) \\
+\texttt{plane\_v04\_1\_6pts} & \texttt{v04\_1} con 6 puntos medios a lo largo de la traza & Ídem \\
+\texttt{axis\_v07\_6pts}, \texttt{plane\_v05\_6pts} & Seis puntos con verificación explícita de colinealidad & Precursores de la ronda 4 \\
+\midrule
+\multicolumn{3}{l}{\textit{Ronda 4: contra el colapso al centro de la imagen}} \\
+\texttt{axis\_v08} & Polos, con un paso de geometría global, un paso por vista y la autoverificación ``si ambos puntos caen en $X\approx 500$, la cámara probablemente no mira de frente al eje'' & Respuesta directa al diagnóstico de colapso a $x\approx 500$ (§\ref{sec:sm_diag_centro}) \\
+\texttt{plane\_v08} & Costura con la verificación análoga & Ídem para plano \\
+\midrule
+\multicolumn{3}{l}{\textit{Ronda 5: estrategias de la literatura (solo eje)}} \\
+\texttt{axis\_lit2\_grid} & Grilla $5\times 5$ (A--E $\times$ 1--5) superpuesta al render; primero la celda, luego la coordenada fina & Grid overlay estilo MOKA~\cite{liu2024moka} \\
+\texttt{axis\_lit3\_cot} & Cadena de razonamiento estructurada: categoría del objeto, orientación global y definición de los polos antes de señalar & CoT estructurado~\cite{structuredcot2025} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Flujos B y C.} Solo se corrieron sobre el mejor prompt de cada tipo
+(\texttt{axis\_v05\_1}, \texttt{plane\_v04\_1}). En el Flujo C se detectó que,
+con la regla original ``hasta 3 puntos, menos si es lo único que se identifica
+con confianza'', Molmo2 devolvía exactamente 1 punto por vista cuando recibía
+varias imágenes en la misma llamada, lo que impide formar cualquier par. Se
+cambió la instrucción a ``exactamente 2 puntos'' (\texttt{FLOW\_C\_POINTS\_PER\_IMAGE}$=2$).
+Un diseño aún anterior, que pedía rastrear puntos con identidad persistente entre
+vistas, degeneró en patrones mecánicamente equiespaciados, el mismo fallo que
+reporta ZeroKey~\cite{gong2025zerokey}; por eso el Flujo C no promete identidad
+entre vistas.
+
+% ------------------------------------------------------------
+\section{Diseño experimental y ejecución}
+\label{sec:sm_diseno}
+
+\subsection{Condiciones}
+
+Todos los resultados a escala completa usan los 850 objetos de cada tipo,
+resolución 224~px, iluminación \textit{flat} y $n_v\in\{6, 14, 26\}$ ($n_v=1$
+no es triangulable). Cada combinación de prompt y variante se guarda con su propio
+identificador (\texttt{--experiment-id}), de modo que ninguna ablación modifica
+los archivos del baseline.
+
+\subsection{Ablaciones de triangulación}
+\label{sec:sm_ablaciones}
+
+Se implementaron seis variantes del estimador (Tabla~\ref{tab:sm_abl_def}),
+prototipadas en el sandbox y llevadas a escala en
+\texttt{Pipeline\_Experiments/triangulation\_variants/}. Todas leen los mismos
+puntos de Molmo2 y escriben el mismo esquema de salida, por lo que se evalúan
+con el mismo \texttt{evaluate.py} sin modificarlo.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablaciones del estimador sin malla.}
+\label{tab:sm_abl_def}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{1.4cm}p{7.6cm}p{4.2cm}p{1.8cm}p{1.2cm}}
+\toprule
+Variante & Mecanismo & Referencia & Aplica a & Malla \\
+\midrule
+EXP-A & SVD ponderado: el peso de cada vista es la separación en píxeles de su par (un par más separado da una normal menos sensible al ruido) & Bartoli y Sturm~\cite{bartoli2005structure} & eje, plano & no \\
+EXP-B & Desacopla ancla y dirección: la dirección es la misma SVD ponderada de EXP-A; el ancla es el punto de mínimos cuadrados más cercano a todos los rayos individuales & Wu et al.\ (2021), triangulación de pose de mano; instanciación propia & eje & no \\
+EXP-C & Selección del par por RANSAC 2D: recta de consenso entre los puntos de la vista y el par de inliers más separado; pesos uniformes & Recker et al.~\cite{recker2013statistical} & eje, plano & no \\
+EXP-D & Peso de EXP-A penalizado si algún punto está a menos del 10\% del borde de la imagen & AssemblyHands-X~\cite{assemblyhandsx2025} & eje, plano & no \\
+EXP-E & Ajuste sin pesos y luego 3 iteraciones de reponderación $w=\exp(-3\,r)$ con residuo $r=|\hat{\mathbf{n}}_i\cdot\hat{\mathbf{d}}|$ & Hess-Flores et al.; Zhang et al.~\cite{zhang2020iterative} & eje & no \\
+EXP-F & Consolidación del baseline, pero cada candidata se acepta solo si su SDE$_{\text{ref}}$ contra la malla real es $\leq 0.02$ (y no es NaN) & PRS-Net~\cite{gao2021prsnet} & plano & \textbf{sí} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+EXP-F es la única variante que usa la malla para predecir: rompe a propósito la
+premisa del capítulo como experimento controlado, motivado por la
+sobrepredicción de planos del baseline (${\sim}1.9$ planos predichos frente a
+${\sim}1.18$ reales con 14 vistas).
+
+\subsection{Experimentos exploratorios sobre una muestra de 30 objetos}
+\label{sec:sm_sandbox}
+
+Antes de escalar, las ideas se probaron en notebooks autocontenidos
+(\texttt{Experiments/sandbox\_*.ipynb}) sobre 30 objetos por tipo. \textbf{La
+muestra no es aleatoria}: se seleccionó estratificada por el desempeño del
+propio pipeline (10 objetos ``buenos'', 10 ``medios'' y 10 ``malos'' según
+\texttt{axis\_v06\_nomesh} y \texttt{plane\_v04\_1\_nomesh}), lo que la hace útil
+para inspección cualitativa pero no representativa. En la muestra se probaron:
+\begin{itemize}
+  \item las seis ablaciones (\texttt{sandbox\_pipeline\_server\_final.ipynb} §11--12;
+        el notebook \texttt{\_extended} define el mismo código pero nunca se
+        ejecutó: sus celdas de comparación no tienen resultados guardados);
+  \item un barrido en grilla de hiperparámetros de plano (§13 del notebook,
+        sección~\ref{sec:sm_grilla});
+  \item las políticas de filtrado de vistas \texttt{none}/\texttt{any}/\texttt{both}
+        (§14 del notebook);
+  \item tres propuestas de la literatura, \textbf{simuladas} (no ejecutadas con
+        Molmo2) mediante cotas superiores e inferiores
+        (\texttt{sandbox\_literatura.ipynb}): selección entre candidatos (EXP-LIT-1),
+        grilla superpuesta (EXP-LIT-2) y CoT estructurado (EXP-LIT-3).
+\end{itemize}
+Sus resultados y su relación con los de escala completa se analizan en la
+sección~\ref{sec:sm_sandbox_vs}.
+
+\subsection{Corridas a escala completa}
+
+\begin{table}[htbp]
+\centering
+\caption{Corridas del pipeline sin malla presentes en \texttt{results/}.}
+\label{tab:sm_corridas}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{4.9cm}p{7.2cm}p{4.7cm}}
+\toprule
+Carpeta & Contenido & Uso en este capítulo \\
+\midrule
+\texttt{experiments\_26\_08\_2026} & Baseline de 12 prompts (v00--v05\_1) & Subconjunto exacto de las siguientes (0 celdas distintas) \\
+\texttt{experiments\_27\_08\_2026} & Baseline de 14 prompts (+ \texttt{v06}, \texttt{v07}) y un ranking & Ídem; la carpeta \texttt{\_v2} es una copia byte a byte \\
+\texttt{experiments\_15\_09\_2026} & Barrido \texttt{full\_sweep.yaml}: EXP-A..F sobre los prompts descubiertos automáticamente, más los baselines & \textbf{Fuente definitiva de eje} \\
+\texttt{experiments\_22\_09\_2026} & Re-corrida \texttt{plane\_maxplanes3\_rerun.yaml}: EXP-A/C/D en modo multiplano y re-evaluación con SDE$_{\text{ref}}$/$F1_{\text{ref}}$ & \textbf{Fuente definitiva de plano} \\
+\texttt{diagnostics/} & Colapso al centro (eje y plano) y razones de predicciones faltantes & §\ref{sec:sm_diagnosticos} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Barrido \texttt{full\_sweep.yaml}.} Descubre automáticamente todos los
+identificadores con archivos \texttt{molmo\_multiview\_<ID>.json} (22 de eje y 20 de
+plano tras deduplicar), aplica EXP-A..E (\texttt{max\_planes}$=1$) y EXP-F
+(\texttt{max\_planes}$=3$, gate 0.02), ejecuta el diagnóstico de centrado y evalúa
+sin métricas de referencia (desactivadas por costo). El auditor
+\texttt{audit\_results.py} reportó 190 combinaciones, 164 con algún objeto sin
+predicción; el faltante es idéntico entre EXP-A..E de un mismo prompt (comparten
+el requisito de al menos dos vistas válidas) y mayor en EXP-F.
+
+\paragraph{Re-corrida \texttt{plane\_maxplanes3\_rerun.yaml}.} El barrido anterior
+dejó a EXP-A/C/D de plano en modo un-solo-plano, mientras que el baseline de plano
+es siempre multiplano; ambos modos no comparten ninguna columna de métrica, así que
+no eran comparables. Esta re-corrida, restringida a \texttt{plane\_sym} (para no
+generar identificadores duplicados de eje), ejecuta EXP-A/C/D con
+\texttt{max\_planes}$=3$ y re-evalúa EXP-A/C/D/F con SDE$_{\text{ref}}$ y
+$F1_{\text{ref}}$. Una prueba sobre 20 objetos midió unos 1.6~s por objeto y
+variante en la consolidación multiplano.
+
+\subsection{Errores detectados y correcciones}
+\label{sec:sm_errores}
+
+\begin{enumerate}
+  \item \textbf{Gate de EXP-F aceptaba planos con SDE$_{\text{ref}}$ NaN.} Algunas
+        mallas de ShapeNet tienen triángulos de área cero, para los cuales
+        \texttt{gpytoolbox} devuelve NaN. La condición \texttt{real\_sde > sde\_gate}
+        es falsa para NaN, así que el plano \emph{pasaba} el gate. Se corrigió a
+        \texttt{not isfinite(real\_sde) or real\_sde > sde\_gate} y se recalculó
+        todo con \texttt{overwrite: true}.
+  \item \textbf{Identificadores duplicados.} Varios prompts estaban guardados dos
+        veces (\texttt{<X>} y \texttt{<X>\_nomesh}) con los mismos puntos, solo para
+        no pisar resultados del pipeline con malla. Sin deduplicar, cada ablación se
+        calculaba dos veces (34 identificadores de plano en vez de 17). Se agregó una
+        regla que descarta \texttt{<X>\_nomesh} si existe \texttt{<X>}.
+        \texttt{axis\_v06\_nomesh\_filtered} y \texttt{plane\_v04\_1\_nomesh\_filtered}
+        resultaron ser también duplicados (métricas idénticas hasta el último
+        dígito); aún no están en la regla.
+  \item \textbf{Comparación no válida de EXP-A/C/D en plano}, descrita arriba y
+        resuelta con la re-corrida.
+  \item \textbf{Causa de las predicciones faltantes.} Para distinguir errores de
+        código de escasez real de datos se agregó un gancho \texttt{on\_error} a
+        \texttt{process\_object} y el script \texttt{diagnose\_missing\_reason.py}.
+        En el peor caso (\texttt{plane\_v04\_1\_flowC} + EXP-F, 604 objetos, 2.415
+        intentos) todas las fallas fueron ``cero planos aceptados'' y ninguna
+        excepción inesperada.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Resultados: simetría axial}
+\label{sec:sm_res_eje}
+
+\input{cap4_tablas.tex}
+
+\subsection{El baseline frente al azar}
+
+La Tabla~\ref{tab:sm_axis_base} muestra que el mejor error medio
+(\texttt{axis\_v05\_1}, $n_v=26$: $57.36°$, AUC $0.104$, P@10° $0.013$) coincide con
+el de una dirección al azar ($57.30°$, $0.0997$, $0.0152$). Ninguna fila con
+baseline propio está significativamente por debajo del azar salvo
+\texttt{axis\_v02\_1} con 26 vistas ($z=-2.84$), y solo porque se abstiene en el
+32\% de los objetos: su error medio total ($66.1°$) es peor que el azar. Diez filas
+son significativamente \emph{peores} que el azar, todas de prompts bilaterales.
+Entre los prompts sin baseline propio (Tabla~\ref{tab:sm_axis_proxy}),
+\texttt{axis\_v08} es el único claramente mejor que el azar ($55.51°$, $z=-3.55$,
+P@5° $=0.014$, 3.8 veces el azar) y la señal se diluye con más vistas
+($z=-2.42$ con 14 y $-1.36$ con 26).
+
+\subsection{Por qué sube o baja cada prompt}
+
+\begin{table}[htbp]
+\centering
+\caption{Interpretación por prompt de los resultados de eje. El porcentaje de
+centrado es la fracción de puntos no cenitales en $|x-500|<30$
+(Tabla~\ref{tab:sm_centerbias}).}
+\label{tab:sm_axis_porque}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.3cm}p{3.4cm}p{3.2cm}p{8.4cm}}
+\toprule
+Prompt & Qué pide & Resultado & Explicación \\
+\midrule
+\texttt{v00} & 2 puntos sobre el eje proyectado & $59$--$62°$, $\approx$ azar & ${\sim}52\%$ centrado. Sin saber hacia dónde apunta el eje del objeto, ``el eje en la imagen'' se vuelve la vertical de la imagen y la triangulación devuelve $+Y$ \\
+\texttt{v00\_1} & + separación arriba/abajo y definición de línea central & $57.8$--$59.6°$, $\approx$ azar; peor traslación & La definición de línea central lleva el centrado a 77--80\%. Todas las vistas generan planos de interpretación que contienen la misma vertical, el sistema del ancla queda casi degenerado y el error de traslación sube ($0.56$--$0.97$) \\
+\texttt{v01}, \texttt{v01\_1} & Par bilateral izquierda/derecha & $59.9$--$60.7°$, peor que azar ($z$ hasta $+3.7$) & El par rodea al eje en vez de estar sobre él: la recta que lo une es perpendicular a la proyección del eje. Sin modo \texttt{midpoint}, el estimador recupera algo perpendicular. Traslación buena porque el par rodea el centro \\
+\texttt{v02} & Extremos de la silueta más ancha & $60.5$--$62.4°$, peor que azar & Misma incompatibilidad, más marcada: izquierda y derecha son perpendiculares al eje por construcción \\
+\texttt{v02\_1} & Puntos medios sobre la línea central & $63.6$--$66.1°$; cobertura 68--80\% & Vuelve a la vertical (66--70\% centrado) y pierde entre 170 y 270 objetos, imputados a $90°$ \\
+\texttt{v03}, \texttt{v03\_1} & Pares de elementos estructurales & $59.4$--$62.2°$, peor que azar con 26 vistas & Pares bilaterales: misma incompatibilidad que \texttt{v01} \\
+\texttt{v04}, \texttt{v04\_1} & Polos del eje & $57.7$--$59.4°$, $\approx$ azar & 39--47\% centrado \\
+\texttt{v05}, \texttt{v05\_1} & Línea central, mitades superior e inferior & $57.4$--$58.9°$ (mejores crudos), $\approx$ azar & Los más centrados (63--86\%): colapso a $+Y$ casi total. ``Mejores'' solo por quedar más cerca de $57.3°$ que los bilaterales. Traslación mala ($0.40$--$1.30$) \\
+\texttt{v06} & Polos + centro de curvatura & $57.4$--$58.9°$, $\approx$ azar & 43--45\% centrado \\
+\texttt{v07} & Corte más angosto & $70$--$72°$ & Cobertura del 58--59\%; sobre los predichos, $\approx$ azar \\
+\texttt{v08} & Polos + autoverificación anti-centrado & $55.5°$, $z=-3.6$ & El único sobre el azar y el único diseñado contra el colapso: 18--20\% centrado \\
+\texttt{v05\_1\_flowB} & \texttt{v05\_1} + descripción previa & $\approx$ \texttt{v05\_1} & La descripción aumenta el centrado (91\% con 26 vistas); no aporta \\
+\texttt{v05\_1\_flowC} & Descripción + pista, sin identidad & $76$--$83°$; cobertura 20--44\% & Menos de 2 puntos útiles por vista; domina la imputación \\
+\texttt{v06\_6pts}, \texttt{v07\_6pts} & 6 puntos a lo largo del eje & $57.7$--$63.6°$, $\approx$ azar & Más puntos no cambian la dirección de la recta (siguen en la vertical, 62--70\% centrado) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Efecto del número de vistas.} La dirección no muestra una tendencia
+consistente: entre 6, 14 y 26 vistas los cambios son de 1--3° y en ambos
+sentidos, lo esperable si la salida no depende del objeto. La traslación sí mejora
+con más vistas en los prompts ``sobre el eje'' (\texttt{v05\_1}: $1.30\rightarrow 0.57\rightarrow 0.42$),
+porque más planos de interpretación no paralelos condicionan mejor el ancla.
+
+\subsection{Ablaciones}
+
+La Tabla~\ref{tab:sm_axis_abl} resume el efecto de EXP-A..E:
+\begin{itemize}
+  \item \textbf{EXP-C es idéntica al baseline} en las 42 combinaciones: con dos
+        puntos por vista el RANSAC 2D devuelve el único par posible.
+  \item \textbf{EXP-A y EXP-B dan el mismo error angular} en las 42: calculan la
+        dirección con la misma fórmula ponderada y solo difieren en el ancla.
+        EXP-D es casi igual a EXP-A porque los puntos casi nunca están cerca del
+        borde.
+  \item \textbf{Ponderar empeora el ángulo} (${\sim}0.6°$ en 40 de 42 pares; EXP-E,
+        $0.26°$). Con umbral de $0.5°$, ninguna de las 210 combinaciones
+        (prompt $\times$ $n_v$ $\times$ variante) mejora al baseline. Repesar vistas
+        no puede recuperar una dirección que los puntos de entrada no contienen.
+  \item \textbf{EXP-B mejora la traslación media} ($-0.22$) \textbf{pero no la
+        mediana} ($-0.004$; 22 combinaciones mejoran y 20 empeoran). Su ancla, el
+        punto más cercano a todos los rayos, cae en el centro al que miran las
+        cámaras, que está sobre la referencia: elimina valores extremos del ancla
+        del baseline, pero no localiza mejor el eje.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Resultados: simetría planar}
+\label{sec:sm_res_plano}
+
+\subsection{Baseline multiplano}
+
+Las Tablas~\ref{tab:sm_plane_base} y~\ref{tab:sm_plane_proxy} muestran que los
+prompts ``centrados'' alcanzan $F1_{\text{ref}}\approx 0.41$--$0.48$ con 14 vistas
+(\texttt{plane\_v04\_1}: $0.482$) y recall $\approx 0.82$--$0.86$, mientras que los
+bilaterales y \texttt{plane\_v05} quedan en $F1_{\text{ref}}\leq 0.08$. Como control,
+$\bar{n}_{GT}\approx 1.16$--$1.20$ en todas las filas, consistente con la
+composición del conjunto de datos ($(692+2\cdot152+3\cdot6)/850 = 1.193$).
+
+\begin{table}[htbp]
+\centering
+\caption{Interpretación por prompt de los resultados de plano.}
+\label{tab:sm_plane_porque}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.5cm}p{3.6cm}p{3.6cm}p{7.6cm}}
+\toprule
+Prompt & Qué pide & Mejor resultado & Explicación \\
+\midrule
+\texttt{v00} & Traza, punto arriba y abajo & $F1_{\text{ref}}$ 0.28; $R_{adj}$ 0.58 & Centrado moderado y creciente con $n_v$ (41\%$\rightarrow$60\%) \\
+\texttt{v00\_1} & + guía de centro horizontal & $F1_{\text{ref}}$ 0.44 & La guía lleva el centrado a 91--93\% y mejora los aciertos \\
+\texttt{v01}, \texttt{v01\_1} & Par bilateral & $F1_{\text{ref}}\leq 0.07$ & El segmento entre un punto y su espejo es \emph{paralelo a la normal}, pero el estimador lo trata como una recta \emph{contenida} en el plano: las normales candidatas salen mal por construcción. Centrado 4--7\% \\
+\texttt{v02}, \texttt{v02\_1} & Costura visible & $F1_{\text{ref}}$ 0.41--0.43; mejor $F1_{adj}$ (\texttt{v02}, $n_v=26$: 0.583) & Puntos sobre la línea central (84--94\% centrado) y alta cobertura con 26 vistas \\
+\texttt{v03}, \texttt{v03\_1} & Pares estructurales & $F1_{\text{ref}}\leq 0.08$ & Bilateral: misma incompatibilidad que \texttt{v01} \\
+\texttt{v04}, \texttt{v04\_1} & Punto medio horizontal de la silueta & Mejor $F1_{\text{ref}}$ crudo: 0.475 / 0.482 & El más centrado (94--99\%). Con pose canónica, el punto medio de la silueta coincide con la traza del plano $X$. Pero la cobertura con 14 vistas es 65--75\%: parte del valor alto proviene de objetos fáciles \\
+\texttt{v05} & Los dos puntos más distantes de la traza & $F1_{\text{ref}}\leq 0.08$ & Molmo2 elige puntos en diagonal (4--6\% centrado) \\
+\texttt{v05\_1} & Máxima separación \emph{vertical} & $F1_{\text{ref}}$ 0.32 & El reencuadre mueve los puntos a la columna central (62--73\%): $+0.25$ sobre \texttt{v05} \\
+\texttt{v05\_6pts} & 6 puntos a lo largo de la traza & $F1_{\text{ref}}$ 0.477; $F1_{adj}$ 0.591, el más alto & 92--95\% centrado con buena cobertura (85\%) \\
+\texttt{v04\_1\_6pts} & \texttt{v04\_1} con 6 puntos & $F1_{\text{ref}}$ 0.436 & Cobertura del 35\% con 26 vistas \\
+\texttt{v06}, \texttt{v07} & Costura reforzada; punto medio anclado al plano & $F1_{\text{ref}}$ 0.435 / 0.465 & 88--97\% centrado \\
+\texttt{v08} & Costura + autoverificación anti-centrado & $F1_{\text{ref}}\leq 0.06$ & La misma instrucción que ayuda en eje hunde el plano (4--6\% centrado) \\
+\texttt{v04\_1\_flowB} & + descripción previa & $\approx$ \texttt{v04\_1} & La descripción no aporta \\
+\texttt{v04\_1\_flowC} & Descripción + pista, sin identidad & $F1_{\text{ref}}\leq 0.09$; cobertura 19--37\% & Pocos puntos útiles por vista \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Patrón general.} En plano, cuanto más centrado es el prompt, mejor
+puntúa (correlación $+0.81$ entre centrado y $F1_{adj}$,
+§\ref{sec:sm_diag_centro}). Todo lo que aleja los puntos de la columna central
+(bilaterales, ``más distantes'', \texttt{v08}) hunde el desempeño.
+
+\paragraph{Efecto del número de vistas.} Con 6 vistas se puede estimar a lo más un
+plano (cada plano requiere 4 vistas independientes) y el recall queda entre 0.08 y
+0.50. Con 14 vistas se obtiene el mayor $F1_{\text{ref}}$ crudo, pero también la
+menor cobertura (59--77\%). Con 26 vistas se predicen 2.1--2.65 planos frente a
+1.19 reales: la precisión cae y $F1_{\text{ref}}$ baja a 0.13--0.22 por la
+penalización voraz de la sobrepredicción, aunque el recall a $15°$ se mantiene.
+Ajustado por cobertura, 26 vistas es el mejor $n_v$ en 5 de los 9 prompts
+centrados.
+
+\subsection{Ablaciones}
+
+Con la comparación justa en modo multiplano (Tabla~\ref{tab:sm_plane_abl}):
+\begin{itemize}
+  \item \textbf{EXP-A, EXP-C y EXP-D no tienen efecto} ($|\Delta|\leq 0.02$ en
+        todas las métricas; EXP-C es idéntica al baseline).
+  \item \textbf{EXP-F mejora $F1_{\text{ref}}$ en 35 de 42 combinaciones}
+        ($+0.060$, ninguna peor) y la precisión ($+0.118$), pero:
+        \begin{enumerate}
+          \item pierde en promedio 281 objetos de cobertura (entre 75 y 531), de
+                modo que su recall ajustado \emph{baja} $0.078$ (ninguna
+                combinación mejora, 23 empeoran) y su $F1_{adj}$ sube apenas
+                $0.011$ (Tabla~\ref{tab:sm_plane_expf});
+          \item su mejora de SDE$_{\text{ref}}$ es circular, porque el gate
+                filtra precisamente por SDE$_{\text{ref}}$;
+          \item usa la malla para predecir, por lo que no es una variante sin
+                malla.
+        \end{enumerate}
+\end{itemize}
+
+\subsection{Modo un-solo-plano}
+
+La Tabla~\ref{tab:sm_plane_single} muestra dos rasgos. Primero, distribuciones
+bimodales: medianas muy por debajo de la media (\texttt{plane\_v05\_6pts}, 14
+vistas: mediana $4.6°$, media $27.5°$), con una masa de objetos casi exactos (normal
+alineada con el eje $X$, que coincide con la referencia canónica) y otra cerca de
+$90°$. Segundo, con 6 vistas la mediana es \emph{exactamente} $40.0°$ en ocho
+prompts distintos. Con las mismas 6 cámaras para todos los objetos y los puntos en
+la columna central, la mayoría de los objetos recibe el mismo plano predicho;
+errores que dependieran del objeto no producirían la misma mediana en ocho
+configuraciones. (Inferencia desde los CSV agregados; se confirmaría inspeccionando
+las normales por objeto.)
+
+% ------------------------------------------------------------
+\section{Comparación con el pipeline con malla}
+\label{sec:sm_vs_malla}
+
+\begin{table}[htbp]
+\centering
+\caption{Mismos puntos de Molmo2, con y sin malla. Con malla: método \texttt{svd},
+\texttt{results/experiments\_17\_08\_2026}. Sin malla: triangulación (eje) o
+modo un-solo-plano (plano).}
+\label{tab:sm_vs_malla}
+\begin{tabular}{llrrrr}
+\toprule
+Prompt ($n_v$) & Pipeline & $N_{obj}$ & $\bar{\varepsilon}$ & AUC & P@10° \\
+\midrule
+\texttt{axis\_v05\_1} (26) & con malla & 738 & 46.09 & 0.373 & 0.260 \\
+                          & sin malla & 831 & 57.36 & 0.104 & 0.013 \\
+\texttt{axis\_v05\_1\_flowC} (26) & con malla & 816 & 43.01 & 0.390 & 0.262 \\
+                          & sin malla & 168 & 83.40 & 0.021 & 0.002 \\
+\midrule
+\texttt{plane\_v04} (6)    & con malla & 815 & 40.33 & 0.410 & 0.280 \\
+                          & sin malla & 648 & 45.70 & 0.257 & 0.224 \\
+\texttt{plane\_v04} (14)   & con malla & 831 & 49.24 & 0.287 & 0.215 \\
+                          & sin malla & 641 & 34.70 & 0.539 & 0.567 \\
+\midrule
+\multicolumn{2}{l}{Azar (eje, analítico)} & 850 & 57.30 & 0.100 & 0.015 \\
+\multicolumn{2}{l}{Siempre $X$ (plano, muestra de 30)} & 30 & 21.13 & 0.761 & 0.767 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En eje, con los \emph{mismos} puntos de Molmo2 el pipeline con malla supera
+claramente al azar (AUC $0.37$--$0.39$) y el sin malla no. El Flujo C, que sin malla
+pierde el 80\% de los objetos, es el mejor con malla porque ahí basta un punto por
+vista. La información útil aparece al proyectar los puntos sobre la superficie, lo
+que coincide con la objeción del revisor: parte del desempeño con malla podría
+provenir de la geometría y no de Molmo2 (por ejemplo, la dirección principal de
+los puntos de un objeto alargado sigue su eje aunque los puntos no estén bien
+elegidos). Esta hipótesis no se ha verificado todavía
+(§\ref{sec:sm_pendiente}). En plano, ninguno de los dos pipelines alcanza al
+predictor trivial de la muestra.
+
+% ------------------------------------------------------------
+\section{Diagnósticos}
+\label{sec:sm_diagnosticos}
+
+\subsection{Condicionamiento geométrico de la triangulación de eje}
+\label{sec:sm_diag_cond}
+
+Antes de diseñar prompts más caros (4 o 6 puntos) se probó, sin nuevas llamadas a
+Molmo2 y sobre \texttt{axis\_v06} (2.457 filas objeto $\times$ $n_v$), si el error
+angular se explicaba por el condicionamiento del sistema de triangulación. Se
+midieron: la separación en píxeles del par de cada vista (argumento de línea base
+corta~\cite{hartley2004multiple}), el número de condición $\sigma_1/\sigma_2$ de la
+matriz de normales y el ángulo medio entre normales~\cite{golub2013matrix}, y la
+dispersión de las observaciones a lo largo del eje ajustado
+(\textit{lever arm}~\cite{draper1998applied, york1966least}).
+
+\begin{table}[htbp]
+\centering
+\caption{Correlación (Pearson / Spearman) entre predictores de condicionamiento y
+el error angular por objeto, \texttt{axis\_v06}. Umbral de lectura $|r|\geq 0.3$.}
+\label{tab:sm_cond}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Predictor & $n_v=6$ & $n_v=14$ & $n_v=26$ & Total & Signo esperado \\
+\midrule
+Separación media en píxeles & $+0.05$ / $+0.06$ & $+0.05$ / $+0.05$ & $-0.00$ / $+0.01$ & $+0.03$ / $+0.04$ & negativo \\
+Separación mínima en píxeles & $+0.13$ / $+0.13$ & $+0.08$ / $+0.07$ & $-0.06$ / $-0.05$ & $+0.04$ / $+0.05$ & negativo \\
+Número de condición & $-0.02$ / $-0.04$ & $-0.03$ / $-0.04$ & $-0.10$ / $-0.11$ & $-0.02$ / $-0.04$ & positivo \\
+Ángulo medio entre normales & $+0.10$ / $+0.09$ & $+0.11$ / $+0.12$ & $+0.07$ / $+0.06$ & $+0.09$ / $+0.08$ & negativo \\
+Dispersión a lo largo del eje & $+0.01$ / $+0.06$ & $+0.02$ / $+0.16$ & $+0.04$ / $+0.04$ & $+0.01$ / $+0.08$ & negativo \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Ninguna métrica alcanza $|r|\geq 0.3$ y varias tienen el signo contrario al
+esperado (Tabla~\ref{tab:sm_cond}). Dos diagnósticos complementarios tampoco
+explicaron el error angular: el ángulo entre las cámaras y el eje de referencia
+tuvo correlación con el signo \emph{invertido} (más vistas perpendiculares al eje,
+más error; los objetos con al menos una vista ``de punta'' tuvieron $51.1°$ frente a
+$58.7°$), y la fracción de puntos que cae sobre el objeto (que baja de 82.8\% con 6
+vistas a 51.5\% con 26) no correlaciona con el error angular (lift 0.90--1.05),
+aunque sí con los valores extremos del error de traslación (lift 1.19--1.41). La
+conclusión de entonces fue que el error no es de varianza sino de sesgo; la
+sección~\ref{sec:sm_orientacion} identifica ese sesgo.
+
+\subsection{Colapso al centro de la imagen}
+\label{sec:sm_diag_centro}
+
+El diagnóstico \texttt{diagnose\_center\_bias.py} mide, por prompt y $n_v$, la
+fracción de puntos con $|x-500|<30$ en unidades de Molmo2, separando las vistas
+cenitales (elevación $>70°$ en valor absoluto, donde $x\approx 500$ es la respuesta
+correcta) de las demás. La Tabla~\ref{tab:sm_centerbias} muestra que el colapso es
+generalizado: 40--99\% en la mayoría de los prompts, con la excepción de los
+bilaterales, \texttt{plane\_v05} y los \texttt{v08} (4--25\%).
+
+\begin{table}[htbp]
+\centering
+\caption{Correlación entre el porcentaje de centrado y el desempeño (57 filas
+prompt $\times$ $n_v$ por tipo).}
+\label{tab:sm_centro_corr}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrl}
+\toprule
+Tipo & Métrica & Pearson & Spearman & Lectura \\
+\midrule
+Eje & error angular medio & $+0.13$ & $-0.10$ & sin relación \\
+Eje & AUC & $-0.12$ & $0.00$ & sin relación \\
+Eje & traslación normalizada & $\mathbf{+0.72}$ & $\mathbf{+0.79}$ & más centrado, ancla peor condicionada \\
+Plano & $R_{adj}$ & $\mathbf{+0.75}$ & $\mathbf{+0.72}$ & más centrado, mejor \\
+Plano & $F1_{adj}$ & $\mathbf{+0.81}$ & $\mathbf{+0.74}$ & más centrado, mejor \\
+Plano & $F1_{\text{ref}}$ & $\mathbf{+0.67}$ & $\mathbf{+0.67}$ & más centrado, mejor \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+El mismo comportamiento de Molmo2 es inútil en eje y ``exitoso'' en plano
+(Tabla~\ref{tab:sm_centro_corr}). La sección siguiente explica por qué.
+
+\subsection{Orientación de la referencia y colapso a los ejes del mundo}
+\label{sec:sm_orientacion}
+
+Se analizó la orientación de la referencia en los 30+30 objetos disponibles
+localmente, y se re-ejecutó el código de producción sobre sus puntos de Molmo2.
+
+\begin{table}[htbp]
+\centering
+\caption{Orientación de los vectores de referencia (muestra local de 30 objetos por tipo).}
+\label{tab:sm_gt_orient}
+\begin{tabular}{p{5.2cm}p{5.4cm}p{3.4cm}}
+\toprule
+ & Eje & Plano \\
+\midrule
+A menos de $5°$ de un eje del mundo & 10\% & \textbf{100\%} \\
+A menos de $15°$ de un eje del mundo & 27\% & \textbf{100\%} \\
+Distribución & aleatoria (media de $|\hat{\mathbf{d}}\cdot\hat{Y}|$: 0.45; uniforme: 0.50) & 23 normales $X$, 8 normales $Z$ \\
+Origen de la referencia & $(0,0,0)$ en todos & $(0,0,0)$ en todos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los objetos axiales fueron rotados al azar; los planares conservan la pose canónica
+de ShapeNet (Tabla~\ref{tab:sm_gt_orient}). Por otro lado, el renderizado usa
+\texttt{look\_at\_view\_transform}: todas las cámaras miran al origen con ``arriba''
+$=+Y$, y para un $n_v$ dado el conjunto de cámaras es el mismo para todos los objetos.
+
+\paragraph{Eje.} Re-ejecutando la triangulación sobre \texttt{axis\_v06} en la
+muestra, 12 de 29 ejes predichos (con 26 vistas) son exactamente $+Y$ (a
+$0.0°$--$1.2°$), y el 48\% de las predicciones queda a menos de $5°$ de algún eje del
+mundo (frente al 10\% de las referencias). Los casos ``buenos'' del sandbox son
+objetos cuyo eje de referencia casualmente es vertical: con $|\hat{\mathbf{d}}_{gt}\cdot\hat{Y}|\approx 1$
+el error es $2$--$6°$; con la referencia horizontal, $87$--$90°$. Predecir siempre la
+vertical produce, frente a referencias orientadas al azar, exactamente el error del
+azar.
+
+\paragraph{Plano.} Cuando Molmo2 marca la columna central, las rectas trianguladas
+son verticales y las normales candidatas quedan en el plano horizontal, alineadas
+con $X$ o $Z$ del mundo. Con referencias canónicas mayoritariamente $X$, eso acierta
+sin que Molmo2 haya identificado la simetría del objeto. En la muestra, el
+pipeline de plano (\texttt{plane\_v04\_1}, 14 vistas) predice 1.67 planos por
+objeto y 27 de sus 50 normales están alineadas con $X$.
+
+\subsection{Predictores triviales}
+\label{sec:sm_triviales}
+
+\begin{table}[htbp]
+\centering
+\caption{Predictores que ignoran la imagen, evaluados con las funciones de
+\texttt{evaluate.py} sobre la muestra local de 30+30 objetos.}
+\label{tab:sm_triviales}
+\begin{tabular}{lccccc}
+\toprule
+Predictor & \multicolumn{2}{c}{Eje} & \multicolumn{3}{c}{Plano} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+ & $\bar{\varepsilon}$ & AUC & $R$ / $P$ & $F1_{\text{ref}}$ & $F1^{H}_{\text{ref}}$ \\
+\midrule
+Azar uniforme (analítico) & 57.30 & 0.100 & -- & -- & -- \\
+Siempre $X$ & 55.10 & 0.128 & 0.767 / 0.767 & \textbf{0.742} & 0.754 \\
+Siempre $Y$ & 58.53 & 0.163 & 0 / 0 & 0 & 0 \\
+Siempre $Z$ & 60.07 & 0.094 & 0.217 / 0.233 & 0.258 & 0.230 \\
+Siempre $\{X,Z\}$ & -- & -- & 0.983 / 0.500 & 0.886 & 0.659 \\
+Siempre $\{X,Y,Z\}$ & -- & -- & 0.983 / 0.333 & 0.795 & 0.496 \\
+\midrule
+Pipeline, \texttt{plane\_v04\_1}, 14 vistas & -- & -- & 0.667 / 0.483 & 0.374 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la muestra, el pipeline de plano queda por debajo de ``siempre $X$''
+(Tabla~\ref{tab:sm_triviales}). Esta comparación debe repetirse sobre los 850
+objetos antes de afirmar cualquier resultado de plano; el script correspondiente ya
+existe y corre en segundos sin GPU.
+
+\subsection{Por qué los experimentos del sandbox parecían mostrar mejoras}
+\label{sec:sm_sandbox_vs}
+
+\paragraph{Ablaciones.} La tabla agregada del propio notebook (30 objetos) ya
+mostraba al baseline ganando la mayoría de las columnas: con 26 vistas, AUC
+$0.288$ frente a $0.191$--$0.199$ de todas las ablaciones. La impresión de mejora
+venía de una tabla por objeto que toma el \emph{mínimo} error entre el baseline y
+cinco ablaciones y cuenta cuál ganó (EXP-C 13 objetos, baseline 11, EXP-E 5, EXP-A
+1). Con seis estimadores ruidosos, alguno de los cinco alternativos gana la
+mayoría de las veces aunque ninguno sea mejor (sesgo de comparaciones múltiples).
+Además, el EXP-C del sandbox combinaba \emph{filtro de puntos fuera del objeto y}
+RANSAC 2D, mientras que en producción ambos mecanismos se separaron: el cambio que
+se veía en el sandbox venía probablemente del filtro, que no se ha corrido a escala
+completa. En plano, EXP-F sí mostró mejora en el sandbox ($F1_{\text{ref}}$ 0.221 frente
+a 0.139 con 6 vistas), consistente con la escala completa, con el sesgo de cobertura
+descrito arriba. Por último, la muestra estaba estratificada por desempeño: su AUC
+de eje (${\sim}0.2$) duplica al del conjunto completo (${\sim}0.1$).
+
+\paragraph{Barrido en grilla de hiperparámetros de plano.}
+\label{sec:sm_grilla}
+El notebook barrió \texttt{max\_planes}$\in\{1,2,3\}$, umbral de duplicado
+$\in\{5°,10°,15°,20°,30°\}$ y gate SDE $\in\{0.005,0.01,0.015,0.02,0.03,0.05,\infty\}$
+sobre \texttt{plane\_v04\_1}. \texttt{max\_planes} y el umbral de duplicado casi no
+tuvieron efecto ($F1_{\text{ref}}$ con 14 vistas entre 0.367 y 0.374); toda la ganancia
+provino del gate, y el mejor valor fue el más estricto (0.005): $F1_{\text{ref}}$
+$0.139\rightarrow 0.313$ (6 vistas), $0.374\rightarrow 0.531$ (14) y
+$0.205\rightarrow 0.484$ (26). \textbf{De esta grilla, solo el punto gate $=0.02$,
+\texttt{max\_planes}$=3$, duplicado $15°$ (EXP-F) se corrió a escala completa.}
+
+En el notebook, los objetos a los que el gate deja sin ningún plano reciben
+\texttt{f1\_counts=None} y se excluyen del cálculo de $F1_{\text{ref}}$, igual que en
+\texttt{evaluate.py}. Un objeto queda sin plano por dos razones: la triangulación no
+pudo proponer ninguno (menos de 4 vistas válidas, rectas casi paralelas) o sí lo
+propuso pero el gate lo rechazó. La segunda razón explica casi toda la pérdida de
+cobertura. Reproduciendo el barrido con el código de producción sobre los mismos
+objetos y contando esos objetos como planos no encontrados:
+
+\begin{table}[htbp]
+\centering
+\caption{Barrido del gate SDE sobre la muestra (\texttt{plane\_v04\_1\_sandbox},
+\texttt{max\_planes}$=3$, duplicado $15°$). ``Excl.'': convención del notebook y de
+\texttt{evaluate.py}; ``con FN'': objetos sin plano cuentan como falsos negativos.}
+\label{tab:sm_grilla}
+\begin{tabular}{llrrrrrr}
+\toprule
+$n_v$ & Gate & Cobertura & $\bar{n}_{pred}$ & $R$ & $P$ & $F1_{\text{ref}}$ excl. & $F1_{\text{ref}}$ con FN \\
+\midrule
+6  & sin gate & 87\%  & 0.87 & 0.200 & 0.231 & 0.139 & 0.129 \\
+6  & 0.02     & 53\%  & 0.53 & 0.200 & 0.375 & 0.221 & 0.156 \\
+6  & 0.005    & 37\%  & 0.37 & 0.200 & 0.545 & 0.312 & 0.174 \\
+\midrule
+14 & sin gate & 100\% & 1.67 & 0.667 & 0.483 & 0.374 & 0.374 \\
+14 & 0.02     & 87\%  & 1.30 & 0.633 & 0.596 & 0.420 & 0.395 \\
+14 & 0.005    & 70\%  & 0.87 & 0.567 & 0.738 & 0.518 & 0.435 \\
+\midrule
+26 & sin gate & 80\%  & 1.87 & 0.650 & 0.417 & 0.205 & 0.191 \\
+26 & 0.02     & 47\%  & 0.87 & 0.367 & 0.512 & 0.334 & 0.233 \\
+26 & 0.005    & 37\%  & 0.57 & 0.300 & 0.636 & 0.484 & 0.277 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La ganancia se reduce a $+0.04$--$+0.09$ (Tabla~\ref{tab:sm_grilla}), usa la malla, y
+el mejor valor (0.435) sigue por debajo de ``siempre $X$'' en la misma muestra
+(0.742). La diferencia menor con el notebook con 14 vistas (0.518 frente a 0.531) se
+debe a que producción usa \texttt{>} y rechaza NaN, y el notebook usaba \texttt{>=}.
+
+\paragraph{Políticas de filtrado de vistas.} En la muestra, \texttt{any} descarta
+24--61\% de las vistas de eje y 34--40\% de las de plano, y empeora el AUC de eje con
+26 vistas ($0.288\rightarrow 0.211$) y el $F1_{\text{ref}}$ de plano con 14 y 26 vistas
+($0.374\rightarrow 0.241$, $0.205\rightarrow 0.093$), aunque lo mejora con 6
+($0.139\rightarrow 0.203$). \texttt{both} descarta 4--27\% y deja las métricas casi
+iguales al baseline. Ninguna política se ha corrido a escala completa.
+
+\paragraph{Propuestas de la literatura (simuladas).} Las tres se evaluaron sin
+llamar a Molmo2, reemplazando sus puntos por una cota superior (oráculo) o inferior
+(azar). La selección entre candidatos (EXP-LIT-1) tiene un techo marginal (AUC
+$+0.02$--$0.03$). La grilla superpuesta (EXP-LIT-2) tiene el techo más alto
+(AUC $0.32$--$0.38$ si el modelo eligiera la celda correcta), pero Molmo2 solo acierta la
+celda del polo en el 18--24\% de las vistas y concentra sus respuestas en las celdas
+centrales C2 y C3. El CoT estructurado (EXP-LIT-3) tiene un techo de $+0.02$--$0.04$.
+Estas cifras son cotas, no resultados: los prompts reales \texttt{axis\_lit2\_grid} y
+\texttt{axis\_lit3\_cot} se ejecutaron en el servidor pero no están en ningún CSV de
+resultados; solo aparecen en el diagnóstico de centrado (27--34\%).
+
+% ------------------------------------------------------------
+\section{Discusión}
+\label{sec:sm_discusion}
+
+\paragraph{El resultado de eje es negativo, y su causa está identificada.} El
+pipeline sin malla no recupera el eje mejor que el azar porque la entrada no
+contiene información sobre la orientación del eje: Molmo2 marca la vertical de la
+imagen en la mayoría de los prompts. Esto responde a la pregunta que quedó abierta
+en la discusión del pipeline con malla (si Molmo2 ``entiende'' la estructura del
+objeto o si hay un sesgo geométrico simple): al menos en este pipeline, domina un
+sesgo simple. El resultado es consistente con evidencia reciente de que la
+consistencia entre vistas de un VLM no implica anclaje geométrico
+correcto~\cite{bhat2026consistent}.
+
+\paragraph{El resultado de plano no puede atribuirse todavía a Molmo2.} La misma
+conducta que falla en eje acierta en plano porque las referencias de plano están
+en pose canónica. Un buen número de plano no distingue entre ``identifica la
+simetría'' y ``marca el centro de la imagen de un objeto en pose canónica''.
+
+\paragraph{Los prompts bilaterales requieren otro estimador.} Su fracaso sin malla
+no refleja que Molmo2 los resuelva mal: son justamente los prompts que menos
+colapsan al centro. Para el eje haría falta un modo de punto medio (con al menos dos
+pares por vista para formar una recta); para el plano, usar el segmento entre un
+punto y su espejo como estimación directa de la normal, relación que ya proponía el
+diseño original~\cite{francois2003mirror} pero que el estimador implementado no
+explota.
+
+\paragraph{Las ablaciones de triangulación no atacan el cuello de botella.} Ponderar,
+seleccionar pares o reponderar iterativamente redistribuye el peso entre vistas que
+comparten el mismo sesgo. RANSAC y sus variantes suponen una minoría de valores
+atípicos~\cite{fischler1981random}; aquí la mayoría de las vistas está afectada de la
+misma forma.
+
+\paragraph{Cautelas metodológicas.} Tres convenciones de evaluación pueden inflar
+resultados si no se tienen presentes: la exclusión de objetos sin predicción en las
+métricas multiplano, la penalización voraz de $F1_{\text{ref}}$ a la sobrepredicción (que
+premia predecir menos planos) y la circularidad de mejorar SDE$_{\text{ref}}$ filtrando por
+SDE$_{\text{ref}}$. Varias conclusiones intermedias de este trabajo tuvieron que corregirse
+por estas razones (EXP-B, EXP-F y el barrido del gate).
+
+\paragraph{Amenazas a la validez.} La orientación de la referencia y los predictores
+triviales se midieron sobre la muestra local de 30 objetos por tipo, que además está
+estratificada por desempeño; la afirmación sobre plano depende de repetirlos en los
+850. Las referencias bibliográficas de 2025--2026 deben verificarse antes de citarse
+como establecidas.
+
+% ------------------------------------------------------------
+\section{Registro de decisiones}
+\label{sec:sm_decisiones}
+
+\begin{table}[htbp]
+\centering
+\caption{Decisiones de diseño y de análisis del pipeline sin malla.}
+\label{tab:sm_decisiones}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{4.2cm}p{5.4cm}p{7.2cm}}
+\toprule
+Decisión & Motivo & Consecuencia o evidencia posterior \\
+\midrule
+Sacar la malla de la estimación & Objeción de un revisor de ECCV 2026 & El pipeline sin malla queda al nivel del azar en eje \\
+Triangular planos de interpretación en vez de puntos & No requiere correspondencias entre vistas & Supone que ambos puntos están sobre el eje \\
+\texttt{widest\_pair} en eje, roles fijos en plano & Habilitar el Flujo C en eje sin cambiar el Flujo A; en plano los roles tienen significado & Los bilaterales quedan incompatibles en ambos casos \\
+No implementar modo \texttt{midpoint} sin malla & Se priorizó replicar el prototipo validado & Diez filas de eje significativamente peores que el azar \\
+\texttt{max\_planes}=3, duplicado $15°$, ``de canto'' 0.5 & Valores del prototipo & Barridos solo sobre 30 objetos; sin efecto salvo el gate \\
+$n_v\in\{6,14,26\}$ & $n_v=1$ no es triangulable & -- \\
+Flujo C con exactamente 2 puntos & Con ``hasta 3'' Molmo2 devolvía 1 punto por vista & Aun así, 56--81\% de objetos sin predicción \\
+Ablaciones con identificadores propios, sin tocar el baseline & Comparabilidad y reversibilidad & Permitió comparar pareado \\
+Separar el filtro de objeto del RANSAC 2D & Aislar cada mecanismo & EXP-C resultó un no-op; el filtro sigue sin evaluarse \\
+Deduplicar \texttt{<X>\_nomesh} & Mismos puntos guardados dos veces & De 34 a 17 identificadores de plano \\
+Sin métricas de referencia en el barrido completo & Costo de \texttt{gpytoolbox} & Se activaron luego solo para plano \\
+Re-corrida de plano restringida a \texttt{plane\_sym} & Evitar identificadores \texttt{\_mp3} duplicados en eje & Comparación justa de EXP-A/C/D \\
+Imputar $90°$ en eje y no en plano multiplano & Convención heredada de \texttt{evaluate.py} & Sesgo a favor de configuraciones que se abstienen; se introdujo $R_{adj}$ \\
+Comparar contra azar y predictores triviales & Interpretar métricas absolutas & Cambió la lectura de todos los resultados \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Trabajo pendiente}
+\label{sec:sm_pendiente}
+
+En orden de prioridad:
+\begin{enumerate}
+  \item Correr \texttt{trivial\_baselines.py} sobre los 850+850 objetos (sin GPU).
+  \item Evaluar el pipeline con malla contra referencias sin información, en
+        particular la dirección principal de la malla (PCA) para eje, para
+        cuantificar cuánto aporta Molmo2 y cuánto la geometría.
+  \item Probar un estimador compatible con los prompts bilaterales de plano
+        (normal a partir del segmento entre un punto y su espejo), reutilizando las
+        salidas de Molmo2 existentes.
+  \item Contar los objetos sin predicción en las métricas multiplano de
+        \texttt{evaluate.py}, regenerar los CSV incluyendo
+        \texttt{axis\_lit2\_grid}/\texttt{axis\_lit3\_cot} y agregar los duplicados
+        \texttt{\_nomesh\_filtered} a la regla de deduplicación.
+  \item Según lo anterior: renderizar los objetos de plano con rotación aleatoria y
+        repetir con los mejores prompts; en eje, correr el baseline propio de
+        \texttt{axis\_v08} y explorar variantes contra el centrado.
+  \item Pausar nuevas ablaciones de triangulación y la selección entre candidatos
+        con inferencia real (EXP-LIT-1), cuyo techo simulado es marginal.
+  \item ev{Experimento final con Qwen3-VL sobre la mejor configuración de
+        Molmo2 (§\ref{sec:exp_qwen}), incluyendo el diagnóstico de colapso al
+        centro, para determinar si el resultado de eje es específico de Molmo2.}
+\end{enumerate}
+
+\endgroup

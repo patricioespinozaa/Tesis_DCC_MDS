@@ -1,0 +1,2122 @@
+\chapter{Anexo}
+
+\section{Revisión de la Literatura}
+
+
+\begin{table}[h]
+\centering
+\caption{Desempeño comparativo de Molmo y Molmo2 en benchmarks de \textit{pointing} e imagen general.
+         Pointing F1 corresponde a la evaluación dedicada de \textit{pointing} en imagen estática reportada en \cite{deitke2025molmo}.
+         Video Pointing F1 corresponde a la evaluación Molmo2-VP reportada en \cite{clark2026molmo2}.
+         11-avg es el promedio de 11 benchmarks académicos de imagen. Elo es el ranking de preferencia humana.}
+\label{tab:molmo_benchmarks}
+\begin{tabular}{lcccc}
+\toprule
+Modelo & Pointing F1 (\%) & Video Pointing F1 (\%) & 11-avg (\%) & Elo (ranking) \\
+\midrule
+\multicolumn{5}{l}{\textit{Familia Molmo \cite{deitke2025molmo}}} \\
+MolmoE-1B      & 72.2          & --   & 68.6 & 1032 (13°) \\
+Molmo-7B-O     & 75.1          & --   & 74.6 & 1051 (9°)  \\
+Molmo-7B-D     & 74.3          & --   & 77.3 & 1056 (6°)  \\
+Molmo-72B      & \textbf{75.2} & --   & \textbf{81.2} & 1077 (2°) \\
+\midrule
+\multicolumn{5}{l}{\textit{Familia Molmo2 \cite{clark2026molmo2}}} \\
+Molmo2-O-7B    & --  & 35.8          & 74.1 & 1033 (9°)  \\
+Molmo2-4B      & --  & 39.9          & 75.6 & 1041 (8°)  \\
+Molmo2-8B      & --  & \textbf{38.4} & 76.3 & 1057 (5°)  \\
+\midrule
+\multicolumn{5}{l}{\textit{Modelos propietarios (referencia)}} \\
+GPT-4V         & --  & --   & 71.1 & 1041 (10°) \\
+GPT-4o         & --  & --   & 78.5 & 1079 (1°)  \\
+Gemini 3 Pro   & --  & 20.0 & --   & --         \\
+Qwen3-VL-8B    & --  & 1.5  & --   & --         \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{revision}{Ajustes pendientes de la Tabla~\ref{tab:molmo_benchmarks}}
+\begin{itemize}
+  \item Separar las cifras de imagen y multi-imagen, que son las relevantes para el método, de las de video, que se incluyen solo como contexto.
+  \item Añadir la columna de \textit{pointing} en imagen para Molmo2 y Qwen3-VL (por ejemplo Point-Bench o PointArena) \verificar{fuente y cifras}.
+  \item Marcar qué valores son autorreportados y cuáles provienen de evaluaciones de terceros.
+  \item Qwen3-VL-8B no es un modelo propietario: moverlo a un bloque ``Modelos de pesos abiertos (referencia).
+\end{itemize}
+\end{revision}
+
+\input{anexoB.tex} % categorías del conjunto de datos
+\input{anexoC.tex} % flujo del método (fig:pipeline)
+\input{anexoD.tex} % filtros y criterios de descarte
+
+\chapter{Tablas completas de resultados}
+\label{anx:tablas-completas}
+% Las actuales Tablas 4.2--4.4 y 4.13--4.15 (los dos bloques por prompt
+% y n_v).
+
+% ============================================================
+%  Anexo final: prompts (al final porque es documentación de consulta)
+% ============================================================
+\chapter{Prompts}
+\label{app:prompts}
+
+
+
+
+\section{Descripción de los \textit{prompts}}
+\label{app:prompts_descripcion}
+
+Este anexo documenta todos los \textit{prompts} usados en las corridas a escala completa: los de
+los Flujos A, B y C con Molmo2-8B y sus adaptaciones a Qwen3-VL-8B y MolmoPoint-8B. La
+Tabla~\ref{tab:prompt-variants} describe qué pide cada \textit{prompt}, la
+Tabla~\ref{tab:sm_prompts_nuevos} la motivación de las rondas posteriores y la
+Tabla~\ref{tab:prompts_indice} indica en qué sección está el texto completo de cada uno. Cada
+\textit{prompt} tiene una versión de vista única (\textit{single}), usada cuando cada vista se
+envía por separado, y una de múltiples vistas (\textit{multi}), usada cuando las $n_v$ vistas
+se envían en una sola consulta.
+
+
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{@{}p{3.7cm}c p{6.4cm} p{2.4cm} c@{}}
+\caption{Variantes de \textit{prompt} por tipo de simetría: ronda en que se
+introdujeron, qué puntos piden, dónde recaen y compatibilidad con la
+triangulación sin malla.}\label{tab:prompt-variants}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Qué busca} & \textbf{Puntos recaen} & \textbf{Compatible} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Qué busca} & \textbf{Puntos recaen} & \textbf{Compatible} \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{5}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\addlinespace[1ex]
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize Nota: Ronda 0: \textit{prompts} originales. Ronda 1: versiones \texttt{\_1}, que agregan a cada original las reglas de los mejores \textit{prompts} de la ronda 0. Rondas 2 a 5: \textit{prompts} diseñados a partir de los resultados y diagnósticos (Tabla~\ref{tab:sm_prompts_nuevos}). VLM: adaptaciones a Qwen3-VL y MolmoPoint, que conservan el texto y solo cambian el formato de salida (salvo las versiones de una frase). Compatible: los dos puntos de cada vista caen sobre el eje o la traza del plano, como supone la triangulación sin malla. Los pares bilaterales solo son útiles con retroproyección a la malla y el punto medio de cada par. El texto completo de todos los \textit{prompts} usados está en las secciones siguientes (índice en la Tabla~\ref{tab:prompts_indice}).}\\
+\endlastfoot
+\multicolumn{5}{@{}l}{\textit{Simetría axial}}\\
+\addlinespace[0.3ex]
+\texttt{axis\_v00} & 0 & Extremos de la proyección del eje & sobre el eje & sí \\
+\texttt{axis\_v01} & 0 & Pares bilaterales simétricos & a ambos lados & no \\
+\texttt{axis\_v02} & 0 & Bordes izquierdo y derecho de la silueta en su corte más ancho & a ambos lados & no \\
+\texttt{axis\_v03} & 0 & Pares de características estructurales (asas, agujeros, salientes) & a ambos lados & no \\
+\texttt{axis\_v04} & 0 & Polos del eje, donde el eje sale del objeto & sobre el eje & sí \\
+\texttt{axis\_v05} & 0 & Línea central, un punto en la mitad superior y otro en la inferior & sobre el eje & sí \\
+\texttt{axis\_v00\_1} & 1 & \texttt{v00} con división superior e inferior forzada, definición de línea central y prohibición de bordes de silueta & sobre el eje & sí \\
+\texttt{axis\_v01\_1} & 1 & \texttt{v01} con verificación de que el punto medio cae en la línea central y alturas distintas entre vistas & a ambos lados & no \\
+\texttt{axis\_v02\_1} & 1 & Rediseño de \texttt{v02}: centro de la línea central en el corte más ancho y cerca de un polo & sobre el eje & sí \\
+\texttt{axis\_v03\_1} & 1 & \texttt{v03} con verificación del punto medio y respaldo en el corte más ancho & a ambos lados & no \\
+\texttt{axis\_v04\_1} & 1 & \texttt{v04} con verificación del centro horizontal y respaldo para superficies planas & sobre el eje & sí \\
+\texttt{axis\_v05\_1} & 1 & \texttt{v05} con un paso previo de identificación global del eje y chequeo de consistencia entre vistas & sobre el eje & sí \\
+\texttt{axis\_v06} & 2 & Polos de \texttt{v04\_1} con una regla de centro de curvatura para tapas redondeadas & sobre el eje & sí \\
+\texttt{axis\_v07} & 2 & Corte más angosto (cuello o cintura), inversión del ancla de \texttt{v02} & sobre el eje & sí \\
+\texttt{axis\_v06\_6pts} & 3 & \texttt{v06} extendido a seis puntos a lo largo del eje, todos dentro del objeto & sobre el eje & sí \\
+\texttt{axis\_v07\_6pts} & 3 & \texttt{v07} extendido a seis puntos, con verificación de colinealidad & sobre el eje & sí \\
+\texttt{axis\_v08} & 4 & Polos con un paso de geometría global, un paso por vista y la verificación contra el colapso a $x\approx 500$ & sobre el eje & sí \\
+\texttt{axis\_lit2\_grid} & 5 & Polos sobre una grilla $5\times 5$ superpuesta al render: primero la celda, luego la coordenada & sobre el eje & sí \\
+\texttt{axis\_lit3\_cot} & 5 & Razonamiento estructurado: categoría, orientación global y definición de los polos antes de señalar & sobre el eje & sí \\
+\texttt{axis\_v04\_qwen3vl} & VLM & Texto de \texttt{v04} con salida JSON \texttt{point\_2d} en escala 0--1000 & sobre el eje & sí \\
+\texttt{axis\_v04\_molmopoint} & VLM & Una frase de contexto y una consulta por polo (superior e inferior) & sobre el eje & sí \\
+\texttt{axis\_v04\_molmopoint\allowbreak\_completo} & VLM & Texto completo de \texttt{v04} y una consulta por polo & sobre el eje & sí \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Simetría planar}}\\
+\addlinespace[0.3ex]
+\texttt{plane\_v00} & 0 & Traza del plano, un punto arriba y otro abajo & sobre el plano & sí \\
+\texttt{plane\_v01} & 0 & Pares bilaterales respecto al plano & a ambos lados & no \\
+\texttt{plane\_v02} & 0 & Costura o espina visible entre las dos mitades, arriba y abajo & sobre el plano & sí \\
+\texttt{plane\_v03} & 0 & Pares de elementos estructurales (patas, ruedas, brazos) & a ambos lados & no \\
+\texttt{plane\_v04} & 0 & Centro horizontal del ancho del objeto cerca de arriba y cerca de abajo & sobre el plano & sí \\
+\texttt{plane\_v05} & 0 & Los dos puntos más distantes de la traza visible & sobre el plano & sí \\
+\texttt{plane\_v00\_1} & 1 & \texttt{v00} con división superior e inferior explícita y guía de centro horizontal & sobre el plano & sí \\
+\texttt{plane\_v01\_1} & 1 & \texttt{v01} con alturas distintas entre vistas y verificación del punto medio & a ambos lados & no \\
+\texttt{plane\_v02\_1} & 1 & \texttt{v02} con paso global, consistencia de la costura entre vistas y arriba y abajo forzados & sobre el plano & sí \\
+\texttt{plane\_v03\_1} & 1 & \texttt{v03} con verificación del punto medio y respaldo en el corte más ancho & a ambos lados & no \\
+\texttt{plane\_v04\_1} & 1 & \texttt{v04} con paso global, fórmula $X_{\text{medio}}=(X_{\text{izq}}+X_{\text{der}})/2$ y consistencia entre vistas & sobre el plano & sí \\
+\texttt{plane\_v05\_1} & 1 & \texttt{v05} reformulado para maximizar la distancia vertical, con guía de centro horizontal & sobre el plano & sí \\
+\texttt{plane\_v06} & 2 & Costura de \texttt{v02} con restricción de no bilateralidad y respaldo tipo \texttt{v04} & sobre el plano & sí \\
+\texttt{plane\_v07} & 2 & Punto medio de \texttt{v04\_1} anclado a la orientación del plano y no a la vertical de la imagen & sobre el plano & sí \\
+\texttt{plane\_v04\_1\_6pts} & 3 & \texttt{v04\_1} extendido a seis puntos medios, todos dentro del objeto & sobre el plano & sí \\
+\texttt{plane\_v05\_6pts} & 3 & \texttt{v05} extendido a seis puntos, con verificación de colinealidad & sobre el plano & sí \\
+\texttt{plane\_v08} & 4 & Costura con la verificación contra el colapso análoga a \texttt{axis\_v08} & sobre el plano & sí \\
+\texttt{plane\_v05\_1\allowbreak\_qwen3vl} & VLM & Texto de \texttt{v05\_1} con salida JSON \texttt{point\_2d} & sobre el plano & sí \\
+\texttt{plane\_v05\_1\allowbreak\_molmopoint} & VLM & Una frase de contexto y una consulta por extremo de la costura & sobre el plano & sí \\
+\texttt{plane\_v02\_qwen3vl} & VLM & Texto de \texttt{v02} con salida JSON \texttt{point\_2d} & sobre el plano & sí \\
+\texttt{plane\_v02\_molmopoint} & VLM & Texto completo de \texttt{v02} y una consulta por extremo de la costura & sobre el plano & sí \\
+\texttt{plane\_v02\_molmopoint\allowbreak\_frase} & VLM & Una frase de contexto y una consulta por extremo de la costura & sobre el plano & sí \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{@{}p{3.7cm}c p{10.2cm}@{}}
+\caption{Motivación de las variantes de \textit{prompt} agregadas después de la
+ronda 1.}\label{tab:sm_prompts_nuevos}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Motivación} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Motivación} \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{3}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\addlinespace[1ex]
+\multicolumn{3}{@{}p{\textwidth}@{}}{\footnotesize Nota: Qué pide cada variante se describe en la Tabla~\ref{tab:prompt-variants}. Ronda 2: a partir del ranking de las rondas 0 y 1. Ronda 3: más puntos por vista. Ronda 4: contra el colapso al centro de la imagen. Ronda 5: estrategias de la literatura, solo para eje. VLM: adaptaciones para comparar con otros modelos.}\\
+\endlastfoot
+\multicolumn{3}{@{}l}{\textit{Ronda 2: a partir del ranking de las rondas 0 y 1}}\\
+\addlinespace[0.3ex]
+\texttt{axis\_v06} & 2 & Tapas redondeadas sin un punto de salida del eje bien definido \\
+\texttt{axis\_v07} & 2 & Contraste controlado: invierte el ancla ``más ancha'' de \texttt{axis\_v02} \\
+\texttt{plane\_v06} & 2 & Reforzar la costura y evitar que el modelo devuelva pares bilaterales \\
+\texttt{plane\_v07} & 2 & Evitar suponer que el plano se ve vertical en la imagen \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Ronda 3: más puntos por vista}}\\
+\addlinespace[0.3ex]
+\texttt{axis\_v06\_6pts} & 3 & Probar si seis puntos por vista mejoran el condicionamiento de la triangulación \\
+\texttt{axis\_v07\_6pts} & 3 & Ídem, con verificación de colinealidad \\
+\texttt{plane\_v04\_1\_6pts} & 3 & Ídem para plano, a partir del mejor \textit{prompt} planar de la ronda 1 \\
+\texttt{plane\_v05\_6pts} & 3 & Ídem para plano, con verificación de colinealidad \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Ronda 4: contra el colapso al centro de la imagen}}\\
+\addlinespace[0.3ex]
+\texttt{axis\_v08} & 4 & Respuesta directa al diagnóstico de colapso a $x\approx 500$ (Sección~\ref{subsec:res-centro}) \\
+\texttt{plane\_v08} & 4 & Ídem para plano \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Ronda 5: estrategias de la literatura (solo eje)}}\\
+\addlinespace[0.3ex]
+\texttt{axis\_lit2\_grid} & 5 & Grilla superpuesta a la imagen, al estilo de MOKA~\cite{liu2024moka} \\
+\texttt{axis\_lit3\_cot} & 5 & Razonamiento estructurado antes de señalar~\cite{structuredcot2025} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Adaptaciones a otros VLM}}\\
+\addlinespace[0.3ex]
+\texttt{*\_qwen3vl} & VLM & Comparar con Qwen3-VL usando el mismo texto que Molmo2, con su formato de salida JSON \\
+\texttt{*\_molmopoint\allowbreak\_completo}, \texttt{plane\_v02\_molmopoint} & VLM & Comparar con MolmoPoint usando el mismo texto que Molmo2, con una consulta por punto \\
+\texttt{*\_molmopoint}, \texttt{*\_molmopoint\allowbreak\_frase} & VLM & Versión de una frase, porque MolmoPoint tiende a responder con texto ante instrucciones largas \\
+\end{longtable}
+\endgroup
+
+\newpage
+
+
+\input{anexo_prompts_indice}
+
+\newpage
+\section{Simetría axial — Prompts originales (v00–v05)}
+\label{app:prompts_axis_base}
+
+
+
+
+% ============================================================
+%  SIMETRÍA AXIAL — prompts v00 a v05
+% ============================================================
+
+\promptsec{\texttt{axis\_v00} — Proyección directa del eje}
+
+\textit{Estrategia}: el modelo devuelve dos puntos ubicados directamente
+sobre la proyección del eje de simetría en la imagen, uno en la mitad
+superior y otro en la inferior del objeto.
+
+% ----- v00 -----
+\begin{tcolorbox}[promptbox={axis\_v00 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to estimate the 2D projection of the object's main symmetry axis.
+
+Return TWO distant points lying on the same projected symmetry axis line.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item The two points MUST be different.
+  \item The two points MUST be as far apart as possible along the symmetry axis.
+  \item The points MUST lie on the visible object.
+  \item Use the object's silhouette and geometry to infer the axis.
+  \item Prefer the longest visible symmetry direction through the object.
+  \item Do NOT place both points at the image center.
+  \item If the object is approximately vertical, the axis should also be approximately vertical.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v00 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+Your task is to estimate the SAME global 3D symmetry axis across all views and project that axis into each image.
+
+For each image:
+\begin{enumerate}
+  \item Identify the visible projection of the global symmetry axis.
+  \item Return one point where the projected axis intersects the object near the TOP and within the object pixels, and one point where the projected axis intersects the object near the BOTTOM and within the object pixels.
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item The 2 points of each image MUST be collinear with the axis projection.
+  \item Use the SAME global axis consistently across all views.
+  \item Do NOT place all points at the image center unless the axis projection is truly degenerate.
+  \item Infer the axis from ALL views jointly before answering.
+  \item Even if some views are ambiguous, maintain consistency with the other views.
+  \item Only output points for the dominant rotational symmetry axis.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+Where each entry is: \texttt{image\_index obj\_id X Y} — obj\_id 1 = TOP endpoint, obj\_id 2 = BOTTOM endpoint.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{axis\_v01} — Pares bilaterales simétricos}
+
+\textit{Estrategia}: el modelo identifica un par de puntos simétricos
+izquierda/derecha equidistantes del eje; el punto medio de cada par
+aproxima la proyección del eje.
+
+% ----- v01 -----
+\begin{tcolorbox}[promptbox={axis\_v01 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other about the symmetry axis projection.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the LEFT side of the object.
+  \item obj\_id 2: its exact mirror point on the RIGHT side (same height, equidistant from the axis).
+\end{itemize}
+
+The midpoint between these two points lies on the projected symmetry axis.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item The two points MUST be at approximately the same height (same Y coordinate).
+  \item The two points MUST be equidistant from the symmetry axis.
+  \item Both points MUST lie on the visible object surface.
+  \item Choose a height that is clearly visible and geometrically well-defined.
+  \item Do NOT pick the topmost or bottommost pole of the object.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v01 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other about the global symmetry axis.
+
+For each image:
+\begin{enumerate}
+  \item Identify the projected symmetry axis for that view.
+  \item Return obj\_id 1 (a point on the LEFT side) and obj\_id 2 (its exact mirror on the RIGHT side, same height, equidistant from the axis).
+\end{enumerate}
+
+The midpoint between each pair lies on the projected axis in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Within each image, the two points MUST be at approximately the same height (same Y coordinate).
+  \item The two points MUST be equidistant from the axis projection.
+  \item Use the SAME global axis consistently across all views.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT pick the top or bottom pole of the object.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT symmetric point; obj\_id 2 = RIGHT symmetric point (mirror of obj\_id 1).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{axis\_v02} — Silueta más ancha}
+
+\textit{Estrategia}: el modelo localiza la sección más ancha del objeto
+y devuelve los puntos extremos izquierdo y derecho de la silueta a esa
+altura; el punto medio de cada par aproxima la proyección del eje.
+
+% ----- v02 -----
+\begin{tcolorbox}[promptbox={axis\_v02 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the widest visible cross-section of the object and return the leftmost and rightmost surface points at that height.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the leftmost visible surface point at the widest cross-section (on the silhouette boundary).
+  \item obj\_id 2: the rightmost visible surface point at the same height (symmetric counterpart on the opposite side).
+\end{itemize}
+
+The midpoint between these two points lies on the projected symmetry axis.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible silhouette boundary of the object.
+  \item The two points MUST be at approximately the same height (same Y coordinate).
+  \item Choose the height where the object appears WIDEST in this view.
+  \item The midpoint between obj\_id 1 and obj\_id 2 must lie on the symmetry axis projection.
+  \item Do NOT place both points at the same location or at the image center.
+  \item Do NOT place points at the very top or bottom of the object.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v02 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify the widest visible cross-section and return the leftmost and rightmost silhouette boundary points at that height.
+
+For each image:
+\begin{enumerate}
+  \item Find the height where the object appears widest.
+  \item Return obj\_id 1 (leftmost silhouette boundary point) and obj\_id 2 (rightmost silhouette boundary point at the same height).
+\end{enumerate}
+
+The midpoint between each pair lies on the projected axis in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Within each image, the two points MUST be at approximately the same height (same Y coordinate).
+  \item Both points MUST lie on the visible silhouette boundary.
+  \item Use the SAME global axis consistently across all views.
+  \item Choose the widest visible cross-section independently for each view.
+  \item The midpoint between each pair must lie on the projected symmetry axis.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFTMOST silhouette point; obj\_id 2 = RIGHTMOST silhouette point at the widest cross-section.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{axis\_v03} — Pares de características estructurales}
+
+\textit{Estrategia}: el modelo identifica pares de elementos estructurales
+simétricos (asas, orificios, protuberancias, nervios) a ambos lados del
+eje; el punto medio de cada par aproxima la proyección del eje.
+
+% ----- v03 -----
+\begin{tcolorbox}[promptbox={axis\_v03 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the most visible pair of symmetric structural features: two elements (handles, holes, protrusions, edges, ribs) that appear as bilateral mirror images of each other about the symmetry axis.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the LEFT instance of the symmetric structural feature.
+  \item obj\_id 2: the RIGHT instance of the same feature (its mirror image).
+\end{itemize}
+
+The midpoint between these two points lies on the projected symmetry axis.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The two features MUST be visually equivalent (same type, same shape) on opposite sides.
+  \item Prefer features that are clearly distinct and geometrically salient.
+  \item The midpoint between obj\_id 1 and obj\_id 2 must lie on the symmetry axis.
+  \item If no obvious structural feature pair exists, use the most prominent symmetric surface points.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v03 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify the most visible pair of symmetric structural features (handles, holes, protrusions, edges, ribs) that are bilateral mirror images about the global symmetry axis.
+
+For each image:
+\begin{enumerate}
+  \item Identify the most prominent symmetric structural pair in that view.
+  \item Return obj\_id 1 (LEFT instance) and obj\_id 2 (RIGHT instance — mirror image).
+\end{enumerate}
+
+The midpoint between each pair lies on the projected axis in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Identify the SAME type of structural feature consistently across all views.
+  \item Use the SAME global axis consistently across all views.
+  \item Both points MUST lie on the visible object surface in each view.
+  \item The midpoint between each pair must lie on the projected symmetry axis.
+  \item If the primary feature is not visible in a view, use the nearest visible symmetric pair.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT structural feature; obj\_id 2 = RIGHT structural feature (mirror).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{axis\_v04} — Polos del eje}
+
+\textit{Estrategia}: el modelo localiza los dos polos donde el eje de
+rotación sale de la superficie del objeto —el extremo superior y el
+inferior—; ambos puntos recaen directamente sobre el eje.
+
+% ----- v04 -----
+\begin{tcolorbox}[promptbox={axis\_v04 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the two poles of the rotation axis: the topmost and bottommost points of the object where the symmetry axis exits the surface.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the topmost visible surface point of the object, where the axis exits at the TOP.
+  \item obj\_id 2: the bottommost visible surface point of the object, where the axis exits at the BOTTOM.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry axis (at the center of the object's cross-section, not on the side silhouette).
+  \item obj\_id 1 MUST be higher than obj\_id 2 (smaller Y value).
+  \item The two points MUST be as far apart vertically as possible.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT place points on the lateral silhouette edges — they must be at the top and bottom centers.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v04 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify the two poles of the global rotation axis: the topmost and bottommost points where the axis exits the object's surface.
+
+For each image:
+\begin{enumerate}
+  \item Locate where the global axis exits at the top and bottom of the object.
+  \item Return obj\_id 1 (TOP pole) and obj\_id 2 (BOTTOM pole).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the rotation axis (at the center of the object, not on the lateral silhouette).
+  \item Use the SAME global axis consistently across all views.
+  \item obj\_id 1 MUST be above obj\_id 2 in each image.
+  \item The two points MUST be as far apart vertically as possible.
+  \item Both points MUST lie on the visible object surface.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = TOP pole; obj\_id 2 = BOTTOM pole of the rotation axis.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{axis\_v05} — Línea central}
+
+\textit{Estrategia}: el modelo devuelve dos puntos sobre la línea central
+visible del objeto —equidistante de todos los bordes de la silueta a
+cada altura—, uno en la mitad superior y otro en la mitad inferior;
+ambos puntos recaen directamente sobre el eje.
+
+% ----- v05 -----
+\begin{tcolorbox}[promptbox={axis\_v05 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify two points on the visible centerline of the object: the line equidistant from all silhouette edges at every height. Place one point in the UPPER half and one in the LOWER half of the object.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the axis centerline in the UPPER half of the object.
+  \item obj\_id 2: a point on the axis centerline in the LOWER half of the object.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the symmetry axis projection (the centerline of the object, NOT the image center).
+  \item obj\_id 1 MUST be in the upper 50\% of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower 50\% of the object's visible extent.
+  \item The axis centerline is the horizontal center of the object at each height.
+  \item Both points MUST lie on or very close to the visible object surface.
+  \item Do NOT place both points at the same height.
+  \item Do NOT place points on the silhouette edges.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v05 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify two points on the visible axis centerline: one in the upper half of the object and one in the lower half. The axis centerline is the line equidistant from all silhouette edges at every height.
+
+For each image:
+\begin{enumerate}
+  \item Locate the axis centerline projection (horizontal center of the object at each height).
+  \item Return obj\_id 1 (upper half) and obj\_id 2 (lower half).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global axis consistently across all views.
+  \item Both points in each image must lie on the projected axis centerline (horizontal center, not the image center).
+  \item obj\_id 1 MUST be above obj\_id 2 in every image.
+  \item Both points MUST lie on or near the visible object surface.
+  \item Do NOT place points on the silhouette edges.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same height.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xupper Yupper 2 Xlower Ylower; 2 1 Xupper Yupper 2 Xlower Ylower; ...">}
+
+obj\_id 1 = point on axis centerline in the UPPER half; obj\_id 2 = point in the LOWER half.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Simetría axial — Prompts mejorados (v00\_1–v05\_1)}
+\label{app:prompts_axis_mejorados}
+
+
+% ============================================================
+%  SIMETRÍA AXIAL — prompts v00_1 a v05_1
+% ============================================================
+
+\subsection*{\texttt{axis\_v00\_1} — Proyección directa del eje (v1)}
+
+\textit{Mejoras respecto a \texttt{v00}}: Se define de forma explícita la línea
+central (\textit{centerline}) como el centro horizontal equidistante de
+ambos bordes de la silueta. También se pide una separación superior/inferior obligatoria para
+evitar el colapso de puntos a la misma altura. Finalmente, se busca evitar que los puntos queden sobre el contorno de la silueta, corrigiendo el sesgo del
+modelo hacia bordes salientes.
+
+% ----- v00_1 -----
+\begin{tcolorbox}[promptbox={axis\_v00\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to estimate the 2D projection of the symmetry axis and return ONE point on it in the UPPER half of the object and ONE point in the LOWER half.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the projected axis in the UPPER half of the object.
+  \item obj\_id 2: a point on the projected axis in the LOWER half of the object.
+\end{itemize}
+
+The axis projection appears as the horizontal centerline of the object — the horizontal center at each height, equidistant from the left and right silhouette edges.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the projected symmetry axis (NOT on the silhouette edges).
+  \item obj\_id 1 MUST be in the upper 50\% of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower 50\% of the object's visible extent.
+  \item Both points MUST lie on or near the visible object surface.
+  \item Do NOT place points on the silhouette boundary — they must be at the horizontal center.
+  \item Do NOT place both points at the same height.
+  \item If the axis runs vertically, both points should share approximately the same X coordinate.
+  \item Use the object's bilateral geometry to infer the axis direction before placing points.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v00\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+Your task is to estimate the SAME global symmetry axis across all views and project it into each image, marking ONE point in the upper half and ONE point in the lower half.
+
+For each image:
+\begin{enumerate}
+  \item Project the global symmetry axis into that view.
+  \item Return obj\_id 1 (projected axis point in the UPPER half) and obj\_id 2 (projected axis point in the LOWER half).
+\end{enumerate}
+
+The axis appears as the horizontal centerline of the object — equidistant from the left and right silhouette edges at every height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the projected axis (NOT on the silhouette edges).
+  \item obj\_id 1 MUST be in the upper 50\% of the object's visible extent in each image.
+  \item obj\_id 2 MUST be in the lower 50\% of the object's visible extent in each image.
+  \item Use the SAME global axis consistently across ALL views.
+  \item Both points MUST lie on or near the visible object surface.
+  \item Do NOT place points on the silhouette boundary.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item If the axis runs vertically, the two points per image should share approximately the same X coordinate.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xupper Yupper 2 Xlower Ylower; 2 1 Xupper Yupper 2 Xlower Ylower; ...">}
+
+obj\_id 1 = point on projected axis in the UPPER half; obj\_id 2 = point in the LOWER half.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{axis\_v01\_1} — Pares bilaterales simétricos (v1)}
+
+\textit{Mejoras respecto a \texttt{v01}}: en la versión original, todos los
+pares bilaterales tendían a elegirse a la misma altura, lo que hacía que
+los puntos medios colapsaran en un plano horizontal y SVD recuperara un
+plano en lugar del eje. La mejora clave introduce \textbf{diversidad de
+alturas entre vistas}: en modo multi se instruye al modelo a elegir
+alturas distintas —superiores en algunas vistas, inferiores en otras—
+para que los puntos medios resultantes cubran verticalmente la longitud
+completa del eje. Se añade además la verificación explícita de que el
+punto medio sea equidistante de ambos bordes de la silueta.
+
+% ----- v01_1 -----
+\begin{tcolorbox}[promptbox={axis\_v01\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other about the symmetry axis.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the LEFT side of the object.
+  \item obj\_id 2: its exact mirror on the RIGHT side (same height, equidistant from the axis).
+\end{itemize}
+
+The midpoint between these two points lies on the projected symmetry axis (the horizontal center of the object at that height).
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item The two points MUST be at approximately the same height (same Y coordinate).
+  \item The two points MUST be equidistant from the symmetry axis.
+  \item The midpoint between obj\_id 1 and obj\_id 2 MUST be at the horizontal center of the object at that height — verify this is equidistant from both silhouette edges.
+  \item Both points MUST lie on the visible object surface.
+  \item Prefer a height where bilateral symmetry is MOST CLEARLY VISIBLE — avoid highly irregular or occluded regions.
+  \item Do NOT pick the very topmost or bottommost point of the object.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v01\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, find ONE pair of bilaterally symmetric points: two surface points equidistant from and on opposite sides of the global symmetry axis.
+
+For each image:
+\begin{enumerate}
+  \item Identify the projected symmetry axis for that view.
+  \item Return obj\_id 1 (LEFT side) and obj\_id 2 (exact mirror on the RIGHT side, same height).
+\end{enumerate}
+
+The midpoint between each pair lies on the projected axis.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Within each image, the two points MUST be at approximately the same height.
+  \item The midpoint between each pair MUST be at the horizontal center of the object at that height — equidistant from both silhouette edges.
+  \item Use the SAME global axis consistently across all views.
+  \item Across DIFFERENT views, choose DIFFERENT heights for the bilateral pair — prefer upper heights in some views and lower heights in others, so the combined midpoints span the full axis length.
+  \item Both points MUST lie on the visible object surface in each view.
+  \item Do NOT pick top/bottom poles of the object.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT symmetric point; obj\_id 2 = RIGHT symmetric point (mirror of obj\_id 1).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{axis\_v02\_1} — Rediseño: línea central en dos alturas}
+
+\textit{Mejoras respecto a \texttt{v02}}: la versión original devolvía los
+extremos izquierdo y derecho de la silueta en la sección más ancha.
+Debido a que esos puntos se ubican en lados opuestos de la superficie
+—no sobre el eje— SVD ajustaba una dirección perpendicular al eje real,
+produciendo resultados muy pobres (AUC\,=\,0.070, $n_\text{obj}$\,=\,27).
+Esta variante constituye un \textbf{rediseño completo}: el modelo devuelve
+dos puntos directamente sobre la \textit{centerline} a alturas distintas
+(sección más ancha y extremo superior o inferior), lo que cambia el
+\texttt{--point-mode} de \texttt{midpoint} a \texttt{independent}. El
+impacto fue el mayor de todas las mejoras axiales
+(ΔAUC\,=\,+0.284, $n_\text{obj}$: 27\,→\,80).
+
+% ----- v02_1 -----
+\begin{tcolorbox}[promptbox={axis\_v02\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify two points on the axis centerline at two geometrically distinct heights: one at the WIDEST visible cross-section and one near the TOP or BOTTOM of the object.
+
+The axis centerline is the horizontal center of the object at each height — equidistant from the left and right silhouette edges.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the axis centerline at the height where the object appears WIDEST.
+  \item obj\_id 2: a point on the axis centerline near the TOP or BOTTOM of the object (whichever gives greater vertical separation from obj\_id 1).
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST be on the axis centerline (horizontal center at that height), NOT on the silhouette edges.
+  \item The two points MUST be at different heights (different Y coordinates).
+  \item Maximize the vertical distance between obj\_id 1 and obj\_id 2.
+  \item Both points MUST lie on or near the visible object surface.
+  \item Do NOT place points on the silhouette boundary.
+  \item Do NOT collapse both points to the same height or position.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v02\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify two points on the axis centerline at geometrically distinct heights: one at the WIDEST visible cross-section and one near the TOP or BOTTOM.
+
+The axis centerline is the horizontal center of the object at each height — equidistant from the left and right silhouette edges.
+
+For each image:
+\begin{enumerate}
+  \item Find the widest visible cross-section and locate its horizontal center.
+  \item Locate the horizontal center near the top or bottom of the object.
+  \item Return obj\_id 1 (widest cross-section) and obj\_id 2 (top or bottom, whichever is farther from obj\_id 1).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points in each image MUST be on the axis centerline (NOT on the silhouette boundary).
+  \item Use the SAME global axis consistently across all views.
+  \item The two points MUST be at different heights in each image.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same position.
+  \item Do NOT place points on the silhouette edges.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; ...">}
+
+obj\_id 1 = axis centerline point at the widest cross-section; obj\_id 2 = axis centerline point near the top or bottom.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{axis\_v03\_1} — Pares de características estructurales (v1)}
+
+\textit{Mejoras respecto a \texttt{v03}}: la versión original no verificaba
+que el punto medio del par estructural recayera sobre el eje. Se añade
+una \textbf{verificación explícita de equidistancia}: el punto medio debe
+ser equidistante de ambos bordes de la silueta a esa altura. En modo
+multi se instruye además a elegir pares a \textbf{alturas distintas entre
+vistas} para maximizar la cobertura vertical del eje. Se incluye un
+\textbf{fallback explícito} a los extremos izquierdo y derecho de la
+sección más ancha cuando no hay características estructurales visibles.
+
+% ----- v03_1 -----
+\begin{tcolorbox}[promptbox={axis\_v03\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the most visible pair of symmetric structural features (handles, holes, protrusions, ribs, edges) that are bilateral mirror images of each other about the symmetry axis.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the LEFT instance of the symmetric structural feature.
+  \item obj\_id 2: the RIGHT instance of the same feature (mirror image).
+\end{itemize}
+
+The midpoint between these two points lies on the projected symmetry axis (the horizontal center of the object at that height).
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The two features MUST be visually equivalent on opposite sides of the axis.
+  \item The midpoint between obj\_id 1 and obj\_id 2 MUST be at the horizontal center of the object at that height — verify it is equidistant from both silhouette edges before finalizing.
+  \item If no obvious structural feature pair exists, fall back to: place obj\_id 1 on the LEFT silhouette and obj\_id 2 on the RIGHT silhouette at the widest visible cross-section height.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v03\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify the most visible pair of symmetric structural features (handles, holes, protrusions, ribs) that are bilateral mirror images about the global symmetry axis.
+
+For each image:
+\begin{enumerate}
+  \item Identify the most prominent symmetric structural pair visible in that view.
+  \item Return obj\_id 1 (LEFT instance) and obj\_id 2 (RIGHT instance — mirror image).
+\end{enumerate}
+
+The midpoint between each pair lies on the projected axis.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global axis consistently across all views.
+  \item The midpoint between each pair MUST be at the horizontal center of the object at that height — verify equidistance from both silhouette edges.
+  \item Across DIFFERENT views, prefer structural pairs at DIFFERENT heights to maximize coverage of the full axis length.
+  \item If the primary structural feature is not visible in a view, fall back to: LEFT and RIGHT silhouette edges at the widest visible cross-section as the bilateral pair.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT structural feature; obj\_id 2 = RIGHT structural feature (mirror).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{axis\_v04\_1} — Polos del eje (v1)}
+
+\textit{Mejoras respecto a \texttt{v04}}: la versión original pedía los
+puntos más alto y más bajo del objeto sin verificar su posición horizontal,
+lo que permitía que el modelo los colocara sobre el contorno lateral en
+lugar del centro del polo. Se añade una \textbf{verificación horizontal
+explícita}: trazar una línea imaginaria a esa altura y comprobar que el
+punto sea equidistante de los bordes izquierdo y derecho. Se añade
+también una guía para objetos con \textbf{superficies planas} en los
+extremos, instruyendo a colocar el polo en el centro geométrico de la
+cara superior o inferior.
+
+% ----- v04_1 -----
+\begin{tcolorbox}[promptbox={axis\_v04\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the two poles of the rotation axis: the topmost and bottommost points where the axis exits the object's surface.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the TOP pole — topmost visible point on the rotation axis (at the horizontal center of the topmost surface).
+  \item obj\_id 2: the BOTTOM pole — bottommost visible point on the rotation axis (at the horizontal center of the bottommost surface).
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the rotation axis — at the horizontal center of the object at that height, NOT on the lateral silhouette.
+  \item obj\_id 1 MUST be above obj\_id 2 (smaller Y value).
+  \item The two points MUST be as far apart vertically as possible.
+  \item Both points MUST lie on the visible object surface.
+  \item For flat-topped or flat-bottomed objects, place the pole at the geometric center of the top or bottom face.
+  \item Verify: draw an imaginary horizontal line through each point — the point should be equidistant from the left and right edges at that height.
+  \item Do NOT place points on the lateral silhouette edges.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v04\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+For each image, identify the TOP and BOTTOM poles of the global rotation axis — the points where the axis exits the object's surface at the very top and very bottom.
+
+For each image:
+\begin{enumerate}
+  \item Locate where the global axis exits at the top and bottom of the object.
+  \item Return obj\_id 1 (TOP pole, at the horizontal center of the topmost surface) and obj\_id 2 (BOTTOM pole, at the horizontal center of the bottommost surface).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST be ON the rotation axis — at the horizontal center of the object at that height, NOT on the lateral silhouette.
+  \item Use the SAME global axis consistently across all views.
+  \item obj\_id 1 MUST be above obj\_id 2 in each image.
+  \item For flat surfaces (e.g., flat-topped objects), place the pole at the geometric center of the top or bottom face.
+  \item Infer the global axis from ALL views jointly before answering.
+  \item Verify consistency: the TOP pole should correspond to the same geometric point on the object across all views.
+  \item Do NOT place points on the lateral silhouette edges.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = TOP pole; obj\_id 2 = BOTTOM pole of the rotation axis.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{axis\_v05\_1} — Línea central (v1)}
+
+\textit{Mejoras respecto a \texttt{v05}}: \texttt{v05} era ya el prompt
+axial de mejor rendimiento (AUC\,=\,0.354). La mejora introduce un
+\textbf{paso cero explícito}: identificar la dirección del eje global a
+partir de la geometría del objeto antes de colocar ningún punto. En modo
+multi se añade una \textbf{comprobación de consistencia inter-vista}: la
+dirección del eje entre \texttt{obj\_id~1} y \texttt{obj\_id~2} debe
+coincidir entre imágenes al compensar el cambio de punto de vista. El
+resultado fue una mejora adicional de ΔAUC\,=\,+0.034 sobre el mejor
+prompt base.
+
+% ----- v05_1 -----
+\begin{tcolorbox}[promptbox={axis\_v05\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant rotational symmetry axis.
+
+Your task is to identify the axis direction from the object's overall geometry, then place two points on its visible centerline: one in the UPPER half and one in the LOWER half of the object.
+
+The axis centerline is the line through the horizontal center of the object at every height — equidistant from the left and right silhouette edges.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the axis centerline in the UPPER half of the object.
+  \item obj\_id 2: a point on the axis centerline in the LOWER half of the object.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the axis centerline (equidistant from both silhouette edges at that height).
+  \item obj\_id 1 MUST be in the upper 50\% of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower 50\% of the object's visible extent.
+  \item Both points MUST lie on or very near the visible object surface (not floating in space).
+  \item Do NOT place points on the silhouette edges.
+  \item Do NOT place both points at the same height.
+  \item The axis centerline direction reveals the object's principal orientation — the direction it would be oriented if stood upright.
+  \item If the object is approximately vertical, both points should share approximately the same X coordinate.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={axis\_v05\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+\textbf{Step 1:} Identify the global axis direction from ALL views together — it is the line about which the object looks identical after any rotation.
+
+\textbf{Step 2:} For each image, project the global axis and place two points on the visible axis centerline: one in the upper half and one in the lower half.
+
+For each image:
+\begin{enumerate}
+  \item Project the global axis into that view (appears as the horizontal center at every height).
+  \item Return obj\_id 1 (axis centerline point in the UPPER half) and obj\_id 2 (axis centerline point in the LOWER half).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global axis consistently across ALL views.
+  \item In each image, obj\_id 1 MUST be above obj\_id 2.
+  \item Both points must be at the horizontal center of the object at that height (equidistant from both silhouette edges).
+  \item Both points MUST lie on or near the visible object surface.
+  \item Do NOT place points on the silhouette edges.
+  \item Do NOT place both points at the same height in any image.
+  \item Consistency check: the axis direction between obj\_id 1 and obj\_id 2 in image 2 must match the direction in image 1, accounting for different viewpoints.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xupper Yupper 2 Xlower Ylower; 2 1 Xupper Yupper 2 Xlower Ylower; ...">}
+
+obj\_id 1 = point on axis centerline in the UPPER half; obj\_id 2 = point in the LOWER half.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Simetría planar — Prompts originales (v00–v05)}
+\label{app:prompts_plane_base}
+
+
+% ============================================================
+%  SIMETRÍA PLANAR — prompts v00 a v05
+% ============================================================
+
+\promptsec{\texttt{plane\_v00} — Traza del plano}
+
+\textit{Estrategia}: el modelo devuelve dos puntos ubicados directamente
+sobre la traza visible del plano de simetría en la imagen —la
+intersección del plano con la superficie del objeto—, uno cerca del
+extremo superior y otro cerca del inferior.
+
+% ----- v00 -----
+\begin{tcolorbox}[promptbox={plane\_v00 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to estimate the 2D projection of the symmetry plane boundary visible in this image.
+
+Return TWO distant points that both lie on the visible intersection line of the symmetry plane with the object's surface.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item The two points MUST be different.
+  \item The two points MUST be as far apart as possible along the visible symmetry boundary.
+  \item The points MUST lie on the visible object surface.
+  \item Use the object's bilateral symmetry to infer the mirror plane.
+  \item The symmetry plane divides the object into two mirror-image halves; find the dividing boundary.
+  \item Do NOT place both points at the image center.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v00 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to estimate the SAME global 3D symmetry plane across all views and project its visible boundary into each image.
+
+For each image:
+\begin{enumerate}
+  \item Identify the visible trace of the global symmetry plane on the object's surface.
+  \item Return one point on the symmetry plane trace near the TOP of the object, and one point near the BOTTOM of the object.
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global plane consistently across all views.
+  \item The 2 points of each image MUST lie on the symmetry plane's visible intersection with the object.
+  \item Infer the plane from ALL views jointly before answering.
+  \item Even if some views are ambiguous, maintain consistency with the other views.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+Where each entry is: \texttt{image\_index obj\_id X Y} — obj\_id 1 = TOP endpoint on the symmetry plane trace, obj\_id 2 = BOTTOM endpoint.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{plane\_v01} — Pares bilaterales simétricos}
+
+\textit{Estrategia}: el modelo identifica un par de puntos simétricos
+izquierda/derecha equidistantes del plano; el punto medio de cada par
+aproxima la traza del plano.
+
+% ----- v01 -----
+\begin{tcolorbox}[promptbox={plane\_v01 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other across the symmetry plane.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the LEFT half of the object.
+  \item obj\_id 2: its exact mirror point on the RIGHT half (same height, reflected across the symmetry plane).
+\end{itemize}
+
+The midpoint between these two points lies on the symmetry plane's visible trace.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The two points MUST be at approximately the same height (same Y coordinate).
+  \item The two points MUST be equidistant from the symmetry plane.
+  \item Choose a height that clearly shows bilateral symmetry.
+  \item The midpoint between obj\_id 1 and obj\_id 2 lies on the symmetry plane trace.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v01 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other across the global symmetry plane.
+
+For each image:
+\begin{enumerate}
+  \item Identify the global symmetry plane's projection in that view.
+  \item Return obj\_id 1 (a point on the LEFT half) and obj\_id 2 (its exact mirror on the RIGHT half, same height, equidistant from the plane).
+\end{enumerate}
+
+The midpoint between each pair lies on the symmetry plane's trace in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Within each image, both points MUST be at approximately the same height (same Y coordinate).
+  \item The two points MUST be equidistant from the symmetry plane projection.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Both points MUST lie on the visible object surface.
+  \item The midpoint between each pair must lie on the projected plane trace.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT symmetric point; obj\_id 2 = RIGHT symmetric point (mirror of obj\_id 1).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{plane\_v02} — Costura/espina del plano}
+
+\textit{Estrategia}: el modelo localiza la costura o espina visible
+(\textit{seam/spine}) donde el plano de simetría intersecta la superficie
+del objeto, y devuelve dos puntos sobre ella —uno cerca del extremo
+superior y otro cerca del inferior—, maximizando la separación vertical.
+
+% ----- v02 -----
+\begin{tcolorbox}[promptbox={plane\_v02 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify two points that lie DIRECTLY ON the symmetry plane, where the plane intersects the object's visible surface. Look for the visible ``seam'' or ``spine'' that divides the two mirror halves.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the symmetry plane's surface trace near the TOP of the object.
+  \item obj\_id 2: a point on the symmetry plane's surface trace near the BOTTOM of the object.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane (on the visible dividing boundary between the two mirror halves).
+  \item The two points MUST be as far apart vertically as possible.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT place points on the lateral sides — they must be on the central dividing seam.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v02 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify two points that lie DIRECTLY ON the global symmetry plane's surface trace: the visible ``seam'' or ``spine'' where the plane intersects the object.
+
+For each image:
+\begin{enumerate}
+  \item Locate the visible trace of the global symmetry plane on the object's surface.
+  \item Return obj\_id 1 (a point on the trace near the TOP) and obj\_id 2 (a point near the BOTTOM).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points in each image MUST lie ON the symmetry plane's visible surface trace.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item The two points MUST be as far apart vertically as possible within each image.
+  \item Both points MUST lie on the visible object surface.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT place points on the lateral sides — only on the dividing seam.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = TOP point on the symmetry plane surface trace; obj\_id 2 = BOTTOM point.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{plane\_v03} — Pares de elementos estructurales}
+
+\textit{Estrategia}: el modelo identifica pares de elementos estructurales
+simétricos (patas, ruedas, asas, orificios) a ambos lados del plano; el
+punto medio de cada par aproxima la traza del plano.
+
+% ----- v03 -----
+\begin{tcolorbox}[promptbox={plane\_v03 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify the most visible pair of corresponding symmetric structural features: two elements of the object (legs, arms, wheels, handles, holes, edges) that are mirror images of each other across the symmetry plane.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the LEFT instance of the symmetric structural feature.
+  \item obj\_id 2: the RIGHT instance of the same feature (mirror image across the symmetry plane).
+\end{itemize}
+
+The midpoint between these two points lies on the symmetry plane's visible trace.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The two features MUST be structurally identical on opposite sides of the symmetry plane.
+  \item Prefer features that are clearly visible and geometrically salient.
+  \item The midpoint between obj\_id 1 and obj\_id 2 lies on the symmetry plane trace.
+  \item If no obvious structural feature pair exists, use the most prominent symmetric surface points.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v03 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify the most visible pair of corresponding symmetric structural features (legs, arms, wheels, handles, holes) that are mirror images of each other across the global symmetry plane.
+
+For each image:
+\begin{enumerate}
+  \item Identify the most prominent symmetric structural pair visible in that view.
+  \item Return obj\_id 1 (LEFT instance) and obj\_id 2 (RIGHT instance — mirror image across the plane).
+\end{enumerate}
+
+The midpoint between each pair lies on the symmetry plane trace in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Identify the SAME type of structural feature consistently across all views.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Both points MUST lie on the visible object surface in each view.
+  \item The midpoint between each pair must lie on the projected plane trace.
+  \item If the primary feature is not visible in a view, use the nearest visible symmetric pair.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT structural feature; obj\_id 2 = RIGHT structural feature (mirror).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{plane\_v04} — Puntos medios horizontales}
+
+\textit{Estrategia}: el modelo calcula el punto medio horizontal entre
+los bordes izquierdo y derecho del objeto a dos alturas distintas
+—superior e inferior—; ambos puntos medios recaen directamente sobre la
+traza del plano.
+
+% ----- v04 -----
+\begin{tcolorbox}[promptbox={plane\_v04 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify the horizontal midpoints of the object's left-right extent at two different heights: one near the TOP of the object and one near the BOTTOM.
+
+These midpoints lie on the symmetry plane's projected trace.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the horizontal midpoint between the left and right silhouette edges near the TOP of the object.
+  \item obj\_id 2: the horizontal midpoint between the left and right silhouette edges near the BOTTOM of the object.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the symmetry plane's projected trace (the horizontal center of the object at that height).
+  \item obj\_id 1 MUST be in the upper half of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower half of the object's visible extent.
+  \item Both points MUST lie on or within the visible object.
+  \item Do NOT place points on the silhouette edges — place them at the horizontal CENTER between the edges.
+  \item Do NOT collapse both points to the same height.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v04 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify the horizontal midpoints of the object's visible left-right extent at two heights: one near the TOP and one near the BOTTOM.
+
+These midpoints lie on the symmetry plane's projected trace in each view.
+
+For each image:
+\begin{enumerate}
+  \item Find the horizontal midpoint at the top of the object and at the bottom.
+  \item Return obj\_id 1 (horizontal midpoint near the TOP) and obj\_id 2 (horizontal midpoint near the BOTTOM).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Both points in each image must be on the plane's projected trace (horizontal center of the object).
+  \item obj\_id 1 MUST be above obj\_id 2 in every image.
+  \item Both points MUST lie within the visible object bounds.
+  \item Do NOT place points on the silhouette edges — only on the horizontal center between them.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same height.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = horizontal midpoint near the TOP; obj\_id 2 = horizontal midpoint near the BOTTOM.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\promptsec{\texttt{plane\_v05} — Extremos de la traza visible}
+
+\textit{Estrategia}: el modelo localiza los dos puntos más distantes
+entre sí sobre la traza visible del plano de simetría, maximizando la
+distancia entre ellos para cubrir la mayor extensión posible de la
+intersección plano–superficie.
+
+% ----- v05 -----
+\begin{tcolorbox}[promptbox={plane\_v05 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify two points on the symmetry plane's visible surface trace that are as far apart from each other as possible.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: one extremal endpoint of the visible symmetry plane trace.
+  \item obj\_id 2: the opposite extremal endpoint of the same trace.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane's visible surface trace.
+  \item The two points MUST be as far apart as possible (maximize the distance between them).
+  \item Both points MUST lie on the visible object surface.
+  \item If the symmetry plane is viewed edge-on (appears as a line), choose the two endpoints of that line.
+  \item If the symmetry plane trace is a curve, choose the two most distant visible points on it.
+  \item Do NOT collapse both points to the same location or close together.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v05 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify two points on the global symmetry plane's visible surface trace that are as far apart as possible in that view.
+
+For each image:
+\begin{enumerate}
+  \item Locate the visible trace of the global symmetry plane on the object's surface.
+  \item Return obj\_id 1 (one extremal endpoint of the visible plane trace) and obj\_id 2 (the opposite extremal endpoint).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Both points in each image MUST lie ON the symmetry plane's visible surface trace.
+  \item The two points in each image MUST be as far apart as possible.
+  \item Both points MUST lie on the visible object surface.
+  \item If the trace appears as a straight line, choose its two endpoints.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; ...">}
+
+obj\_id 1 = one extremal point on the plane trace; obj\_id 2 = opposite extremal point.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Simetría planar — Prompts mejorados (v00\_1–v05\_1)}
+\label{app:prompts_plane_mejorados}
+
+
+% ============================================================
+%  SIMETRÍA PLANAR — prompts v00_1 a v05_1
+% ============================================================
+
+\subsection*{\texttt{plane\_v00\_1} — Traza del plano (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v00}}: la versión original pedía
+dos puntos sobre la traza sin anclarlos verticalmente, lo que permitía
+que ambos colapsaran a la misma altura. Se añade la \textbf{separación
+superior/inferior obligatoria} (\texttt{obj\_id~1} en la mitad alta,
+\texttt{obj\_id~2} en la mitad baja) y la \textbf{definición explícita
+de la traza} como la frontera que divide las dos mitades especulares
+—que para un plano vertical coincide con el centro horizontal del objeto
+a cada altura—. El impacto fue el mayor de todos los prompts planares
+(ΔAUC\,=\,+0.186, $n_\text{obj}$: 76\,→\,94).
+
+% ----- v00_1 -----
+\begin{tcolorbox}[promptbox={plane\_v00\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to locate the visible trace of the symmetry plane on the object's surface and mark ONE point near the TOP of the object and ONE point near the BOTTOM.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the symmetry plane trace near the TOP of the object.
+  \item obj\_id 2: a point on the symmetry plane trace near the BOTTOM of the object.
+\end{itemize}
+
+The symmetry plane trace is the visible boundary dividing the object into two mirror-image halves. For objects with a vertical symmetry plane, this trace passes through the horizontal center of the object at each height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible symmetry plane trace.
+  \item obj\_id 1 MUST be in the upper half of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower half of the object's visible extent.
+  \item Maximize the vertical distance between the two points.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT place both points at the image center.
+  \item Use the object's bilateral structure to identify which line divides the two mirror halves.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v00\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to estimate the SAME global symmetry plane across all views and project its visible trace into each image, marking one point near the TOP and one near the BOTTOM.
+
+For each image:
+\begin{enumerate}
+  \item Identify the visible trace of the global symmetry plane in that view.
+  \item Return obj\_id 1 (a point on the trace near the TOP, upper half) and obj\_id 2 (a point near the BOTTOM, lower half).
+\end{enumerate}
+
+The plane trace is the dividing boundary between the two mirror halves. For a vertical symmetry plane, it appears as the horizontal center of the object at each height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global plane consistently across all views.
+  \item obj\_id 1 MUST be in the upper half of the object's visible extent in each image.
+  \item obj\_id 2 MUST be in the lower half of the object's visible extent in each image.
+  \item Maximize the vertical distance between the two points in each image.
+  \item Both points MUST lie on the visible object surface.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Even if some views are ambiguous, maintain consistency with the other views.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = point on the plane trace in the UPPER half; obj\_id 2 = point in the LOWER half.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{plane\_v01\_1} — Pares bilaterales simétricos (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v01}}: la versión original tendía
+a elegir pares a la misma altura en todas las vistas, haciendo que los
+puntos medios colapsaran en un plano horizontal y que SVD no pudiera
+recuperar la orientación del plano de simetría. Se introduce
+\textbf{diversidad de alturas entre vistas}: en modo multi se instruye
+al modelo a preferir alturas superiores en algunas vistas e inferiores
+en otras, de modo que los puntos medios cubran la traza en toda su
+extensión. Se añade además la \textbf{verificación explícita del punto
+medio} sobre la traza: debe ser equidistante de ambos bordes de la
+silueta a esa altura.
+
+% ----- v01_1 -----
+\begin{tcolorbox}[promptbox={plane\_v01\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to find ONE pair of bilaterally symmetric points: two surface points that are exact mirror images of each other across the symmetry plane.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the LEFT half of the object.
+  \item obj\_id 2: its exact mirror on the RIGHT half (same height, reflected across the symmetry plane).
+\end{itemize}
+
+The midpoint between these two points lies on the symmetry plane's trace (the horizontal center of the object at that height for a vertical symmetry plane).
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The two points MUST be at approximately the same height (same Y coordinate).
+  \item The midpoint between obj\_id 1 and obj\_id 2 MUST lie on the symmetry plane trace — verify that it is at the horizontal center of the object at that height, equidistant from both silhouette edges.
+  \item Choose a height where bilateral symmetry is MOST CLEARLY VISIBLE.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v01\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, find ONE pair of bilaterally symmetric points: two surface points equidistant from and on opposite sides of the global symmetry plane.
+
+For each image:
+\begin{enumerate}
+  \item Identify the global symmetry plane's projection in that view.
+  \item Return obj\_id 1 (a point on the LEFT half) and obj\_id 2 (its exact mirror on the RIGHT half, same height, equidistant from the plane).
+\end{enumerate}
+
+The midpoint between each pair lies on the symmetry plane's trace in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Within each image, the two points MUST be at approximately the same height.
+  \item The midpoint between each pair MUST lie on the plane's trace — equidistant from both silhouette edges at that height.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Across DIFFERENT views, vary the height of the bilateral pair — prefer UPPER heights in some views and LOWER heights in others, so the combined midpoints cover the plane along its full extent.
+  \item Both points MUST lie on the visible object surface.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location or to the image center.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT symmetric point; obj\_id 2 = RIGHT symmetric point (mirror of obj\_id 1).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{plane\_v02\_1} — Costura/espina del plano (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v02}}: la versión original
+identificaba la costura correctamente pero sin garantizar consistencia
+entre vistas, lo que generaba desacuerdos en el plano global estimado.
+Se añade un \textbf{paso cero explícito}: identificar la orientación
+global del plano a partir de todas las vistas antes de responder. Se
+introduce además una \textbf{verificación de consistencia inter-vista}:
+la posición de la costura debe aparecer en la misma posición relativa
+del objeto en todas las vistas donde sea visible. El split
+superior/inferior se hace obligatorio para maximizar la cobertura
+vertical de la traza.
+
+% ----- v02_1 -----
+\begin{tcolorbox}[promptbox={plane\_v02\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify two points that lie DIRECTLY ON the symmetry plane's surface trace (the visible ``seam'' or ``spine'' dividing the two mirror halves): one near the TOP and one near the BOTTOM of the object.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: a point on the symmetry plane trace near the TOP of the object.
+  \item obj\_id 2: a point on the symmetry plane trace near the BOTTOM of the object.
+\end{itemize}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane trace (the central dividing boundary between the two mirror halves).
+  \item obj\_id 1 MUST be in the upper half of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower half of the object's visible extent.
+  \item Maximize the vertical distance between the two points.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT place points on the lateral sides — only on the central seam/spine.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v02\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+\textbf{Step 1:} Identify the global symmetry plane orientation from ALL views together.
+
+\textbf{Step 2:} For each image, locate the global plane's surface trace (the visible seam/spine) and mark one point near the TOP and one near the BOTTOM.
+
+For each image:
+\begin{enumerate}
+  \item Project the global symmetry plane's trace into that view.
+  \item Return obj\_id 1 (a point on the trace near the TOP, upper half) and obj\_id 2 (a point near the BOTTOM, lower half).
+\end{enumerate}
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane's visible surface trace.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item The seam position should be consistent: it should appear at approximately the same relative position on the object across all views where it is visible.
+  \item Maximize vertical distance between the two points in each image.
+  \item Both points MUST lie on the visible object surface.
+  \item Do NOT place points on the lateral sides — only on the dividing seam.
+  \item Infer the global plane from ALL views jointly before answering.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = TOP point on the symmetry plane surface trace; obj\_id 2 = BOTTOM point.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{plane\_v03\_1} — Pares de elementos estructurales (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v03}}: la versión original no
+verificaba que el punto medio del par estructural recayera sobre la traza
+del plano. Se añade la \textbf{verificación explícita del punto medio}:
+debe coincidir con el centro horizontal del objeto a esa altura,
+equidistante de ambos bordes de la silueta. En modo multi se instruye al
+modelo a elegir pares a \textbf{alturas distintas entre vistas} para
+maximizar la cobertura de la traza. Se incluye un \textbf{fallback
+explícito} a los extremos izquierdo y derecho de la sección más ancha
+cuando no hay características estructurales visibles.
+
+% ----- v03_1 -----
+\begin{tcolorbox}[promptbox={plane\_v03\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify the most visible pair of corresponding symmetric structural features (legs, arms, wheels, handles, holes, edges) that are mirror images across the symmetry plane.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the LEFT instance of the symmetric structural feature.
+  \item obj\_id 2: the RIGHT instance of the same feature (mirror image across the plane).
+\end{itemize}
+
+The midpoint between these two points lies on the symmetry plane trace.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the visible object surface.
+  \item The midpoint between obj\_id 1 and obj\_id 2 MUST lie on the symmetry plane trace — verify that it is at the horizontal center of the object at that height, equidistant from both silhouette edges.
+  \item If no obvious structural feature pair exists, fall back to: place obj\_id 1 on the LEFT silhouette and obj\_id 2 on the RIGHT silhouette at the widest visible cross-section height. Their midpoint lies on the plane trace.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v03\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify the most visible pair of corresponding symmetric structural features (legs, arms, wheels, handles, holes) that are mirror images across the global symmetry plane.
+
+For each image:
+\begin{enumerate}
+  \item Identify the most prominent symmetric structural pair visible in that view.
+  \item Return obj\_id 1 (LEFT instance) and obj\_id 2 (RIGHT instance — mirror image across the plane).
+\end{enumerate}
+
+The midpoint between each pair lies on the symmetry plane trace in that view.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item The midpoint between each pair MUST lie on the plane's trace — verify it is at the horizontal center of the object at that height.
+  \item Across DIFFERENT views, prefer structural pairs at DIFFERENT heights to maximize coverage of the plane's extent.
+  \item If the primary structural feature is not visible in a view, fall back to: LEFT and RIGHT silhouette edges at the widest cross-section as the symmetric pair.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xleft Yleft 2 Xright Yright; 2 1 Xleft Yleft 2 Xright Yright; ...">}
+
+obj\_id 1 = LEFT structural feature; obj\_id 2 = RIGHT structural feature (mirror).
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{plane\_v04\_1} — Puntos medios horizontales (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v04}}: \texttt{plane\_v04} era ya
+el mejor prompt planar (AUC\,=\,0.407). Se añade la \textbf{fórmula
+explícita del punto medio}: $X_\text{mid} = (X_\text{izq} +
+X_\text{der}) / 2$, eliminando ambigüedad sobre qué se entiende por
+«centro horizontal». En modo multi se introduce un \textbf{paso cero de
+identificación global} del plano y una \textbf{comprobación de
+consistencia inter-vista}: la dirección de los puntos medios entre
+imágenes debe reflejar la misma orientación del plano global. El resultado
+fue el mayor salto absoluto de AUC entre los prompts planares
+(ΔAUC\,=\,+0.098).
+
+% ----- v04_1 -----
+\begin{tcolorbox}[promptbox={plane\_v04\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify the horizontal midpoints of the object's left-right extent at two different heights: one near the TOP and one near the BOTTOM of the object.
+
+These midpoints lie on the symmetry plane's projected trace.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the horizontal midpoint of the left-right extent near the TOP of the object.
+  \item obj\_id 2: the horizontal midpoint of the left-right extent near the BOTTOM of the object.
+\end{itemize}
+
+The horizontal midpoint at height $Y$ is computed as $X_\text{mid} = (X_\text{left\_edge} + X_\text{right\_edge}) / 2$ at that height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie on the symmetry plane trace (horizontal center of the object at that height).
+  \item obj\_id 1 MUST be in the upper half of the object's visible extent.
+  \item obj\_id 2 MUST be in the lower half of the object's visible extent.
+  \item Both points MUST lie on or within the visible object.
+  \item Do NOT place points on the silhouette edges — place them at the HORIZONTAL CENTER between the edges.
+  \item Do NOT collapse both points to the same height.
+  \item Use the object's bilateral geometry to verify that the chosen midpoints are consistent with the symmetry plane direction.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v04\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+\textbf{Step 1:} Identify the global symmetry plane from ALL views together — it divides the object into two mirror halves.
+
+\textbf{Step 2:} For each image, find the horizontal midpoints of the object's left-right extent at two heights (top and bottom) that lie on the plane's projected trace.
+
+For each image:
+\begin{enumerate}
+  \item Find the horizontal midpoint at the top of the object and at the bottom.
+  \item Return obj\_id 1 (horizontal midpoint near the TOP, upper half) and obj\_id 2 (horizontal midpoint near the BOTTOM, lower half).
+\end{enumerate}
+
+The horizontal midpoint at height $Y$ is $X_\text{mid} = (X_\text{left\_edge} + X_\text{right\_edge}) / 2$ at that height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item Both points in each image must be on the plane's projected trace (horizontal center of the object at that height).
+  \item obj\_id 1 MUST be above obj\_id 2 in every image.
+  \item Both points MUST lie within the visible object bounds.
+  \item Do NOT place points on the silhouette edges — only on the horizontal center between them.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Verify cross-view consistency: the midpoint direction across images should reflect the same global plane orientation.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; ...">}
+
+obj\_id 1 = horizontal midpoint near the TOP; obj\_id 2 = horizontal midpoint near the BOTTOM.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\newpage
+\subsection*{\texttt{plane\_v05\_1} — Extremos de la traza visible (v1)}
+
+\textit{Mejoras respecto a \texttt{plane\_v05}}: la versión original pedía
+los dos puntos más distantes entre sí sobre la traza en cualquier
+dirección, lo que llevaba al modelo a elegir puntos en diagonales
+arbitrarias en lugar de a lo largo de la traza del plano. Se reencuadra
+el objetivo: los puntos deben ser el \textbf{extremo superior y el
+inferior} de la traza visible, \textbf{maximizando la distancia vertical}
+específicamente (no diagonal). Se añade la guía del centro horizontal como
+referencia para seguir la traza, y se hace explícita la restricción de
+no elegir puntos en direcciones diagonales arbitrarias. Esta mejora
+produjo el segundo mayor salto de AUC entre los prompts planares
+(ΔAUC\,=\,+0.165).
+
+% ----- v05_1 -----
+\begin{tcolorbox}[promptbox={plane\_v05\_1 — vista única (single)}]
+You are given ONE image of a 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Your task is to identify the symmetry plane's visible trace on the object's surface and mark its TOPMOST and BOTTOMMOST points — maximizing their vertical separation.
+
+Return:
+\begin{itemize}
+  \item obj\_id 1: the TOPMOST point on the visible symmetry plane trace.
+  \item obj\_id 2: the BOTTOMMOST point on the visible symmetry plane trace.
+\end{itemize}
+
+The symmetry plane trace is the central dividing boundary between the two mirror halves. For a vertical symmetry plane, it appears as the horizontal center of the object at each height.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane trace.
+  \item obj\_id 1 MUST have a smaller Y value (higher in the image) than obj\_id 2.
+  \item Maximize the VERTICAL distance between the two points specifically (not diagonal distance).
+  \item Both points MUST lie on the visible object surface.
+  \item Use the horizontal center of the object as a guide for where the trace runs.
+  \item Do NOT choose extremal points in arbitrary diagonal directions.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output ONLY:
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2">}
+\end{tcolorbox}
+
+\begin{tcolorbox}[promptbox={plane\_v05\_1 — múltiples vistas (multi)}]
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+For each image, identify the symmetry plane's visible trace and mark its topmost and bottommost points — maximizing their vertical separation.
+
+For each image:
+\begin{enumerate}
+  \item Locate the global symmetry plane's trace in that view.
+  \item Return obj\_id 1 (the TOPMOST point on the trace, highest in the image) and obj\_id 2 (the BOTTOMMOST point, lowest in the image).
+\end{enumerate}
+
+The trace is the central dividing boundary between the two mirror halves. It often appears as the horizontal center of the object — use this to guide placement.
+
+\textbf{IMPORTANT RULES:}
+\begin{itemize}
+  \item Both points MUST lie ON the symmetry plane's visible surface trace.
+  \item Use the SAME global symmetry plane consistently across all views.
+  \item obj\_id 1 MUST have a smaller Y value (higher) than obj\_id 2 in each image.
+  \item Maximize VERTICAL distance between the two points (not diagonal).
+  \item Both points MUST lie on the visible object surface.
+  \item Infer the global plane from ALL views jointly before answering.
+  \item Do NOT collapse both points to the same location.
+\end{itemize}
+
+Output format (one entry per image, separated by semicolons):
+
+\texttt{<points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; ...">}
+
+obj\_id 1 = TOPMOST point on the symmetry plane trace; obj\_id 2 = BOTTOMMOST point.
+
+Return ONLY the \texttt{<points ...>} block.
+\end{tcolorbox}
+
+
+\input{anexo_prompts_texto}

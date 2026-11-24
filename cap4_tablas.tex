@@ -1,0 +1,723 @@
+% ================================================================
+% Tablas generadas automaticamente desde los CSV de results/
+% (experiments_15_09_2026 para eje, experiments_22_09_2026 para plano,
+% diagnostics/ para centrado). No editar a mano: regenerar con
+% python Tesis_DCC_MDS/gen_cap4_tablas.py
+% ================================================================
+
+% Requiere \usepackage{booktabs}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados del pipeline sin malla para simetría de eje.}
+\label{tab:axis_sym_resultados}
+\begin{tabular}{llrrrrrr}
+\toprule
+Flujo & Prompt & Vistas & AUC$_{45^\circ}$ & Err.\ ang.\ mediana ($^\circ$) & P@10$^\circ$ & SDE$_{\mathrm{ref}}$ & Objetos \\
+\midrule
+6pts & v06\_6pts & 6 & 0.247 & 48.5 & 0.121 & 0.0331 & 797 \\
+ &  & 14 & 0.249 & 56.1 & 0.148 & 0.0319 & 682 \\
+ &  & 26 & 0.147 & 55.9 & 0.034 & 0.0429 & 806 \\
+\addlinespace
+6pts & v07\_6pts & 6 & 0.234 & 49.4 & 0.108 & 0.0452 & 797 \\
+ &  & 14 & 0.206 & 56.6 & 0.095 & 0.0509 & 735 \\
+ &  & 26 & 0.146 & 58.9 & 0.035 & 0.0513 & 731 \\
+\addlinespace
+flujoA & v00 & 6 & 0.441 & 27.2 & 0.384 & 0.0217 & 793 \\
+ &  & 14 & 0.411 & 32.5 & 0.359 & 0.0161 & 745 \\
+ &  & 26 & 0.372 & 33.5 & 0.238 & 0.0214 & 781 \\
+\addlinespace
+flujoA & v00\_1 & 6 & 0.200 & 56.6 & 0.099 & 0.0237 & 791 \\
+ &  & 14 & 0.185 & 56.8 & 0.102 & 0.0259 & 789 \\
+ &  & 26 & 0.166 & 56.6 & 0.072 & 0.0298 & 828 \\
+\addlinespace
+flujoA & v01 & 6 & 0.302 & 61.6 & 0.212 & 0.0285 & 818 \\
+ &  & 14 & 0.244 & 63.6 & 0.192 & 0.0392 & 811 \\
+ &  & 26 & 0.202 & 58.3 & 0.120 & 0.0595 & 823 \\
+\addlinespace
+flujoA & v01\_1 & 6 & 0.315 & 57.9 & 0.247 & 0.0242 & 827 \\
+ &  & 14 & 0.272 & 58.0 & 0.216 & 0.0308 & 821 \\
+ &  & 26 & 0.213 & 57.8 & 0.132 & 0.0698 & 832 \\
+\addlinespace
+flujoA & v02 & 6 & 0.355 & 54.9 & 0.289 & 0.0339 & 816 \\
+ &  & 14 & 0.307 & 65.1 & 0.275 & 0.0389 & 773 \\
+ &  & 26 & 0.265 & 58.9 & 0.191 & 0.0707 & 782 \\
+\addlinespace
+flujoA & v02\_1 & 6 & 0.426 & 31.1 & 0.374 & 0.0116 & 678 \\
+ &  & 14 & 0.413 & 34.3 & 0.359 & 0.0114 & 675 \\
+ &  & 26 & 0.291 & 56.7 & 0.195 & 0.0249 & 576 \\
+\addlinespace
+flujoA & v03 & 6 & 0.316 & 65.4 & 0.268 & 0.0369 & 805 \\
+ &  & 14 & 0.275 & 62.8 & 0.234 & 0.0420 & 798 \\
+ &  & 26 & 0.215 & 62.2 & 0.137 & 0.0688 & 764 \\
+\addlinespace
+flujoA & v03\_1 & 6 & 0.327 & 58.9 & 0.278 & 0.0492 & 814 \\
+ &  & 14 & 0.274 & 63.4 & 0.239 & 0.0403 & 800 \\
+ &  & 26 & 0.202 & 61.7 & 0.131 & 0.0891 & 782 \\
+\addlinespace
+flujoA & v04 & 6 & 0.582 & 8.6 & 0.527 & 0.0125 & 831 \\
+ &  & 14 & 0.580 & 8.4 & 0.549 & 0.0101 & 816 \\
+ &  & 26 & 0.501 & 14.8 & 0.339 & 0.0215 & 806 \\
+\addlinespace
+flujoA & v04\_1 & 6 & 0.554 & 9.8 & 0.503 & 0.0119 & 824 \\
+ &  & 14 & 0.544 & 9.7 & 0.509 & \textbf{0.0091} & 809 \\
+ &  & 26 & 0.477 & 16.5 & 0.332 & 0.0161 & 829 \\
+\addlinespace
+flujoA & v05 & 6 & 0.350 & 38.1 & 0.239 & 0.0159 & 818 \\
+ &  & 14 & 0.311 & 44.0 & 0.213 & 0.0176 & 801 \\
+ &  & 26 & 0.219 & 51.5 & 0.113 & 0.0232 & 830 \\
+\addlinespace
+flujoA & v05\_1 & 6 & 0.208 & 54.0 & 0.107 & 0.0254 & 804 \\
+ &  & 14 & 0.185 & 56.8 & 0.100 & 0.0274 & 793 \\
+ &  & 26 & 0.133 & 58.3 & 0.043 & 0.0298 & 831 \\
+\addlinespace
+flujoA & v06 & 6 & 0.577 & 8.1 & 0.535 & 0.0103 & 824 \\
+ &  & 14 & 0.563 & 8.6 & 0.533 & 0.0092 & 812 \\
+ &  & 26 & 0.499 & 14.2 & 0.363 & 0.0341 & 821 \\
+\addlinespace
+flujoA & v07 & 6 & 0.280 & 69.4 & 0.236 & 0.0190 & 502 \\
+ &  & 14 & 0.299 & 70.8 & 0.258 & 0.0167 & 493 \\
+ &  & 26 & 0.194 & 75.4 & 0.122 & 0.0358 & 500 \\
+\addlinespace
+flujoB & v05\_1\_flowB & 6 & 0.222 & 52.5 & 0.117 & 0.0247 & 809 \\
+ &  & 14 & 0.178 & 56.7 & 0.089 & 0.0278 & 817 \\
+ &  & 26 & 0.125 & 58.8 & 0.033 & 0.0313 & \textbf{838} \\
+\addlinespace
+flujoC & v05\_1\_flowC & 6 & 0.316 & 90.0 & 0.318 & 0.0317 & 374 \\
+ &  & 14 & 0.214 & 90.0 & 0.221 & 0.0116 & 244 \\
+ &  & 26 & 0.125 & 90.0 & 0.102 & 0.0443 & 168 \\
+\addlinespace
+v08 & v08 & 6 & \textbf{0.599} & \textbf{4.9} & \textbf{0.578} & 0.0149 & 829 \\
+ &  & 14 & 0.554 & 6.9 & 0.561 & 0.0158 & 813 \\
+ &  & 26 & 0.498 & 13.3 & 0.411 & 0.0285 & 829 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados del pipeline sin malla para simetría de plano.}
+\label{tab:plane_sym_resultados}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Flujo & Prompt & Vistas & AUC$_{45^\circ}$ & Err.\ ang.\ mediana ($^\circ$) & P@10$^\circ$ & F1$_{\mathrm{ref}}$ (voraz) & F1$_{\mathrm{ref}}$ (húngaro) & Objetos \\
+\midrule
+6pts & v04\_1\_6pts & 6 & 0.252 & 39.8 & 0.219 & 0.161 & 0.174 & 649 \\
+ &  & 14 & 0.185 & 90.0 & 0.152 & 0.188 & 0.202 & 425 \\
+ &  & 26 & 0.068 & 90.0 & 0.035 & 0.082 & 0.087 & 294 \\
+\addlinespace
+6pts & v05\_6pts & 6 & 0.441 & 39.8 & 0.431 & 0.248 & 0.270 & 804 \\
+ &  & 14 & 0.308 & 63.6 & 0.259 & 0.183 & 0.200 & 725 \\
+ &  & 26 & 0.149 & 45.6 & 0.111 & 0.096 & 0.104 & 771 \\
+\addlinespace
+flujoA & v00 & 6 & 0.437 & 30.3 & 0.377 & 0.195 & 0.212 & 833 \\
+ &  & 14 & 0.353 & 48.9 & 0.315 & 0.211 & 0.229 & 777 \\
+ &  & 26 & 0.296 & 42.1 & 0.187 & 0.148 & 0.161 & 810 \\
+\addlinespace
+flujoA & v00\_1 & 6 & 0.292 & 39.8 & 0.252 & 0.152 & 0.165 & 737 \\
+ &  & 14 & 0.268 & 63.8 & 0.239 & 0.217 & 0.237 & 582 \\
+ &  & 26 & 0.275 & 42.9 & 0.218 & 0.177 & 0.193 & 837 \\
+\addlinespace
+flujoA & v01 & 6 & 0.170 & 86.6 & 0.146 & 0.098 & 0.099 & 846 \\
+ &  & 14 & 0.052 & 80.0 & 0.025 & 0.014 & 0.015 & 846 \\
+ &  & 26 & 0.015 & 83.5 & 0.002 & 0.001 & 0.001 & 840 \\
+\addlinespace
+flujoA & v01\_1 & 6 & 0.165 & 86.5 & 0.146 & 0.097 & 0.096 & 847 \\
+ &  & 14 & 0.056 & 77.8 & 0.024 & 0.012 & 0.013 & 847 \\
+ &  & 26 & 0.013 & 83.5 & 0.001 & 0.001 & 0.001 & 844 \\
+\addlinespace
+flujoA & v02 & 6 & 0.455 & 39.7 & 0.465 & 0.257 & 0.279 & 792 \\
+ &  & 14 & 0.391 & 46.6 & 0.371 & 0.301 & 0.327 & 658 \\
+ &  & 26 & 0.368 & 41.5 & 0.317 & 0.260 & 0.283 & 828 \\
+\addlinespace
+flujoA & v02\_1 & 6 & 0.355 & 39.8 & 0.340 & 0.216 & 0.234 & 717 \\
+ &  & 14 & 0.323 & 63.6 & 0.309 & 0.300 & 0.327 & 544 \\
+ &  & 26 & 0.316 & 42.8 & 0.265 & 0.231 & 0.251 & 779 \\
+\addlinespace
+flujoA & v03 & 6 & 0.200 & 87.3 & 0.187 & 0.128 & 0.131 & 843 \\
+ &  & 14 & 0.067 & 79.3 & 0.033 & 0.020 & 0.022 & 840 \\
+ &  & 26 & 0.014 & 83.7 & 0.005 & 0.003 & 0.003 & 823 \\
+\addlinespace
+flujoA & v03\_1 & 6 & 0.191 & 87.1 & 0.181 & 0.126 & 0.129 & 838 \\
+ &  & 14 & 0.071 & 79.0 & 0.040 & 0.023 & 0.024 & 841 \\
+ &  & 26 & 0.013 & 83.7 & 0.005 & 0.003 & 0.004 & 826 \\
+\addlinespace
+flujoA & v04 & 6 & 0.256 & 39.8 & 0.226 & 0.156 & 0.168 & 648 \\
+ &  & 14 & 0.362 & 60.5 & 0.348 & 0.301 & 0.325 & 641 \\
+ &  & 26 & 0.228 & 45.1 & 0.182 & 0.168 & 0.183 & 756 \\
+\addlinespace
+flujoA & v04\_1 & 6 & 0.228 & 39.8 & 0.182 & 0.112 & 0.121 & 707 \\
+ &  & 14 & 0.283 & 63.9 & 0.269 & 0.265 & 0.286 & 553 \\
+ &  & 26 & 0.191 & 45.6 & 0.155 & 0.161 & 0.172 & 687 \\
+\addlinespace
+flujoA & v05 & 6 & 0.266 & 86.3 & 0.243 & 0.143 & 0.150 & 839 \\
+ &  & 14 & 0.160 & 80.7 & 0.119 & 0.074 & 0.080 & 812 \\
+ &  & 26 & 0.036 & 81.8 & 0.021 & 0.016 & 0.016 & \textbf{848} \\
+\addlinespace
+flujoA & v05\_1 & 6 & \textbf{0.494} & \textbf{8.4} & \textbf{0.518} & 0.288 & 0.314 & 796 \\
+ &  & 14 & 0.381 & 48.0 & 0.349 & 0.281 & 0.305 & 684 \\
+ &  & 26 & 0.277 & 42.0 & 0.174 & 0.142 & 0.154 & 827 \\
+\addlinespace
+flujoA & v06 & 6 & 0.371 & 39.8 & 0.361 & 0.219 & 0.237 & 730 \\
+ &  & 14 & 0.343 & 63.5 & 0.328 & \textbf{0.335} & \textbf{0.362} & 531 \\
+ &  & 26 & 0.331 & 42.4 & 0.283 & 0.236 & 0.257 & 822 \\
+\addlinespace
+flujoA & v07 & 6 & 0.219 & 39.8 & 0.164 & 0.114 & 0.123 & 652 \\
+ &  & 14 & 0.220 & 63.9 & 0.206 & 0.221 & 0.239 & 501 \\
+ &  & 26 & 0.195 & 45.8 & 0.166 & 0.159 & 0.173 & 709 \\
+\addlinespace
+flujoB & v04\_1\_flowB & 6 & 0.252 & 39.8 & 0.218 & 0.141 & 0.152 & 668 \\
+ &  & 14 & 0.303 & 63.9 & 0.277 & 0.258 & 0.280 & 578 \\
+ &  & 26 & 0.158 & 45.2 & 0.121 & 0.110 & 0.119 & 755 \\
+\addlinespace
+flujoC & v04\_1\_flowC & 6 & 0.113 & 90.0 & 0.091 & 0.127 & 0.136 & 316 \\
+ &  & 14 & 0.040 & 90.0 & 0.025 & 0.056 & 0.064 & 163 \\
+ &  & 26 & 0.024 & 90.0 & 0.009 & 0.023 & 0.025 & 167 \\
+\addlinespace
+v08 & v08 & 6 & 0.240 & 86.6 & 0.219 & 0.129 & 0.135 & 841 \\
+ &  & 14 & 0.151 & 80.2 & 0.109 & 0.060 & 0.065 & 844 \\
+ &  & 26 & 0.042 & 81.5 & 0.020 & 0.013 & 0.014 & 844 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\newpage
+
+
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría axial: métricas de dirección del baseline (triangulación sin ablaciones) para los 14 prompts con corrida propia. $N_{tot}=850$; las métricas angulares imputan $90°$ a los objetos sin predicción. $z$: desviación respecto del azar con la misma cobertura (§\ref{sec:sm_azar}); en negrita $|z|\geq 2$ (negativo = mejor que el azar, positivo = peor). Fuente: \texttt{results/experiments\_15\_09\_2026/axis\_sym\_nomesh\_comparison.csv}.}
+\label{tab:sm_axis_base}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Prompt & $n_v$ & $N_{obj}$ (cob.) & $\bar{\varepsilon}$ & $\tilde{\varepsilon}$ & $\sigma_\varepsilon$ & AUC & P@5° & P@10° & P@15° & $z$ \\
+\midrule
+\textit{Azar uniforme (analítico)} & -- & 850 (100\%) & 57.30 & 60.00 & 21.56 & 0.0997 & 0.0038 & 0.0152 & 0.0341 & 0 \\
+\midrule
+\texttt{axis\_v00} & 6 & 793 (93\%) & 59.09 & 61.88 & 22.2 & 0.0935 & 0.0059 & 0.0153 & 0.0365 & $-0.56$ \\
+\texttt{axis\_v00} & 14 & 745 (88\%) & 61.72 & 66.47 & 23.4 & 0.0905 & 0.0047 & 0.0224 & 0.0459 & $+0.55$ \\
+\texttt{axis\_v00} & 26 & 781 (92\%) & 59.91 & 62.70 & 22.9 & 0.0952 & 0.0035 & 0.0141 & 0.0365 & $-0.06$ \\
+\addlinespace[2pt]
+\texttt{axis\_v00\_1} & 6 & 791 (93\%) & 59.59 & 62.48 & 22.3 & 0.0921 & 0.0035 & 0.0129 & 0.0376 & $+0.03$ \\
+\texttt{axis\_v00\_1} & 14 & 789 (93\%) & 59.30 & 62.56 & 22.5 & 0.0943 & 0.0035 & 0.0141 & 0.0329 & $-0.48$ \\
+\texttt{axis\_v00\_1} & 26 & 828 (97\%) & 57.78 & 61.15 & 22.0 & 0.1002 & 0.0035 & 0.0129 & 0.0365 & $-0.50$ \\
+\addlinespace[2pt]
+\texttt{axis\_v01} & 6 & 818 (96\%) & 59.89 & 64.62 & 23.2 & 0.1022 & 0.0035 & 0.0188 & 0.0400 & $+1.88$ \\
+\texttt{axis\_v01} & 14 & 811 (95\%) & 60.13 & 64.87 & 23.1 & 0.1001 & 0.0035 & 0.0200 & 0.0471 & $+1.85$ \\
+\texttt{axis\_v01} & 26 & 823 (97\%) & 60.42 & 63.72 & 21.5 & 0.0834 & 0.0024 & 0.0153 & 0.0259 & $\mathbf{+2.87}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v01\_1} & 6 & 827 (97\%) & 60.20 & 64.52 & 22.4 & 0.0933 & 0.0035 & 0.0153 & 0.0353 & $\mathbf{+2.76}$ \\
+\texttt{axis\_v01\_1} & 14 & 821 (97\%) & 60.41 & 65.12 & 22.8 & 0.0963 & 0.0024 & 0.0141 & 0.0376 & $\mathbf{+2.75}$ \\
+\texttt{axis\_v01\_1} & 26 & 832 (98\%) & 60.68 & 64.41 & 21.1 & 0.0792 & 0.0000 & 0.0129 & 0.0259 & $\mathbf{+3.68}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v02} & 6 & 816 (96\%) & 60.53 & 65.14 & 22.9 & 0.0979 & 0.0059 & 0.0176 & 0.0400 & $\mathbf{+2.65}$ \\
+\texttt{axis\_v02} & 14 & 773 (91\%) & 62.37 & 67.34 & 23.2 & 0.0913 & 0.0047 & 0.0176 & 0.0424 & $\mathbf{+2.99}$ \\
+\texttt{axis\_v02} & 26 & 782 (92\%) & 62.35 & 66.45 & 21.6 & 0.0756 & 0.0012 & 0.0094 & 0.0247 & $\mathbf{+3.44}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v02\_1} & 6 & 678 (80\%) & 64.19 & 68.11 & 22.6 & 0.0710 & 0.0059 & 0.0153 & 0.0271 & $+0.42$ \\
+\texttt{axis\_v02\_1} & 14 & 675 (79\%) & 63.62 & 68.79 & 23.9 & 0.0871 & 0.0035 & 0.0129 & 0.0306 & $-0.63$ \\
+\texttt{axis\_v02\_1} & 26 & 576 (68\%) & 66.11 & 73.68 & 24.9 & 0.0861 & 0.0012 & 0.0106 & 0.0318 & $\mathbf{-2.84}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v03} & 6 & 805 (95\%) & 59.35 & 63.45 & 23.3 & 0.1051 & 0.0035 & 0.0188 & 0.0482 & $+0.44$ \\
+\texttt{axis\_v03} & 14 & 798 (94\%) & 59.83 & 64.39 & 23.3 & 0.1012 & 0.0071 & 0.0200 & 0.0424 & $+0.74$ \\
+\texttt{axis\_v03} & 26 & 764 (90\%) & 62.16 & 66.65 & 22.7 & 0.0873 & 0.0024 & 0.0118 & 0.0318 & $\mathbf{+2.22}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v03\_1} & 6 & 814 (96\%) & 59.74 & 63.49 & 23.1 & 0.1018 & 0.0024 & 0.0224 & 0.0435 & $+1.46$ \\
+\texttt{axis\_v03\_1} & 14 & 800 (94\%) & 60.72 & 65.36 & 23.1 & 0.0956 & 0.0012 & 0.0118 & 0.0306 & $\mathbf{+2.09}$ \\
+\texttt{axis\_v03\_1} & 26 & 782 (92\%) & 61.43 & 65.31 & 22.1 & 0.0837 & 0.0012 & 0.0129 & 0.0282 & $\mathbf{+2.15}$ \\
+\addlinespace[2pt]
+\texttt{axis\_v04} & 6 & 831 (98\%) & 57.68 & 59.84 & 22.0 & 0.1001 & 0.0059 & 0.0165 & 0.0424 & $-0.48$ \\
+\texttt{axis\_v04} & 14 & 816 (96\%) & 58.51 & 61.82 & 22.8 & 0.1043 & 0.0047 & 0.0141 & 0.0447 & $-0.13$ \\
+\texttt{axis\_v04} & 26 & 806 (95\%) & 58.66 & 61.53 & 22.6 & 0.1014 & 0.0047 & 0.0165 & 0.0400 & $-0.46$ \\
+\addlinespace[2pt]
+\texttt{axis\_v04\_1} & 6 & 824 (97\%) & 58.50 & 60.54 & 21.9 & 0.0935 & 0.0059 & 0.0141 & 0.0435 & $+0.28$ \\
+\texttt{axis\_v04\_1} & 14 & 809 (95\%) & 59.39 & 62.16 & 22.5 & 0.0940 & 0.0059 & 0.0153 & 0.0435 & $+0.71$ \\
+\texttt{axis\_v04\_1} & 26 & 829 (98\%) & 57.84 & 60.06 & 22.1 & 0.0989 & 0.0035 & 0.0176 & 0.0424 & $-0.37$ \\
+\addlinespace[2pt]
+\texttt{axis\_v05} & 6 & 818 (96\%) & 58.68 & 61.29 & 22.3 & 0.0965 & 0.0035 & 0.0165 & 0.0424 & $+0.20$ \\
+\texttt{axis\_v05} & 14 & 801 (94\%) & 58.32 & 60.52 & 23.0 & 0.1050 & 0.0071 & 0.0188 & 0.0424 & $-1.20$ \\
+\texttt{axis\_v05} & 26 & 830 (98\%) & 57.67 & 60.85 & 22.1 & 0.1021 & 0.0035 & 0.0141 & 0.0353 & $-0.53$ \\
+\addlinespace[2pt]
+\texttt{axis\_v05\_1} & 6 & 804 (95\%) & 58.64 & 61.81 & 22.4 & 0.0982 & 0.0035 & 0.0141 & 0.0329 & $-0.59$ \\
+\texttt{axis\_v05\_1} & 14 & 793 (93\%) & 58.95 & 61.93 & 22.7 & 0.0994 & 0.0059 & 0.0165 & 0.0365 & $-0.75$ \\
+\texttt{axis\_v05\_1} & 26 & 831 (98\%) & 57.36 & 60.53 & 22.1 & 0.1039 & 0.0035 & 0.0129 & 0.0353 & $-0.92$ \\
+\addlinespace[2pt]
+\texttt{axis\_v06} & 6 & 824 (97\%) & 57.60 & 59.62 & 22.1 & 0.1011 & 0.0071 & 0.0153 & 0.0471 & $-0.95$ \\
+\texttt{axis\_v06} & 14 & 812 (96\%) & 58.90 & 61.60 & 22.2 & 0.0958 & 0.0047 & 0.0188 & 0.0447 & $+0.20$ \\
+\texttt{axis\_v06} & 26 & 821 (97\%) & 57.37 & 58.68 & 22.4 & 0.1034 & 0.0035 & 0.0176 & 0.0435 & $-1.44$ \\
+\addlinespace[2pt]
+\texttt{axis\_v07} & 6 & 502 (59\%) & 70.92 & 79.62 & 22.3 & 0.0514 & 0.0024 & 0.0094 & 0.0141 & $+0.42$ \\
+\texttt{axis\_v07} & 14 & 493 (58\%) & 71.86 & 82.74 & 22.4 & 0.0535 & 0.0024 & 0.0094 & 0.0188 & $+1.46$ \\
+\texttt{axis\_v07} & 26 & 500 (59\%) & 70.10 & 80.70 & 23.6 & 0.0653 & 0.0012 & 0.0082 & 0.0235 & $-1.16$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría axial: error de traslación y SDE$_{\text{ref}}$ del baseline. Calculados solo sobre los $N_{obj}$ objetos con predicción. $\bar{t}_n$, $\tilde{t}_n$: media y mediana del error de traslación normalizado por la diagonal de la caja delimitadora; $\bar{t}$: sin normalizar. SDE$_{\text{ref}}$ no está calculado para ninguna ablación.}
+\label{tab:sm_axis_trasl}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Prompt & $n_v$ & $\bar{t}_n$ & $\tilde{t}_n$ & $\bar{t}$ & SDE$_{\text{ref}}$ medio & SDE$_{\text{ref}}$ mín & SDE$_{\text{ref}}$ máx \\
+\midrule
+\texttt{axis\_v00} & 6 & 0.467 & 0.072 & 0.504 & 0.0566 & 0.000174 & 1.751 \\
+\texttt{axis\_v00} & 14 & 0.287 & 0.058 & 0.309 & 0.0601 & 0.000172 & 2.138 \\
+\texttt{axis\_v00} & 26 & 0.264 & 0.086 & 0.284 & 0.0767 & 0.000170 & 2.711 \\
+\addlinespace[1pt]
+\texttt{axis\_v00\_1} & 6 & 0.969 & 0.343 & 1.049 & 0.0492 & 0.000013 & 1.537 \\
+\texttt{axis\_v00\_1} & 14 & 0.621 & 0.317 & 0.670 & 0.0507 & 0.000014 & 1.345 \\
+\texttt{axis\_v00\_1} & 26 & 0.558 & 0.287 & 0.603 & 0.0560 & 0.000014 & 2.211 \\
+\addlinespace[1pt]
+\texttt{axis\_v01} & 6 & 0.110 & 0.062 & 0.120 & 0.0432 & 0.000161 & 0.688 \\
+\texttt{axis\_v01} & 14 & 0.075 & 0.047 & 0.083 & 0.0619 & 0.000442 & 6.321 \\
+\texttt{axis\_v01} & 26 & 0.085 & 0.063 & 0.093 & 0.0726 & 0.000707 & 2.873 \\
+\addlinespace[1pt]
+\texttt{axis\_v01\_1} & 6 & 0.107 & 0.059 & 0.116 & 0.0412 & 0.000536 & 0.717 \\
+\texttt{axis\_v01\_1} & 14 & 0.063 & 0.041 & 0.069 & 0.0461 & 0.000474 & 0.745 \\
+\texttt{axis\_v01\_1} & 26 & 0.089 & 0.062 & 0.096 & 0.0802 & 0.000384 & 3.570 \\
+\addlinespace[1pt]
+\texttt{axis\_v02} & 6 & 0.116 & 0.068 & 0.127 & 0.0589 & 0.000041 & 1.922 \\
+\texttt{axis\_v02} & 14 & 0.086 & 0.048 & 0.094 & 0.0672 & 0.000042 & 2.416 \\
+\texttt{axis\_v02} & 26 & 0.099 & 0.075 & 0.108 & 0.0881 & 0.000482 & 2.758 \\
+\addlinespace[1pt]
+\texttt{axis\_v02\_1} & 6 & 0.361 & 0.032 & 0.390 & 0.0433 & 0.000034 & 0.842 \\
+\texttt{axis\_v02\_1} & 14 & 0.178 & 0.025 & 0.193 & 0.0386 & 0.000014 & 0.362 \\
+\texttt{axis\_v02\_1} & 26 & 0.201 & 0.041 & 0.217 & 0.0491 & 0.000014 & 0.519 \\
+\addlinespace[1pt]
+\texttt{axis\_v03} & 6 & 0.099 & 0.051 & 0.108 & 0.0583 & 0.000151 & 2.402 \\
+\texttt{axis\_v03} & 14 & 0.067 & 0.040 & 0.073 & 0.0600 & 0.000315 & 1.182 \\
+\texttt{axis\_v03} & 26 & 0.086 & 0.059 & 0.094 & 0.0839 & 0.000244 & 2.406 \\
+\addlinespace[1pt]
+\texttt{axis\_v03\_1} & 6 & 0.105 & 0.053 & 0.115 & 0.0672 & 0.000110 & 9.963 \\
+\texttt{axis\_v03\_1} & 14 & 0.067 & 0.039 & 0.073 & 0.0605 & 0.000502 & 1.694 \\
+\texttt{axis\_v03\_1} & 26 & 0.084 & 0.051 & 0.092 & 0.0870 & 0.000203 & 2.130 \\
+\addlinespace[1pt]
+\texttt{axis\_v04} & 6 & 0.278 & 0.036 & 0.295 & 0.0438 & 0.000176 & 2.024 \\
+\texttt{axis\_v04} & 14 & 0.147 & 0.030 & 0.155 & 0.0451 & 0.000302 & 0.584 \\
+\texttt{axis\_v04} & 26 & 0.193 & 0.059 & 0.206 & 0.0606 & 0.000173 & 1.379 \\
+\addlinespace[1pt]
+\texttt{axis\_v04\_1} & 6 & 0.429 & 0.038 & 0.452 & 0.0461 & 0.000160 & 1.889 \\
+\texttt{axis\_v04\_1} & 14 & 0.204 & 0.034 & 0.217 & 0.0482 & 0.000159 & 1.998 \\
+\texttt{axis\_v04\_1} & 26 & 0.218 & 0.060 & 0.237 & 0.0548 & 0.000160 & 1.083 \\
+\addlinespace[1pt]
+\texttt{axis\_v05} & 6 & 0.603 & 0.107 & 0.643 & 0.0482 & 0.000179 & 1.629 \\
+\texttt{axis\_v05} & 14 & 0.400 & 0.117 & 0.428 & 0.0494 & 0.000178 & 1.913 \\
+\texttt{axis\_v05} & 26 & 0.419 & 0.158 & 0.451 & 0.0524 & 0.000176 & 1.196 \\
+\addlinespace[1pt]
+\texttt{axis\_v05\_1} & 6 & 1.305 & 0.305 & 1.386 & 0.0471 & 0.000013 & 1.315 \\
+\texttt{axis\_v05\_1} & 14 & 0.567 & 0.239 & 0.615 & 0.0420 & 0.000170 & 0.763 \\
+\texttt{axis\_v05\_1} & 26 & 0.424 & 0.151 & 0.461 & 0.0405 & 0.000014 & 0.875 \\
+\addlinespace[1pt]
+\texttt{axis\_v06} & 6 & 0.336 & 0.032 & 0.356 & 0.0431 & 0.000160 & 1.872 \\
+\texttt{axis\_v06} & 14 & 0.180 & 0.031 & 0.192 & 0.0445 & 0.000190 & 0.797 \\
+\texttt{axis\_v06} & 26 & 0.165 & 0.060 & 0.177 & 0.0609 & 0.000178 & 1.535 \\
+\addlinespace[1pt]
+\texttt{axis\_v07} & 6 & 0.739 & 0.070 & 0.805 & 0.0499 & 0.000033 & 0.917 \\
+\texttt{axis\_v07} & 14 & 0.274 & 0.034 & 0.294 & 0.0460 & 0.000013 & 0.330 \\
+\texttt{axis\_v07} & 26 & 0.220 & 0.052 & 0.236 & 0.0650 & 0.000013 & 1.212 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría axial: prompts sin corrida baseline propia. Se reporta la ablación EXP-C, que para prompts de 2 puntos por vista es numéricamente idéntica al baseline (verificado: $\Delta=0$ en las 42 combinaciones que tienen ambos). Para los prompts \texttt{\_6pts} EXP-C no es idéntica al baseline.}
+\label{tab:sm_axis_proxy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Prompt & $n_v$ & $N_{obj}$ (cob.) & $\bar{\varepsilon}$ & $\tilde{\varepsilon}$ & $\sigma_\varepsilon$ & AUC & P@5° & P@10° & P@15° & $z$ \\
+\midrule
+\textit{Azar uniforme (analítico)} & -- & 850 (100\%) & 57.30 & 60.00 & 21.56 & 0.0997 & 0.0038 & 0.0152 & 0.0341 & 0 \\
+\midrule
+\texttt{axis\_v08} & 6 & 829 (98\%) & 55.51 & 58.14 & 22.5 & 0.1186 & 0.0141 & 0.0224 & 0.0459 & $\mathbf{-3.55}$ \\
+\texttt{axis\_v08} & 14 & 813 (96\%) & 56.97 & 59.51 & 22.9 & 0.1132 & 0.0082 & 0.0271 & 0.0471 & $\mathbf{-2.42}$ \\
+\texttt{axis\_v08} & 26 & 829 (98\%) & 57.11 & 58.93 & 21.7 & 0.1021 & 0.0024 & 0.0129 & 0.0329 & $-1.36$ \\
+\addlinespace[2pt]
+\texttt{axis\_v05\_1\_flowB} & 6 & 809 (95\%) & 58.48 & 60.78 & 22.3 & 0.0974 & 0.0035 & 0.0141 & 0.0365 & $-0.54$ \\
+\texttt{axis\_v05\_1\_flowB} & 14 & 817 (96\%) & 58.31 & 61.28 & 22.5 & 0.1018 & 0.0047 & 0.0141 & 0.0318 & $-0.35$ \\
+\texttt{axis\_v05\_1\_flowB} & 26 & 838 (99\%) & 57.29 & 60.20 & 22.1 & 0.1048 & 0.0035 & 0.0129 & 0.0353 & $-0.64$ \\
+\addlinespace[2pt]
+\texttt{axis\_v05\_1\_flowC} & 6 & 374 (44\%) & 76.39 & 90.00 & 20.4 & 0.0344 & 0.0024 & 0.0059 & 0.0106 & $+1.59$ \\
+\texttt{axis\_v05\_1\_flowC} & 14 & 244 (29\%) & 81.78 & 90.00 & 17.1 & 0.0221 & 0.0024 & 0.0035 & 0.0082 & $\mathbf{+2.96}$ \\
+\texttt{axis\_v05\_1\_flowC} & 26 & 168 (20\%) & 83.40 & 90.00 & 16.4 & 0.0209 & 0.0012 & 0.0024 & 0.0059 & $-0.41$ \\
+\addlinespace[2pt]
+\texttt{axis\_v06\_6pts} & 6 & 797 (94\%) & 59.12 & 62.18 & 23.1 & 0.1033 & 0.0047 & 0.0153 & 0.0400 & $-0.30$ \\
+\texttt{axis\_v06\_6pts} & 14 & 682 (80\%) & 63.62 & 68.35 & 24.1 & 0.0888 & 0.0047 & 0.0129 & 0.0412 & $-0.21$ \\
+\texttt{axis\_v06\_6pts} & 26 & 806 (95\%) & 57.72 & 60.06 & 23.0 & 0.1084 & 0.0047 & 0.0141 & 0.0365 & $-1.77$ \\
+\addlinespace[2pt]
+\texttt{axis\_v07\_6pts} & 6 & 797 (94\%) & 58.98 & 62.52 & 23.3 & 0.1048 & 0.0035 & 0.0141 & 0.0412 & $-0.50$ \\
+\texttt{axis\_v07\_6pts} & 14 & 735 (86\%) & 60.90 & 65.99 & 23.9 & 0.1008 & 0.0047 & 0.0188 & 0.0376 & $-1.20$ \\
+\texttt{axis\_v07\_6pts} & 26 & 731 (86\%) & 60.01 & 63.22 & 24.1 & 0.1056 & 0.0035 & 0.0141 & 0.0365 & $\mathbf{-2.71}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Pipeline sin malla, simetría axial: efecto promedio de las ablaciones de triangulación. Diferencia ablación $-$ baseline, pareada por (prompt, $n_v$) sobre 14 prompts $\times$ 3 valores de $n_v$ = 42 pares. Para $\bar{\varepsilon}$, $\tilde{\varepsilon}$ y $\bar{t}_n$ un valor negativo es mejora; para AUC y P@$\theta$, positivo. La última columna cuenta los pares en que el error angular medio mejora o empeora.}
+\label{tab:sm_axis_abl}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrc}
+\toprule
+Variante & $\Delta\bar{\varepsilon}$ & $\Delta\tilde{\varepsilon}$ & $\Delta$AUC & $\Delta$P@10° & $\Delta$P@15° & $\Delta\bar{t}_n$ & $\Delta\tilde{t}_n$ & mejor / peor \\
+\midrule
+EXP-A & $+0.615$° & $+0.772$° & $-0.0053$ & $-0.0010$ & $-0.0029$ & $+0.0044$ & $+0.0010$ & 2 / 40 \\
+EXP-B & $+0.615$° & $+0.772$° & $-0.0053$ & $-0.0010$ & $-0.0029$ & $-0.2200$ & $-0.0378$ & 2 / 40 \\
+EXP-C & $+0.000$° & $+0.000$° & $+0.0000$ & $+0.0000$ & $+0.0000$ & $+0.0000$ & $+0.0000$ & 0 / 0 \\
+EXP-D & $+0.614$° & $+0.767$° & $-0.0053$ & $-0.0010$ & $-0.0029$ & $+0.0052$ & $+0.0010$ & 2 / 40 \\
+EXP-E & $+0.264$° & $+0.350$° & $-0.0009$ & $+0.0006$ & $+0.0010$ & $+0.0014$ & $+0.0003$ & 3 / 39 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría planar: baseline multiplano (\texttt{max\_planes}$=3$) para los 14 prompts con corrida propia. $R$, $P$, SDE$_{\text{ref}}$, $F1_{\text{ref}}$ y $F1_{\text{ref}}^{H}$ (Hungarian) se calculan \emph{solo sobre los objetos con predicción} (convención de \texttt{evaluate.py}); $R_{adj}=R\cdot N_{obj}/850$ cuenta los objetos sin predicción como recall 0 y $F1_{adj}$ es la media armónica de $R_{adj}$ y $P$ (§\ref{sec:sm_cobertura}). Fuente: \texttt{results/experiments\_22\_09\_2026/plane\_sym\_nomesh\_comparison.csv}.}
+\label{tab:sm_plane_base}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+Prompt & $n_v$ & $N_{obj}$ (cob.) & $\bar{n}_{pred}$ & $\bar{n}_{GT}$ & $\bar{n}_{match}$ & $R$ & $P$ & $R_{adj}$ & $F1_{adj}$ & SDE$_{\text{ref}}$ & $F1_{\text{ref}}$ & $F1_{\text{ref}}^{H}$ \\
+\midrule
+\texttt{plane\_v00} & 6 & 833 (98\%) & 1.00 & 1.19 & 0.412 & 0.368 & 0.412 & 0.361 & 0.385 & 0.0729 & 0.144 & 0.157 \\
+\texttt{plane\_v00} & 14 & 777 (91\%) & 1.97 & 1.19 & 0.687 & 0.635 & 0.351 & 0.580 & 0.438 & 0.0296 & 0.281 & 0.277 \\
+\texttt{plane\_v00} & 26 & 810 (95\%) & 2.35 & 1.20 & 0.675 & 0.595 & 0.331 & 0.567 & 0.418 & 0.0263 & 0.133 & 0.144 \\
+\addlinespace[2pt]
+\texttt{plane\_v00\_1} & 6 & 737 (87\%) & 1.00 & 1.18 & 0.316 & 0.293 & 0.316 & 0.254 & 0.282 & 0.0212 & 0.148 & 0.161 \\
+\texttt{plane\_v00\_1} & 14 & 582 (68\%) & 1.94 & 1.20 & 0.902 & 0.816 & 0.477 & 0.559 & 0.514 & 0.0142 & 0.442 & 0.416 \\
+\texttt{plane\_v00\_1} & 26 & 837 (98\%) & 2.36 & 1.19 & 0.876 & 0.763 & 0.424 & 0.751 & 0.542 & 0.0145 & 0.171 & 0.184 \\
+\addlinespace[2pt]
+\texttt{plane\_v01} & 6 & 846 (100\%) & 1.00 & 1.19 & 0.128 & 0.077 & 0.128 & 0.077 & 0.096 & 0.0182 & 0.067 & 0.068 \\
+\texttt{plane\_v01} & 14 & 846 (100\%) & 1.96 & 1.19 & 0.018 & 0.014 & 0.009 & 0.014 & 0.011 & 0.0440 & 0.002 & 0.002 \\
+\texttt{plane\_v01} & 26 & 840 (99\%) & 2.00 & 1.20 & 0.020 & 0.016 & 0.010 & 0.016 & 0.012 & 0.0519 & 0.001 & 0.002 \\
+\addlinespace[2pt]
+\texttt{plane\_v01\_1} & 6 & 847 (100\%) & 1.00 & 1.19 & 0.125 & 0.073 & 0.125 & 0.072 & 0.092 & 0.0162 & 0.072 & 0.071 \\
+\texttt{plane\_v01\_1} & 14 & 847 (100\%) & 1.96 & 1.19 & 0.022 & 0.016 & 0.011 & 0.016 & 0.013 & 0.0395 & 0.001 & 0.002 \\
+\texttt{plane\_v01\_1} & 26 & 844 (99\%) & 2.00 & 1.19 & 0.017 & 0.012 & 0.008 & 0.012 & 0.010 & 0.0454 & 0.001 & 0.001 \\
+\addlinespace[2pt]
+\texttt{plane\_v02} & 6 & 792 (93\%) & 1.00 & 1.19 & 0.516 & 0.464 & 0.516 & 0.433 & 0.471 & 0.0135 & 0.259 & 0.281 \\
+\texttt{plane\_v02} & 14 & 658 (77\%) & 1.93 & 1.18 & 0.898 & 0.821 & 0.476 & 0.635 & 0.545 & 0.0142 & 0.428 & 0.401 \\
+\texttt{plane\_v02} & 26 & 828 (97\%) & 2.13 & 1.19 & 0.855 & 0.753 & 0.484 & 0.734 & 0.583 & 0.0131 & 0.217 & 0.235 \\
+\addlinespace[2pt]
+\texttt{plane\_v02\_1} & 6 & 717 (84\%) & 1.00 & 1.18 & 0.407 & 0.369 & 0.407 & 0.311 & 0.353 & 0.0170 & 0.203 & 0.221 \\
+\texttt{plane\_v02\_1} & 14 & 544 (64\%) & 1.95 & 1.19 & 0.888 & 0.808 & 0.467 & 0.517 & 0.491 & 0.0150 & 0.414 & 0.388 \\
+\texttt{plane\_v02\_1} & 26 & 779 (92\%) & 2.18 & 1.19 & 0.843 & 0.737 & 0.455 & 0.676 & 0.544 & 0.0138 & 0.207 & 0.223 \\
+\addlinespace[2pt]
+\texttt{plane\_v03} & 6 & 843 (99\%) & 1.00 & 1.19 & 0.173 & 0.109 & 0.173 & 0.108 & 0.133 & 0.0201 & 0.083 & 0.086 \\
+\texttt{plane\_v03} & 14 & 840 (99\%) & 1.95 & 1.20 & 0.024 & 0.019 & 0.013 & 0.019 & 0.015 & 0.0483 & 0.003 & 0.003 \\
+\texttt{plane\_v03} & 26 & 823 (97\%) & 2.00 & 1.20 & 0.017 & 0.013 & 0.009 & 0.012 & 0.010 & 0.0583 & 0.003 & 0.003 \\
+\addlinespace[2pt]
+\texttt{plane\_v03\_1} & 6 & 838 (99\%) & 1.00 & 1.19 & 0.166 & 0.103 & 0.166 & 0.102 & 0.126 & 0.0223 & 0.077 & 0.081 \\
+\texttt{plane\_v03\_1} & 14 & 841 (99\%) & 1.95 & 1.19 & 0.031 & 0.025 & 0.015 & 0.025 & 0.019 & 0.0468 & 0.007 & 0.008 \\
+\texttt{plane\_v03\_1} & 26 & 826 (97\%) & 2.00 & 1.20 & 0.013 & 0.011 & 0.007 & 0.010 & 0.009 & 0.0523 & 0.002 & 0.002 \\
+\addlinespace[2pt]
+\texttt{plane\_v04} & 6 & 648 (76\%) & 1.00 & 1.16 & 0.299 & 0.280 & 0.299 & 0.213 & 0.249 & 0.0204 & 0.153 & 0.164 \\
+\texttt{plane\_v04} & 14 & 641 (75\%) & 1.94 & 1.17 & 0.924 & 0.845 & 0.487 & 0.637 & 0.552 & 0.0143 & 0.475 & 0.426 \\
+\texttt{plane\_v04} & 26 & 756 (89\%) & 2.36 & 1.18 & 0.939 & 0.819 & 0.438 & 0.729 & 0.547 & 0.0121 & 0.163 & 0.177 \\
+\addlinespace[2pt]
+\texttt{plane\_v04\_1} & 6 & 707 (83\%) & 1.00 & 1.18 & 0.229 & 0.214 & 0.229 & 0.178 & 0.200 & 0.0211 & 0.115 & 0.124 \\
+\texttt{plane\_v04\_1} & 14 & 553 (65\%) & 1.89 & 1.17 & 0.931 & 0.854 & 0.518 & 0.556 & 0.536 & 0.0119 & 0.482 & 0.435 \\
+\texttt{plane\_v04\_1} & 26 & 687 (81\%) & 2.39 & 1.16 & 0.937 & 0.830 & 0.426 & 0.671 & 0.521 & 0.0130 & 0.162 & 0.174 \\
+\addlinespace[2pt]
+\texttt{plane\_v05} & 6 & 839 (99\%) & 1.00 & 1.18 & 0.198 & 0.153 & 0.198 & 0.151 & 0.171 & 0.0764 & 0.079 & 0.082 \\
+\texttt{plane\_v05} & 14 & 812 (96\%) & 1.97 & 1.19 & 0.108 & 0.098 & 0.054 & 0.094 & 0.069 & 0.0566 & 0.021 & 0.023 \\
+\texttt{plane\_v05} & 26 & 848 (100\%) & 2.01 & 1.19 & 0.092 & 0.082 & 0.045 & 0.082 & 0.058 & 0.0555 & 0.026 & 0.029 \\
+\addlinespace[2pt]
+\texttt{plane\_v05\_1} & 6 & 796 (94\%) & 1.00 & 1.19 & 0.563 & 0.502 & 0.563 & 0.470 & 0.512 & 0.0159 & 0.271 & 0.294 \\
+\texttt{plane\_v05\_1} & 14 & 684 (80\%) & 1.97 & 1.18 & 0.738 & 0.679 & 0.380 & 0.546 & 0.448 & 0.0223 & 0.324 & 0.314 \\
+\texttt{plane\_v05\_1} & 26 & 827 (97\%) & 2.23 & 1.19 & 0.573 & 0.505 & 0.292 & 0.491 & 0.367 & 0.0271 & 0.118 & 0.127 \\
+\addlinespace[2pt]
+\texttt{plane\_v06} & 6 & 730 (86\%) & 1.00 & 1.18 & 0.444 & 0.402 & 0.444 & 0.345 & 0.388 & 0.0167 & 0.218 & 0.236 \\
+\texttt{plane\_v06} & 14 & 531 (62\%) & 1.93 & 1.18 & 0.908 & 0.830 & 0.487 & 0.518 & 0.502 & 0.0145 & 0.435 & 0.403 \\
+\texttt{plane\_v06} & 26 & 822 (97\%) & 2.17 & 1.19 & 0.865 & 0.751 & 0.464 & 0.726 & 0.566 & 0.0136 & 0.205 & 0.223 \\
+\addlinespace[2pt]
+\texttt{plane\_v07} & 6 & 652 (77\%) & 1.00 & 1.17 & 0.233 & 0.216 & 0.233 & 0.166 & 0.194 & 0.0220 & 0.112 & 0.121 \\
+\texttt{plane\_v07} & 14 & 501 (59\%) & 1.92 & 1.17 & 0.922 & 0.846 & 0.499 & 0.499 & 0.499 & 0.0124 & 0.465 & 0.430 \\
+\texttt{plane\_v07} & 26 & 709 (83\%) & 2.49 & 1.19 & 0.985 & 0.858 & 0.443 & 0.716 & 0.547 & 0.0136 & 0.164 & 0.176 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría planar: prompts sin corrida baseline propia, reportados mediante EXP-C en modo multiplano, que es idéntica al baseline (verificado: $\Delta=0$ en las 42 combinaciones que tienen ambos).}
+\label{tab:sm_plane_proxy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+Prompt & $n_v$ & $N_{obj}$ (cob.) & $\bar{n}_{pred}$ & $\bar{n}_{GT}$ & $\bar{n}_{match}$ & $R$ & $P$ & $R_{adj}$ & $F1_{adj}$ & SDE$_{\text{ref}}$ & $F1_{\text{ref}}$ & $F1_{\text{ref}}^{H}$ \\
+\midrule
+\texttt{plane\_v08} & 6 & 841 (99\%) & 1.00 & 1.19 & 0.165 & 0.120 & 0.165 & 0.119 & 0.139 & 0.0352 & 0.062 & 0.066 \\
+\texttt{plane\_v08} & 14 & 844 (99\%) & 1.96 & 1.19 & 0.094 & 0.086 & 0.047 & 0.085 & 0.060 & 0.0570 & 0.019 & 0.021 \\
+\texttt{plane\_v08} & 26 & 844 (99\%) & 2.02 & 1.19 & 0.071 & 0.065 & 0.035 & 0.064 & 0.045 & 0.0569 & 0.017 & 0.019 \\
+\addlinespace[2pt]
+\texttt{plane\_v04\_1\_flowB} & 6 & 668 (79\%) & 1.00 & 1.17 & 0.295 & 0.275 & 0.295 & 0.216 & 0.249 & 0.0200 & 0.143 & 0.154 \\
+\texttt{plane\_v04\_1\_flowB} & 14 & 578 (68\%) & 1.90 & 1.19 & 0.941 & 0.854 & 0.516 & 0.580 & 0.547 & 0.0116 & 0.464 & 0.427 \\
+\texttt{plane\_v04\_1\_flowB} & 26 & 755 (89\%) & 2.53 & 1.17 & 0.976 & 0.844 & 0.400 & 0.750 & 0.521 & 0.0132 & 0.140 & 0.150 \\
+\addlinespace[2pt]
+\texttt{plane\_v04\_1\_flowC} & 6 & 317 (37\%) & 1.00 & 1.26 & 0.227 & 0.158 & 0.227 & 0.059 & 0.094 & 0.0766 & 0.089 & 0.095 \\
+\texttt{plane\_v04\_1\_flowC} & 14 & 163 (19\%) & 1.90 & 1.31 & 0.135 & 0.114 & 0.074 & 0.022 & 0.034 & 0.0666 & 0.024 & 0.029 \\
+\texttt{plane\_v04\_1\_flowC} & 26 & 169 (20\%) & 2.17 & 1.24 & 0.136 & 0.118 & 0.053 & 0.024 & 0.033 & 0.0559 & 0.024 & 0.024 \\
+\addlinespace[2pt]
+\texttt{plane\_v04\_1\_6pts} & 6 & 649 (76\%) & 1.00 & 1.17 & 0.279 & 0.254 & 0.279 & 0.194 & 0.229 & 0.0210 & 0.147 & 0.158 \\
+\texttt{plane\_v04\_1\_6pts} & 14 & 425 (50\%) & 1.94 & 1.17 & 0.864 & 0.792 & 0.458 & 0.396 & 0.425 & 0.0154 & 0.436 & 0.390 \\
+\texttt{plane\_v04\_1\_6pts} & 26 & 294 (35\%) & 2.30 & 1.14 & 0.694 & 0.638 & 0.285 & 0.221 & 0.249 & 0.0214 & 0.098 & 0.103 \\
+\addlinespace[2pt]
+\texttt{plane\_v05\_6pts} & 6 & 806 (95\%) & 1.00 & 1.19 & 0.454 & 0.416 & 0.454 & 0.394 & 0.422 & 0.0253 & 0.239 & 0.260 \\
+\texttt{plane\_v05\_6pts} & 14 & 724 (85\%) & 1.92 & 1.20 & 0.930 & 0.837 & 0.505 & 0.713 & 0.591 & 0.0115 & 0.477 & 0.433 \\
+\texttt{plane\_v05\_6pts} & 26 & 771 (91\%) & 2.65 & 1.18 & 0.982 & 0.846 & 0.392 & 0.768 & 0.519 & 0.0156 & 0.129 & 0.139 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Pipeline sin malla, simetría planar: efecto promedio de las ablaciones en modo multiplano (\texttt{max\_planes}$=3$, corrida \texttt{plane\_maxplanes3\_rerun}). Diferencia ablación $-$ baseline, pareada sobre 42 combinaciones (prompt, $n_v$). $\Delta N_{obj}$: cambio en objetos con predicción. La última columna cuenta las combinaciones en que $F1_{\text{ref}}$ sube o baja más de 0.01.}
+\label{tab:sm_plane_abl}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrc}
+\toprule
+Variante & $\Delta R$ & $\Delta R_{adj}$ & $\Delta P$ & $\Delta\bar{n}_{pred}$ & $\Delta F1_{\text{ref}}$ & $\Delta F1^{H}_{\text{ref}}$ & $\Delta$SDE$_{\text{ref}}$ & $\Delta N_{obj}$ & $\Delta F1_{adj}$ & mejor / peor \\
+\midrule
+EXP-A & $+0.002$ & $+0.002$ & $+0.002$ & $+0.000$ & $+0.001$ & $+0.001$ & $-0.0006$ & $+0$ & $+0.002$ & 0 / 1 \\
+EXP-C & $+0.000$ & $+0.000$ & $+0.000$ & $+0.000$ & $+0.000$ & $+0.000$ & $+0.0000$ & $+0$ & $+0.000$ & 0 / 0 \\
+EXP-D & $+0.002$ & $+0.002$ & $+0.002$ & $+0.000$ & $+0.001$ & $+0.001$ & $-0.0006$ & $+0$ & $+0.002$ & 0 / 1 \\
+EXP-F & $+0.053$ & $-0.078$ & $+0.118$ & $-0.283$ & $+0.060$ & $+0.069$ & $-0.0217$ & $-281$ & $+0.011$ & 35 / 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría planar: EXP-F (gate por SDE$_{\text{ref}}$ real, umbral 0.02) frente al baseline, por prompt y $n_v$. Cada celda muestra baseline $\rightarrow$ EXP-F. La cobertura cae en todas las filas; el recall ajustado por cobertura nunca mejora de forma apreciable.}
+\label{tab:sm_plane_expf}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrccccc}
+\toprule
+Prompt & $n_v$ & cobertura & $R$ & $R_{adj}$ & $P$ & $F1_{\text{ref}}$ \\
+\midrule
+\texttt{plane\_v00} & 6 & 98\% $\rightarrow$ 57\% & 0.368 $\rightarrow$ 0.458 & 0.361 $\rightarrow$ 0.259 & 0.412 $\rightarrow$ 0.509 & 0.144 $\rightarrow$ 0.243 \\
+\texttt{plane\_v00} & 14 & 91\% $\rightarrow$ 63\% & 0.635 $\rightarrow$ 0.733 & 0.580 $\rightarrow$ 0.460 & 0.351 $\rightarrow$ 0.535 & 0.281 $\rightarrow$ 0.403 \\
+\texttt{plane\_v00} & 26 & 95\% $\rightarrow$ 60\% & 0.595 $\rightarrow$ 0.625 & 0.567 $\rightarrow$ 0.378 & 0.331 $\rightarrow$ 0.429 & 0.133 $\rightarrow$ 0.206 \\
+\addlinespace[2pt]
+\texttt{plane\_v00\_1} & 6 & 87\% $\rightarrow$ 49\% & 0.293 $\rightarrow$ 0.512 & 0.254 $\rightarrow$ 0.249 & 0.316 $\rightarrow$ 0.550 & 0.148 $\rightarrow$ 0.261 \\
+\texttt{plane\_v00\_1} & 14 & 68\% $\rightarrow$ 55\% & 0.816 $\rightarrow$ 0.814 & 0.559 $\rightarrow$ 0.447 & 0.477 $\rightarrow$ 0.671 & 0.442 $\rightarrow$ 0.480 \\
+\texttt{plane\_v00\_1} & 26 & 98\% $\rightarrow$ 65\% & 0.763 $\rightarrow$ 0.742 & 0.751 $\rightarrow$ 0.479 & 0.424 $\rightarrow$ 0.519 & 0.171 $\rightarrow$ 0.262 \\
+\addlinespace[2pt]
+\texttt{plane\_v01} & 6 & 100\% $\rightarrow$ 73\% & 0.077 $\rightarrow$ 0.091 & 0.077 $\rightarrow$ 0.067 & 0.128 $\rightarrow$ 0.151 & 0.067 $\rightarrow$ 0.087 \\
+\texttt{plane\_v01} & 14 & 100\% $\rightarrow$ 43\% & 0.014 $\rightarrow$ 0.017 & 0.014 $\rightarrow$ 0.007 & 0.009 $\rightarrow$ 0.014 & 0.002 $\rightarrow$ 0.005 \\
+\texttt{plane\_v01} & 26 & 99\% $\rightarrow$ 59\% & 0.016 $\rightarrow$ 0.018 & 0.016 $\rightarrow$ 0.011 & 0.010 $\rightarrow$ 0.015 & 0.001 $\rightarrow$ 0.002 \\
+\addlinespace[2pt]
+\texttt{plane\_v01\_1} & 6 & 100\% $\rightarrow$ 74\% & 0.073 $\rightarrow$ 0.090 & 0.072 $\rightarrow$ 0.067 & 0.125 $\rightarrow$ 0.157 & 0.072 $\rightarrow$ 0.092 \\
+\texttt{plane\_v01\_1} & 14 & 100\% $\rightarrow$ 45\% & 0.016 $\rightarrow$ 0.018 & 0.016 $\rightarrow$ 0.008 & 0.011 $\rightarrow$ 0.013 & 0.001 $\rightarrow$ 0.003 \\
+\texttt{plane\_v01\_1} & 26 & 99\% $\rightarrow$ 60\% & 0.012 $\rightarrow$ 0.015 & 0.012 $\rightarrow$ 0.009 & 0.008 $\rightarrow$ 0.013 & 0.001 $\rightarrow$ 0.001 \\
+\addlinespace[2pt]
+\texttt{plane\_v02} & 6 & 93\% $\rightarrow$ 67\% & 0.464 $\rightarrow$ 0.646 & 0.433 $\rightarrow$ 0.430 & 0.516 $\rightarrow$ 0.717 & 0.259 $\rightarrow$ 0.357 \\
+\texttt{plane\_v02} & 14 & 77\% $\rightarrow$ 64\% & 0.821 $\rightarrow$ 0.830 & 0.635 $\rightarrow$ 0.530 & 0.476 $\rightarrow$ 0.675 & 0.428 $\rightarrow$ 0.469 \\
+\texttt{plane\_v02} & 26 & 97\% $\rightarrow$ 70\% & 0.753 $\rightarrow$ 0.764 & 0.734 $\rightarrow$ 0.538 & 0.484 $\rightarrow$ 0.586 & 0.217 $\rightarrow$ 0.304 \\
+\addlinespace[2pt]
+\texttt{plane\_v02\_1} & 6 & 84\% $\rightarrow$ 52\% & 0.369 $\rightarrow$ 0.591 & 0.311 $\rightarrow$ 0.309 & 0.407 $\rightarrow$ 0.649 & 0.203 $\rightarrow$ 0.327 \\
+\texttt{plane\_v02\_1} & 14 & 64\% $\rightarrow$ 54\% & 0.808 $\rightarrow$ 0.822 & 0.517 $\rightarrow$ 0.441 & 0.467 $\rightarrow$ 0.674 & 0.414 $\rightarrow$ 0.457 \\
+\texttt{plane\_v02\_1} & 26 & 92\% $\rightarrow$ 63\% & 0.737 $\rightarrow$ 0.732 & 0.676 $\rightarrow$ 0.464 & 0.455 $\rightarrow$ 0.553 & 0.207 $\rightarrow$ 0.301 \\
+\addlinespace[2pt]
+\texttt{plane\_v03} & 6 & 99\% $\rightarrow$ 73\% & 0.109 $\rightarrow$ 0.136 & 0.108 $\rightarrow$ 0.100 & 0.173 $\rightarrow$ 0.215 & 0.083 $\rightarrow$ 0.108 \\
+\texttt{plane\_v03} & 14 & 99\% $\rightarrow$ 36\% & 0.019 $\rightarrow$ 0.033 & 0.019 $\rightarrow$ 0.012 & 0.013 $\rightarrow$ 0.024 & 0.003 $\rightarrow$ 0.008 \\
+\texttt{plane\_v03} & 26 & 97\% $\rightarrow$ 47\% & 0.013 $\rightarrow$ 0.018 & 0.012 $\rightarrow$ 0.008 & 0.009 $\rightarrow$ 0.013 & 0.003 $\rightarrow$ 0.004 \\
+\addlinespace[2pt]
+\texttt{plane\_v03\_1} & 6 & 99\% $\rightarrow$ 70\% & 0.103 $\rightarrow$ 0.131 & 0.102 $\rightarrow$ 0.092 & 0.166 $\rightarrow$ 0.209 & 0.077 $\rightarrow$ 0.103 \\
+\texttt{plane\_v03\_1} & 14 & 99\% $\rightarrow$ 38\% & 0.025 $\rightarrow$ 0.053 & 0.025 $\rightarrow$ 0.020 & 0.015 $\rightarrow$ 0.046 & 0.007 $\rightarrow$ 0.020 \\
+\texttt{plane\_v03\_1} & 26 & 97\% $\rightarrow$ 50\% & 0.011 $\rightarrow$ 0.013 & 0.010 $\rightarrow$ 0.007 & 0.007 $\rightarrow$ 0.011 & 0.002 $\rightarrow$ 0.002 \\
+\addlinespace[2pt]
+\texttt{plane\_v04} & 6 & 76\% $\rightarrow$ 42\% & 0.280 $\rightarrow$ 0.509 & 0.213 $\rightarrow$ 0.213 & 0.299 $\rightarrow$ 0.545 & 0.153 $\rightarrow$ 0.276 \\
+\texttt{plane\_v04} & 14 & 75\% $\rightarrow$ 66\% & 0.845 $\rightarrow$ 0.851 & 0.637 $\rightarrow$ 0.565 & 0.487 $\rightarrow$ 0.700 & 0.475 $\rightarrow$ 0.517 \\
+\texttt{plane\_v04} & 26 & 89\% $\rightarrow$ 52\% & 0.819 $\rightarrow$ 0.754 & 0.729 $\rightarrow$ 0.395 & 0.438 $\rightarrow$ 0.515 & 0.163 $\rightarrow$ 0.259 \\
+\addlinespace[2pt]
+\texttt{plane\_v04\_1} & 6 & 83\% $\rightarrow$ 43\% & 0.214 $\rightarrow$ 0.410 & 0.178 $\rightarrow$ 0.178 & 0.229 $\rightarrow$ 0.440 & 0.115 $\rightarrow$ 0.217 \\
+\texttt{plane\_v04\_1} & 14 & 65\% $\rightarrow$ 56\% & 0.854 $\rightarrow$ 0.853 & 0.556 $\rightarrow$ 0.474 & 0.518 $\rightarrow$ 0.719 & 0.482 $\rightarrow$ 0.521 \\
+\texttt{plane\_v04\_1} & 26 & 81\% $\rightarrow$ 47\% & 0.830 $\rightarrow$ 0.776 & 0.671 $\rightarrow$ 0.362 & 0.426 $\rightarrow$ 0.508 & 0.162 $\rightarrow$ 0.262 \\
+\addlinespace[2pt]
+\texttt{plane\_v05} & 6 & 99\% $\rightarrow$ 61\% & 0.153 $\rightarrow$ 0.227 & 0.151 $\rightarrow$ 0.139 & 0.198 $\rightarrow$ 0.290 & 0.079 $\rightarrow$ 0.120 \\
+\texttt{plane\_v05} & 14 & 96\% $\rightarrow$ 43\% & 0.098 $\rightarrow$ 0.205 & 0.094 $\rightarrow$ 0.089 & 0.054 $\rightarrow$ 0.141 & 0.021 $\rightarrow$ 0.057 \\
+\texttt{plane\_v05} & 26 & 100\% $\rightarrow$ 43\% & 0.082 $\rightarrow$ 0.153 & 0.082 $\rightarrow$ 0.066 & 0.045 $\rightarrow$ 0.086 & 0.026 $\rightarrow$ 0.054 \\
+\addlinespace[2pt]
+\texttt{plane\_v05\_1} & 6 & 94\% $\rightarrow$ 72\% & 0.502 $\rightarrow$ 0.644 & 0.470 $\rightarrow$ 0.460 & 0.563 $\rightarrow$ 0.712 & 0.271 $\rightarrow$ 0.345 \\
+\texttt{plane\_v05\_1} & 14 & 80\% $\rightarrow$ 63\% & 0.679 $\rightarrow$ 0.765 & 0.546 $\rightarrow$ 0.483 & 0.380 $\rightarrow$ 0.598 & 0.324 $\rightarrow$ 0.415 \\
+\texttt{plane\_v05\_1} & 26 & 97\% $\rightarrow$ 60\% & 0.505 $\rightarrow$ 0.546 & 0.491 $\rightarrow$ 0.329 & 0.292 $\rightarrow$ 0.395 & 0.118 $\rightarrow$ 0.192 \\
+\addlinespace[2pt]
+\texttt{plane\_v06} & 6 & 86\% $\rightarrow$ 55\% & 0.402 $\rightarrow$ 0.627 & 0.345 $\rightarrow$ 0.345 & 0.444 $\rightarrow$ 0.692 & 0.218 $\rightarrow$ 0.340 \\
+\texttt{plane\_v06} & 14 & 62\% $\rightarrow$ 54\% & 0.830 $\rightarrow$ 0.841 & 0.518 $\rightarrow$ 0.451 & 0.487 $\rightarrow$ 0.691 & 0.435 $\rightarrow$ 0.484 \\
+\texttt{plane\_v06} & 26 & 97\% $\rightarrow$ 67\% & 0.751 $\rightarrow$ 0.739 & 0.726 $\rightarrow$ 0.492 & 0.464 $\rightarrow$ 0.556 & 0.205 $\rightarrow$ 0.294 \\
+\addlinespace[2pt]
+\texttt{plane\_v07} & 6 & 77\% $\rightarrow$ 39\% & 0.216 $\rightarrow$ 0.428 & 0.166 $\rightarrow$ 0.166 & 0.233 $\rightarrow$ 0.462 & 0.112 $\rightarrow$ 0.220 \\
+\texttt{plane\_v07} & 14 & 59\% $\rightarrow$ 47\% & 0.846 $\rightarrow$ 0.857 & 0.499 $\rightarrow$ 0.404 & 0.499 $\rightarrow$ 0.696 & 0.465 $\rightarrow$ 0.508 \\
+\texttt{plane\_v07} & 26 & 83\% $\rightarrow$ 47\% & 0.858 $\rightarrow$ 0.808 & 0.716 $\rightarrow$ 0.378 & 0.443 $\rightarrow$ 0.541 & 0.164 $\rightarrow$ 0.269 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Pipeline sin malla, simetría planar en modo un-solo-plano (\texttt{max\_planes}$=1$), salida de EXP-C (equivalente al baseline de un plano). Estas métricas sí imputan $90°$ a los objetos sin predicción, como en eje. Nótese la mediana exactamente igual a $40.0°$ en $n_v=6$ para ocho prompts distintos.}
+\label{tab:sm_plane_single}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Prompt & $n_v$ & $N_{obj}$ & $\bar{\varepsilon}$ & $\tilde{\varepsilon}$ & AUC & P@10° & P@15° \\
+\midrule
+\texttt{plane\_v00} & 6 & 833 & 36.3 & 27.9 & 0.418 & 0.298 & 0.404 \\
+\texttt{plane\_v00} & 14 & 777 & 38.1 & 29.3 & 0.429 & 0.421 & 0.444 \\
+\texttt{plane\_v00} & 26 & 810 & 42.3 & 41.9 & 0.286 & 0.171 & 0.207 \\
+\addlinespace[1pt]
+\texttt{plane\_v00\_1} & 6 & 737 & 39.7 & 40.0 & 0.301 & 0.254 & 0.274 \\
+\texttt{plane\_v00\_1} & 14 & 582 & 43.8 & 40.9 & 0.425 & 0.438 & 0.452 \\
+\texttt{plane\_v00\_1} & 26 & 837 & 34.5 & 41.8 & 0.313 & 0.252 & 0.271 \\
+\addlinespace[1pt]
+\texttt{plane\_v01} & 6 & 846 & 71.1 & 85.9 & 0.135 & 0.114 & 0.127 \\
+\texttt{plane\_v01} & 14 & 846 & 69.2 & 70.9 & 0.024 & 0.007 & 0.008 \\
+\texttt{plane\_v01} & 26 & 840 & 81.2 & 83.5 & 0.012 & 0.000 & 0.014 \\
+\addlinespace[1pt]
+\texttt{plane\_v01\_1} & 6 & 847 & 71.1 & 85.7 & 0.135 & 0.111 & 0.125 \\
+\texttt{plane\_v01\_1} & 14 & 847 & 68.3 & 69.3 & 0.027 & 0.005 & 0.009 \\
+\texttt{plane\_v01\_1} & 26 & 844 & 81.2 & 83.4 & 0.011 & 0.000 & 0.015 \\
+\addlinespace[1pt]
+\texttt{plane\_v02} & 6 & 792 & 30.4 & 33.3 & 0.464 & 0.473 & 0.481 \\
+\texttt{plane\_v02} & 14 & 658 & 37.7 & 12.7 & 0.482 & 0.485 & 0.520 \\
+\texttt{plane\_v02} & 26 & 828 & 31.6 & 39.5 & 0.390 & 0.319 & 0.353 \\
+\addlinespace[1pt]
+\texttt{plane\_v02\_1} & 6 & 717 & 38.7 & 40.0 & 0.352 & 0.333 & 0.344 \\
+\texttt{plane\_v02\_1} & 14 & 544 & 46.2 & 58.8 & 0.411 & 0.420 & 0.446 \\
+\texttt{plane\_v02\_1} & 26 & 779 & 37.6 & 41.9 & 0.329 & 0.269 & 0.291 \\
+\addlinespace[1pt]
+\texttt{plane\_v03} & 6 & 843 & 68.0 & 85.3 & 0.170 & 0.140 & 0.172 \\
+\texttt{plane\_v03} & 14 & 840 & 67.0 & 69.1 & 0.028 & 0.005 & 0.009 \\
+\texttt{plane\_v03} & 26 & 823 & 81.0 & 83.0 & 0.010 & 0.001 & 0.009 \\
+\addlinespace[1pt]
+\texttt{plane\_v03\_1} & 6 & 838 & 68.6 & 85.6 & 0.163 & 0.138 & 0.164 \\
+\texttt{plane\_v03\_1} & 14 & 841 & 66.4 & 68.5 & 0.035 & 0.014 & 0.020 \\
+\texttt{plane\_v03\_1} & 26 & 826 & 80.9 & 83.1 & 0.011 & 0.001 & 0.008 \\
+\addlinespace[1pt]
+\texttt{plane\_v04} & 6 & 648 & 45.7 & 40.0 & 0.257 & 0.224 & 0.228 \\
+\texttt{plane\_v04} & 14 & 641 & 34.7 & 4.9 & 0.539 & 0.567 & 0.586 \\
+\texttt{plane\_v04} & 26 & 756 & 41.2 & 43.3 & 0.237 & 0.181 & 0.192 \\
+\addlinespace[1pt]
+\texttt{plane\_v04\_1} & 6 & 707 & 44.2 & 40.0 & 0.233 & 0.186 & 0.191 \\
+\texttt{plane\_v04\_1} & 14 & 553 & 43.3 & 26.1 & 0.450 & 0.481 & 0.494 \\
+\texttt{plane\_v04\_1} & 26 & 687 & 44.9 & 43.6 & 0.218 & 0.173 & 0.180 \\
+\addlinespace[1pt]
+\texttt{plane\_v05} & 6 & 839 & 64.2 & 81.7 & 0.198 & 0.151 & 0.195 \\
+\texttt{plane\_v05} & 14 & 812 & 62.4 & 68.1 & 0.108 & 0.059 & 0.094 \\
+\texttt{plane\_v05} & 26 & 848 & 77.9 & 79.8 & 0.015 & 0.000 & 0.012 \\
+\addlinespace[1pt]
+\texttt{plane\_v05\_1} & 6 & 796 & 34.3 & 10.0 & 0.490 & 0.500 & 0.527 \\
+\texttt{plane\_v05\_1} & 14 & 684 & 40.0 & 24.0 & 0.445 & 0.438 & 0.472 \\
+\texttt{plane\_v05\_1} & 26 & 827 & 40.1 & 41.5 & 0.281 & 0.162 & 0.194 \\
+\addlinespace[1pt]
+\texttt{plane\_v06} & 6 & 730 & 36.7 & 40.0 & 0.382 & 0.372 & 0.381 \\
+\texttt{plane\_v06} & 14 & 531 & 46.4 & 56.1 & 0.414 & 0.426 & 0.452 \\
+\texttt{plane\_v06} & 26 & 822 & 33.7 & 41.4 & 0.346 & 0.285 & 0.302 \\
+\addlinespace[1pt]
+\texttt{plane\_v07} & 6 & 652 & 47.1 & 40.0 & 0.218 & 0.162 & 0.179 \\
+\texttt{plane\_v07} & 14 & 501 & 49.7 & 60.7 & 0.373 & 0.395 & 0.401 \\
+\texttt{plane\_v07} & 26 & 709 & 44.0 & 43.7 & 0.226 & 0.187 & 0.195 \\
+\addlinespace[1pt]
+\texttt{plane\_v08} & 6 & 841 & 66.1 & 81.6 & 0.170 & 0.120 & 0.164 \\
+\texttt{plane\_v08} & 14 & 844 & 61.7 & 67.1 & 0.100 & 0.054 & 0.080 \\
+\texttt{plane\_v08} & 26 & 844 & 76.8 & 79.6 & 0.023 & 0.002 & 0.009 \\
+\addlinespace[1pt]
+\texttt{plane\_v04\_1\_flowB} & 6 & 668 & 44.8 & 40.0 & 0.260 & 0.224 & 0.232 \\
+\texttt{plane\_v04\_1\_flowB} & 14 & 578 & 41.0 & 11.8 & 0.473 & 0.494 & 0.518 \\
+\texttt{plane\_v04\_1\_flowB} & 26 & 755 & 42.8 & 43.5 & 0.182 & 0.128 & 0.135 \\
+\addlinespace[1pt]
+\texttt{plane\_v04\_1\_flowC} & 6 & 317 & 78.3 & 90.0 & 0.089 & 0.065 & 0.085 \\
+\texttt{plane\_v04\_1\_flowC} & 14 & 163 & 84.1 & 90.0 & 0.025 & 0.011 & 0.017 \\
+\texttt{plane\_v04\_1\_flowC} & 26 & 169 & 85.5 & 90.0 & 0.014 & 0.001 & 0.004 \\
+\addlinespace[1pt]
+\texttt{plane\_v04\_1\_6pts} & 6 & 649 & 46.2 & 40.0 & 0.247 & 0.213 & 0.213 \\
+\texttt{plane\_v04\_1\_6pts} & 14 & 425 & 52.9 & 90.0 & 0.364 & 0.374 & 0.394 \\
+\texttt{plane\_v04\_1\_6pts} & 26 & 294 & 72.2 & 90.0 & 0.078 & 0.042 & 0.048 \\
+\addlinespace[1pt]
+\texttt{plane\_v05\_6pts} & 6 & 806 & 31.1 & 39.9 & 0.430 & 0.426 & 0.431 \\
+\texttt{plane\_v05\_6pts} & 14 & 724 & 27.5 & 4.6 & 0.615 & 0.662 & 0.672 \\
+\texttt{plane\_v05\_6pts} & 26 & 771 & 42.8 & 43.5 & 0.174 & 0.120 & 0.123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{Diagnóstico de colapso al centro horizontal de la imagen: porcentaje de puntos no cenitales con $|x-500|<30$ (en $n_v=1$ la única vista es cenital, por lo que se muestra el porcentaje total). Veredicto del script: $>50\%$ ``problema confirmado'', $>20\%$ ``parcial''. Fuente: \texttt{results/diagnostics/*\_center\_bias\_summary.csv}.}
+\label{tab:sm_centerbias}
+\begin{subtable}[t]{0.49\textwidth}
+\centering\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Prompt & 1 & 6 & 14 & 26 \\
+\midrule
+\texttt{lit2\_grid} & 8 & 32 & 33 & 34 \\
+\texttt{lit3\_cot} & 27 & 27 & 33 & 30 \\
+\texttt{v00} & 13 & 52 & 53 & 50 \\
+\texttt{v00\_1} & 70 & 77 & 78 & 80 \\
+\texttt{v01} & 10 & 18 & 19 & 14 \\
+\texttt{v01\_1} & 9 & 19 & 20 & 14 \\
+\texttt{v02} & 7 & 11 & 13 & 11 \\
+\texttt{v02\_1} & 65 & 66 & 68 & 70 \\
+\texttt{v03} & 11 & 23 & 25 & 22 \\
+\texttt{v03\_1} & 10 & 23 & 26 & 23 \\
+\texttt{v04} & 44 & 39 & 39 & 39 \\
+\texttt{v04\_1} & 50 & 46 & 47 & 46 \\
+\texttt{v05} & 52 & 63 & 66 & 69 \\
+\texttt{v05\_1} & 65 & 76 & 81 & 86 \\
+\texttt{v05\_1\_flowB} & 69 & 77 & 84 & 91 \\
+\texttt{v05\_1\_flowC} & 49 & 51 & 55 & 65 \\
+\texttt{v06} & -- & 44 & 45 & 43 \\
+\texttt{v06\_6pts} & 60 & 67 & 68 & 70 \\
+\texttt{v07} & -- & 72 & 68 & 68 \\
+\texttt{v07\_6pts} & 57 & 63 & 65 & 62 \\
+\texttt{v08} & 6 & 18 & 20 & 18 \\
+\bottomrule
+\end{tabular}}
+\caption{Eje (\%).}
+\end{subtable}\hfill
+\begin{subtable}[t]{0.49\textwidth}
+\centering\scriptsize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Prompt & 1 & 6 & 14 & 26 \\
+\midrule
+\texttt{v00} & 4 & 41 & 56 & 60 \\
+\texttt{v00\_1} & 91 & 91 & 91 & 93 \\
+\texttt{v01} & 3 & 5 & 6 & 4 \\
+\texttt{v01\_1} & 3 & 6 & 7 & 4 \\
+\texttt{v02} & 93 & 89 & 91 & 94 \\
+\texttt{v02\_1} & 95 & 87 & 84 & 89 \\
+\texttt{v03} & 5 & 10 & 10 & 7 \\
+\texttt{v03\_1} & 5 & 10 & 11 & 7 \\
+\texttt{v04} & 99 & 94 & 94 & 98 \\
+\texttt{v04\_1} & 99 & 96 & 97 & 99 \\
+\texttt{v04\_1\_6pts} & 93 & 94 & 91 & 94 \\
+\texttt{v04\_1\_flowB} & 99 & 96 & 97 & 99 \\
+\texttt{v04\_1\_flowC} & 31 & 47 & 66 & 66 \\
+\texttt{v05} & 5 & 4 & 6 & 4 \\
+\texttt{v05\_1} & 81 & 62 & 72 & 73 \\
+\texttt{v05\_6pts} & 99 & 92 & 95 & 93 \\
+\texttt{v06} & -- & 90 & 88 & 93 \\
+\texttt{v07} & -- & 96 & 95 & 97 \\
+\texttt{v08} & 4 & 5 & 6 & 4 \\
+\bottomrule
+\end{tabular}}
+\caption{Plano (\%).}
+\end{subtable}
+\end{table}
+

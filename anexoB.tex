@@ -1,0 +1,201 @@
+% ============================================================
+%  Anexo: Categorías del conjunto de datos
+% ============================================================
+\section{Categorías del conjunto de datos}
+\label{app:categorias}
+
+Este anexo detalla la revisión manual de los 65 objetos con dos categorías
+candidatas en ShapeNet (Tablas~\ref{tab:revision_ambiguos_axial}
+y~\ref{tab:revision_ambiguos_planar}) y la distribución completa de los 1.700
+objetos por categoría y tipo de simetría (Tabla~\ref{tab:dist_categorias}).
+
+% Requiere en el preámbulo:
+% \usepackage{longtable, booktabs}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{@{}l l r r@{\hspace{8pt}}l r r@{\hspace{8pt}}l l@{}}
+\caption{Revisión de objetos ambiguos con simetría axial.}\label{tab:revision_ambiguos_axial}\\
+\toprule
+ & \multicolumn{3}{c}{Candidato $C_1$} & \multicolumn{3}{c}{Candidato $C_2$} & \multicolumn{2}{c}{Categoría} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Identificador del objeto & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Definitiva & Verdadera \\
+\midrule
+\endfirsthead
+\multicolumn{9}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+ & \multicolumn{3}{c}{Candidato $C_1$} & \multicolumn{3}{c}{Candidato $C_2$} & \multicolumn{2}{c}{Categoría} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Identificador del objeto & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Definitiva & Verdadera \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{9}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\addlinespace[1ex]
+\multicolumn{9}{@{}p{\textwidth}@{}}{\footnotesize Nota: $C_1$ y $C_2$: clases candidatas. Total: instancias de la clase. Mismo tipo: instancias de la clase con el mismo tipo de simetría. Definitiva: clase asignada. Verdadera: clase considerada verdadera en la revisión manual.}\\
+\endlastfoot
+\texttt{34875f8448f98813a2c59a4d90e63212} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{3e2dd918360309554b3c42e318f3affc} & pot & 86 & 84 & jar & 0 & 0 & pot & --- \\
+\texttt{3f7d866f4e28e8014b3c42e318f3affc} & pot & 86 & 84 & jar & 0 & 0 & pot & --- \\
+\texttt{488139f06d9905d830ffab76baff35a5} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{4996f1c0120f4c62ab361b6be63163da} & pot & 86 & 84 & jar & 0 & 0 & pot & --- \\
+\texttt{5563324c9902f243a2c59a4d90e63212} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{57b186ba25a680584289430f919c490c} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{5e914dd726313181b1b4b514128408b0} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\texttt{6bb307429e516e2f129f1cb6c6fa9dd5} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\texttt{6d21c75bbe308322513c73fd461b230a} & ashcan & 23 & 23 & basket & 6 & 0 & ashcan & --- \\
+\texttt{6d652a95363bb682b692b490d9871ff1} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{701ea218827f9a7a733657da4b6687f4} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{7b407dedd933e3812f59b845f0db2ab3} & ashcan & 23 & 23 & basket & 6 & 0 & ashcan & basket \\
+\texttt{7c1303d3a19a1cef51f77a6d7299806} & pot & 86 & 84 & jar & 0 & 0 & pot & --- \\
+\texttt{7ed1eb89d5463580a2c59a4d90e63212} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{80608e58db79d4d83b722c86abee0751} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{819795e285ea031625ebd1cd0b422e32} & pot & 86 & 84 & ashcan & 23 & 23 & pot & --- \\
+\texttt{9e2a1751b9129b1132fd0b3f17b0d6c} & ashcan & 23 & 23 & basket & 6 & 0 & ashcan & basket \\
+\texttt{9ea66797afeb86196ea1c514a0de6d2d} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{9fe7e6a7bf8ca964efad53eb3f0b36fa} & bottle & 251 & 251 & jar & 0 & 0 & jar & jar \\
+\texttt{a042621b3378bc18a2c59a4d90e63212} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{a2841256fc6fd90da518b93bb7233de6} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{a5db4bacbe009f2ef51f77a6d7299806} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\texttt{a95db9f4cb692657a09c6a60c6dc420} & bottle & 251 & 251 & jar & 0 & 0 & jar & jar \\
+\texttt{acfe521c412fcd04564c0afd61663476} & ashcan & 23 & 23 & basket & 6 & 0 & ashcan & basket \\
+\texttt{aeec00d8dd6e196451a2ad3de1977657} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{b1271f402910cf05cfdfe3f21f42a111} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{b2507913d631e8b8bcfad79fc308fa6d} & bottle & 251 & 251 & jar & 0 & 0 & jar & jar \\
+\texttt{b2e03341b4648a3d63b2acb037dfbcde} & pot & 86 & 84 & ashcan & 23 & 23 & pot & --- \\
+\texttt{b362273df5596c7e7f095f36ba0999f4} & bottle & 251 & 251 & jar & 0 & 0 & jar & jar \\
+\texttt{bb46957091f2a282cfdfe3f21f42a111} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{bcacdde81063a5df30612f5c0ef21eb8} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{be3c2533130dd3da55f46d55537192b6} & bowl & 110 & 110 & basket & 6 & 0 & bowl & --- \\
+\texttt{c4ac6a5f651d12c6c6b4aaa0b0f9d794} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\texttt{d3b53f56b4a7b3b3c9f016d57db96408} & bottle & 251 & 251 & jar & 0 & 0 & bottle & --- \\
+\texttt{d56098d4d83f5976a2c59a4d90e63212} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\texttt{da5f13f4048dbd72fcb8d8c6d4df8143} & lamp & 344 & 341 & bowl & 110 & 110 & lamp & --- \\
+\texttt{e4c871d1d5e3c49844b2fa2cac0778f5} & bowl & 110 & 110 & jar & 0 & 0 & bowl & --- \\
+\texttt{ea473a79fd2c98e5789eafad9d8a9394} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{ed220bdfa852f00ba2c59a4d90e63212} & bowl & 110 & 110 & pot & 86 & 84 & bowl & --- \\
+\texttt{fa9e6aa9d67d5329e5c3c7284848bbfe} & pot & 86 & 84 & jar & 0 & 0 & jar & jar \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{@{}l l r r@{\hspace{6pt}}l r r@{\hspace{6pt}}l l@{}}
+\caption{Revisión de objetos ambiguos con simetría planar.}\label{tab:revision_ambiguos_planar}\\
+\toprule
+ & \multicolumn{3}{c}{Candidato $C_1$} & \multicolumn{3}{c}{Candidato $C_2$} & \multicolumn{2}{c}{Categoría} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Identificador del objeto & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Definitiva & Verdadera \\
+\midrule
+\endfirsthead
+\multicolumn{9}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+ & \multicolumn{3}{c}{Candidato $C_1$} & \multicolumn{3}{c}{Candidato $C_2$} & \multicolumn{2}{c}{Categoría} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Identificador del objeto & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Clase & Total & \begin{tabular}[b]{@{}r@{}}Mismo\\tipo\end{tabular} & Definitiva & Verdadera \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{9}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\addlinespace[1ex]
+\multicolumn{9}{@{}p{\textwidth}@{}}{\footnotesize Nota: $C_1$ y $C_2$: clases candidatas. Total: instancias de la clase. Mismo tipo: instancias de la clase con el mismo tipo de simetría. Definitiva: clase asignada. Verdadera: clase considerada verdadera en la revisión manual.}\\
+\endlastfoot
+\texttt{18f57a3d41117140ed98cca8f0ccd5f7} & bench & 204 & 204 & chair & 28 & 28 & bench & --- \\
+\texttt{280553e975d6b79fd2b12aa6a0f050b3} & bench & 204 & 204 & chair & 28 & 28 & bench & --- \\
+\texttt{359b6d3d29b08dfe19fb4103277a6b93} & chair & 28 & 28 & sofa & 0 & 0 & chair & sofa \\
+\texttt{4d033564f0dcb412afac285245c66df0} & loudspeaker & 46 & 46 & display & 9 & 9 & loudspeaker & --- \\
+\texttt{641234f284243decea95e61f66327e28} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{67baf038e83456967f521a3dcd28e9d2} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{74983e99e7606eb114708467db3d00e2} & bench & 204 & 204 & table & 34 & 34 & bench & --- \\
+\texttt{758b9da6bf573838d214322c26aa0cfd} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{7af2a3d126ac5e44fdda95e9849ffbd2} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{7f756e697cd03ac821844676433a0aca} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{868d86e47bcf7c9d1dd03d3141d85a03} & bench & 204 & 204 & table & 34 & 34 & bench & --- \\
+\texttt{8873af9392bc7506f1cb19f636b1c2bd} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{a860adc078391edc6774046e1fe3165b} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{aa858f23b682f5616314c3b6a3a65519} & rifle & 7 & 7 & pistol & 4 & 4 & pistol & --- \\
+\texttt{ac2ea2d41c57d1075999f9ba82d15928} & display & 9 & 9 & printer & 2 & 2 & printer & --- \\
+\texttt{afa806973174e442ac4f72bf08dc79a6} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{b8a2c7c7df404ab8e7ef9fff09638f8e} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{c1077972752aac54e8deab000196f61d} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{c1b8d982d97e337f19fb4103277a6b93} & bench & 204 & 204 & sofa & 0 & 0 & bench & sofa \\
+\texttt{c3a90bcecce7f4817b6fd5468f603b31} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{c7fef6ae7f7f91814a0be3d856af9ad} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{d7ed512f7a7daf63772afc88105fa679} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{decbc541efe459a742f1242fa6dff2cf} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\texttt{e70ce62b41a598dba48aee3bc134fbf8} & cellular telephone & 0 & 0 & telephone & 0 & 0 & cellular telephone & --- \\
+\end{longtable}
+\endgroup
+
+
+\newpage
+% Requiere \usepackage{booktabs} en el preambulo
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{0.98}
+  \caption{Distribución de objetos por categoría y tipo de simetría}
+  \label{tab:dist_categorias}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Categoría & $N_{total}$ & \%$_{total}$ & $N_{axial}$ & \%$_{axial}$ & $N_{planar}$ & \%$_{planar}$ \\
+    \midrule
+    lamp & 345 & 20.3 & 342 & 40.2 & 3 & 0.4 \\
+    bottle & 259 & 15.2 & 259 & 30.5 & 0 & 0.0 \\
+    bench & 209 & 12.3 & 0 & 0.0 & 209 & 24.6 \\
+    cabinet & 145 & 8.5 & 0 & 0.0 & 145 & 17.1 \\
+    bowl & 122 & 7.2 & 122 & 14.4 & 0 & 0.0 \\
+    pot & 92 & 5.4 & 90 & 10.6 & 2 & 0.2 \\
+    bus & 52 & 3.1 & 0 & 0.0 & 52 & 6.1 \\
+    bathtub & 51 & 3.0 & 0 & 0.0 & 51 & 6.0 \\
+    loudspeaker & 47 & 2.8 & 0 & 0.0 & 47 & 5.5 \\
+    table & 34 & 2.0 & 0 & 0.0 & 34 & 4.0 \\
+    chair & 29 & 1.7 & 0 & 0.0 & 29 & 3.4 \\
+    ashcan & 27 & 1.6 & 27 & 3.2 & 0 & 0.0 \\
+    train & 25 & 1.5 & 0 & 0.0 & 25 & 2.9 \\
+    skateboard & 21 & 1.2 & 0 & 0.0 & 21 & 2.5 \\
+    piano & 20 & 1.2 & 0 & 0.0 & 20 & 2.4 \\
+    vessel & 20 & 1.2 & 0 & 0.0 & 20 & 2.4 \\
+    stove & 18 & 1.1 & 0 & 0.0 & 18 & 2.1 \\
+    cellular telephone & 15 & 0.9 & 0 & 0.0 & 15 & 1.8 \\
+    file & 15 & 0.9 & 0 & 0.0 & 15 & 1.8 \\
+    laptop & 12 & 0.7 & 0 & 0.0 & 12 & 1.4 \\
+    motorcycle & 11 & 0.6 & 0 & 0.0 & 11 & 1.3 \\
+    clock & 10 & 0.6 & 0 & 0.0 & 10 & 1.2 \\
+    jar & 10 & 0.6 & 10 & 1.2 & 0 & 0.0 \\
+    earphone & 10 & 0.6 & 0 & 0.0 & 10 & 1.2 \\
+    airplane & 9 & 0.5 & 0 & 0.0 & 9 & 1.1 \\
+    faucet & 9 & 0.5 & 0 & 0.0 & 9 & 1.1 \\
+    display & 9 & 0.5 & 0 & 0.0 & 9 & 1.1 \\
+    bag & 9 & 0.5 & 0 & 0.0 & 9 & 1.1 \\
+    rifle & 7 & 0.4 & 0 & 0.0 & 7 & 0.8 \\
+    bookshelf & 6 & 0.4 & 0 & 0.0 & 6 & 0.7 \\
+    basket & 6 & 0.4 & 0 & 0.0 & 6 & 0.7 \\
+    dishwasher & 6 & 0.4 & 0 & 0.0 & 6 & 0.7 \\
+    guitar & 5 & 0.3 & 0 & 0.0 & 5 & 0.6 \\
+    pistol & 5 & 0.3 & 0 & 0.0 & 5 & 0.6 \\
+    remote control & 4 & 0.2 & 0 & 0.0 & 4 & 0.5 \\
+    washer & 4 & 0.2 & 0 & 0.0 & 4 & 0.5 \\
+    helmet & 4 & 0.2 & 0 & 0.0 & 4 & 0.5 \\
+    camera & 4 & 0.2 & 0 & 0.0 & 4 & 0.5 \\
+    mailbox & 3 & 0.2 & 0 & 0.0 & 3 & 0.4 \\
+    cap & 3 & 0.2 & 0 & 0.0 & 3 & 0.4 \\
+    printer & 3 & 0.2 & 0 & 0.0 & 3 & 0.4 \\
+    pillow & 2 & 0.1 & 0 & 0.0 & 2 & 0.2 \\
+    knife & 1 & 0.1 & 0 & 0.0 & 1 & 0.1 \\
+    tower & 1 & 0.1 & 0 & 0.0 & 1 & 0.1 \\
+    birdhouse & 1 & 0.1 & 0 & 0.0 & 1 & 0.1 \\
+    \midrule
+    Total & 1700 & 100.0 & 850 & 100.0 & 850 & 100.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

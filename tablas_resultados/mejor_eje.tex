@@ -1,0 +1,32 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   RandomBaseline/outputs/random_baseline_reference.csv
+%   derivada
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/axis_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Mejor configuración axial frente al azar.}
+\label{tab:res_mejor_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Vistas & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Error medio \\ ($^\circ$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Esperado bajo \\ azar ($^\circ$)\end{tabular} & $z$ \\
+\midrule
+6 & 831 & 0.590 & 25.8 & 58.0 & -44.1 \\
+14 & 816 & 0.581 & 26.4 & 58.6 & -44.4 \\
+26 & 806 & 0.506 & 30.9 & 59.0 & -39.0 \\
+\midrule
+Azar (analítico) & -- & 0.100 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: El eje se estima con EXP-E. \textit{Prompt} \texttt{v04} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. Esperado bajo azar: $(N_{obj}\cdot 57.30 + (850-N_{obj})\cdot 90)/850$; $z$: diferencia entre el error medio observado y el esperado, dividida por $21.56\sqrt{N_{obj}}/850$ (Sección~\ref{subsec:res-azar}); $z<-2$ indica mejor que el azar.
+\end{minipage}
+\end{table}

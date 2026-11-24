@@ -1,0 +1,31 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/logs/triviales.log
+\begin{table}[htbp]
+\centering
+\caption{Predictores triviales en simetría planar.}
+\label{tab:res_triviales_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Predictor & Planos & Recall & Precisión & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} \\
+\midrule
+Siempre $\{X\}$ & 1 & 0.849 & \textbf{0.936} & 0.783 & \textbf{0.852} \\
+Siempre $\{Y\}$ & 1 & 0.012 & 0.017 & 0.014 & 0.015 \\
+Siempre $\{Z\}$ & 1 & 0.132 & 0.226 & 0.200 & 0.205 \\
+Siempre $\{X,Z\}$ & 2 & 0.982 & 0.581 & \textbf{0.887} & 0.726 \\
+Siempre $\{X,Y\}$ & 2 & 0.861 & 0.476 & 0.719 & 0.596 \\
+Siempre $\{X,Y,Z\}$ & 3 & \textbf{0.993} & 0.393 & 0.824 & 0.561 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Predictores que siempre devuelven el mismo conjunto de planos cartesianos que pasan por el origen, evaluados sobre los 850 objetos planares. Recall y precisión con emparejamiento a $15^\circ$. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

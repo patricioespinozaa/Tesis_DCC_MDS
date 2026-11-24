@@ -1,0 +1,34 @@
+% Generado por utils/generar_tablas_latex.py. Requiere booktabs, multirow, adjustbox y longtable (ranking).
+
+\begin{table}[htbp]
+\centering
+\caption{Ranking de \textit{prompts} por número de vistas, \textit{pipeline} sin malla, simetría axial. Incluye: prompts base del Flujo A, variantes \texttt{\_1} del Flujo A, prompt adicional \texttt{v08}, prompts de 6 puntos por vista, Flujo B (descripción previa del objeto) y Flujo C (descripción y pista). En cada número de vistas se aplica el mismo desempate lexicográfico con tolerancia que en la Tabla~\ref{tab:axis_top} (prioridad: (1) AUC$_{45^\circ}$; (2) Mediana ($^\circ$); (3) P@5$^\circ$; (4) P@10$^\circ$; (5) Objetos; (6) Trasl. norm.; (7) SDE$_{\mathrm{ref}}$). Para cada prompt se muestra el valor de la métrica principal (AUC$_{45^\circ}$) y el criterio que resolvió su posición (Crit.).}
+\label{tab:axis_top_vistas}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{rlrclrclrc}
+\toprule
+\multirow{2}{*}{Puesto} & \multicolumn{3}{c}{6 vistas} & \multicolumn{3}{c}{14 vistas} & \multicolumn{3}{c}{26 vistas} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & Prompt & AUC$_{45^\circ}$ & Crit. & Prompt & AUC$_{45^\circ}$ & Crit. & Prompt & AUC$_{45^\circ}$ & Crit. \\
+\midrule
+1 & \texttt{v08} & 0.599 & 2 & \texttt{v08} & 0.554 & 3 & \texttt{v08} & 0.498 & 4 \\
+2 & \texttt{v06} & 0.577 & 7 & \texttt{v04\_1} & 0.544 & 7 & \texttt{v04} & 0.501 & 7 \\
+3 & \texttt{v04\_1} & 0.554 & 7 & \texttt{v06} & 0.563 & 7 & \texttt{v06} & 0.499 & 2 \\
+4 & \texttt{v04} & 0.582 & 1 & \texttt{v04} & 0.580 & 1 & \texttt{v04\_1} & 0.477 & 1 \\
+5 & \texttt{v00} & 0.441 & 2 & \texttt{v00} & 0.411 & 5 & \texttt{v00} & 0.372 & 1 \\
+\addlinespace
+6 & \texttt{v02\_1} & 0.426 & 1 & \texttt{v02\_1} & 0.413 & 1 & \texttt{v02\_1} & 0.291 & 2 \\
+7 & \texttt{v05} & 0.350 & 2 & \texttt{v05} & 0.311 & 2 & \texttt{v05} & 0.219 & 2 \\
+8 & \texttt{v02} & 0.355 & 2 & \texttt{v01\_1} & 0.272 & 2 & \texttt{v02} & 0.265 & 1 \\
+9 & \texttt{v03\_1} & 0.327 & 6 & \texttt{v03\_1} & 0.274 & 7 & \texttt{v01} & 0.202 & 7 \\
+10 & \texttt{v01\_1} & 0.315 & 2 & \texttt{v03} & 0.275 & 2 & \texttt{v01\_1} & 0.213 & 4 \\
+\addlinespace
+11 & \texttt{v01} & 0.302 & 2 & \texttt{v02} & 0.307 & 2 & \texttt{v00\_1} & 0.166 & 2 \\
+12 & \texttt{v03} & 0.316 & 2 & \texttt{v07} & 0.299 & 1 & \texttt{v03\_1} & 0.202 & 5 \\
+13 & \texttt{v07} & 0.280 & 2 & \texttt{v06\_6pts} & 0.249 & 4 & \texttt{v03} & 0.215 & 2 \\
+14 & \texttt{v05\_1\_flowC} & 0.316 & 1 & \texttt{v07\_6pts} & 0.206 & 2 & \texttt{v06\_6pts} & 0.147 & 2 \\
+15 & \texttt{v07\_6pts} & 0.234 & 6 & \texttt{v01} & 0.244 & 2 & \texttt{v07\_6pts} & 0.146 & 2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

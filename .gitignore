@@ -1,0 +1,12 @@
+# Archivos que genera LaTeX al compilar (se regeneran; no hace falta respaldarlos)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.synctex.gz
+*.fdb_latexmk
+*.fls

@@ -1,0 +1,38 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_1136px/experiments_09_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_448px/experiments_07_11_2026/plane_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Efecto de la resolución en simetría planar con \texttt{plane\_v02} (\textit{flat}, envío multiimagen).}
+\label{tab:res_resolucion_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Vistas & Resolución & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{3}{*}{6} & 224~px & 792 & 0.779 & 3.0 & 0.829 & 0.645 & 0.700 & \textbf{0.0012} \\
+ & 448~px & 752 & 0.742 & 3.1 & 0.783 & 0.634 & 0.689 & 0.0495 \\
+ & 1136~px & 673 & 0.689 & 3.1 & 0.729 & 0.684 & 0.737 & 0.0014 \\
+\midrule
+\multirow{3}{*}{14} & 224~px & 658 & 0.628 & 4.8 & 0.668 & 0.542 & 0.587 & 0.0020 \\
+ & 448~px & 563 & 0.536 & 5.1 & 0.579 & 0.540 & 0.588 & 0.0018 \\
+ & 1136~px & 499 & 0.484 & 6.5 & 0.521 & 0.547 & 0.598 & 0.0014 \\
+\midrule
+\multirow{3}{*}{26} & 224~px & 828 & 0.773 & \textbf{2.6} & 0.754 & 0.614 & 0.669 & 0.0032 \\
+ & 448~px & 815 & 0.827 & \textbf{2.6} & 0.857 & 0.730 & 0.794 & 0.0014 \\
+ & 1136~px & \textbf{836} & \textbf{0.846} & \textbf{2.6} & \textbf{0.875} & \textbf{0.734} & \textbf{0.799} & 0.0014 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

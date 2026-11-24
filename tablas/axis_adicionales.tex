@@ -1,0 +1,39 @@
+% Generado por utils/generar_tablas_latex.py. Requiere booktabs, multirow, adjustbox y longtable (ranking).
+
+\begin{table}[htbp]
+\centering
+\caption{\textit{Pipeline} sin malla, simetría axial, prompt adicional \texttt{v08}: métricas angulares. Negrita: mejor valor de la columna en esta tabla. Las métricas angulares imputan $90^\circ$ a los objetos sin predicción; traslación, SDE$_{\mathrm{ref}}$ y $F1_{\mathrm{ref}}$ usan solo los objetos con predicción (de 850).}
+\label{tab:axis_adicionales_angular}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multirow{2}{*}{Prompt} & \multirow{2}{*}{Vistas} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multicolumn{3}{c}{Error angular ($^\circ$)} & \multicolumn{3}{c}{Precisión} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+ &  &  & Media & Mediana & Desv. & @5$^\circ$ & @10$^\circ$ & @15$^\circ$ \\
+\midrule
+\multirow{3}{*}{\texttt{v08}} & 6 & \textbf{0.599} & \textbf{28.0} & \textbf{4.9} & 34.4 & \textbf{0.502} & \textbf{0.578} & \textbf{0.625} \\
+ & 14 & 0.554 & 31.3 & 6.9 & 35.2 & 0.418 & 0.561 & 0.585 \\
+ & 26 & 0.498 & 33.0 & 13.3 & 32.4 & 0.172 & 0.411 & 0.527 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textit{Pipeline} sin malla, simetría axial, prompt adicional \texttt{v08}: error de traslación, SDE$_{\mathrm{ref}}$ y cobertura. Negrita: mejor valor de la columna en esta tabla. Las métricas angulares imputan $90^\circ$ a los objetos sin predicción; traslación, SDE$_{\mathrm{ref}}$ y $F1_{\mathrm{ref}}$ usan solo los objetos con predicción (de 850).}
+\label{tab:axis_adicionales_posicion}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Prompt} & \multirow{2}{*}{Vistas} & \multicolumn{2}{c}{Err.\ trasl.} & \multicolumn{2}{c}{Err.\ trasl.\ norm.} & \multicolumn{3}{c}{SDE$_{\mathrm{ref}}$} & \multicolumn{2}{c}{Cobertura} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-9} \cmidrule(lr){10-11}
+ &  & Media & Mediana & Media & Mediana & Media & Mín. & Máx. & Objetos & Puntos \\
+\midrule
+\multirow{3}{*}{\texttt{v08}} & 6 & 0.0608 & 0.0219 & 0.0564 & 0.0203 & \textbf{0.0149} & 0.0000 & 0.5596 & \textbf{829} & 6.0 \\
+ & 14 & \textbf{0.0508} & \textbf{0.0199} & \textbf{0.0472} & \textbf{0.0183} & 0.0158 & 0.0000 & 0.5704 & 813 & 13.9 \\
+ & 26 & 0.0837 & 0.0466 & 0.0775 & 0.0433 & 0.0285 & 0.0001 & 0.8279 & \textbf{829} & 25.7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

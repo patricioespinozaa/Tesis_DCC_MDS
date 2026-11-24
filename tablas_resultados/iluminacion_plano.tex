@@ -1,0 +1,38 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_brighter/experiments_10_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_darker/experiments_10_11_2026/plane_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Efecto de la iluminación en simetría planar con \texttt{plane\_v02} (224~px, envío multiimagen).}
+\label{tab:res_iluminacion_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{3}{*}{6} & \textit{flat} & 792 & 0.779 & 3.0 & 0.829 & \textbf{0.645} & \textbf{0.700} & \textbf{0.0012} \\
+ & \textit{darker} & 805 & 0.787 & 3.0 & \textbf{0.835} & 0.633 & 0.688 & 0.0020 \\
+ & \textit{brighter} & 790 & 0.777 & 3.0 & 0.824 & 0.643 & 0.697 & 0.0016 \\
+\midrule
+\multirow{3}{*}{14} & \textit{flat} & 658 & 0.628 & 4.8 & 0.668 & 0.542 & 0.587 & 0.0020 \\
+ & \textit{darker} & 668 & 0.627 & 4.8 & 0.660 & 0.542 & 0.586 & 0.0021 \\
+ & \textit{brighter} & 631 & 0.603 & 5.0 & 0.642 & 0.549 & 0.593 & 0.0021 \\
+\midrule
+\multirow{3}{*}{26} & \textit{flat} & 828 & 0.773 & \textbf{2.6} & 0.754 & 0.614 & 0.669 & 0.0032 \\
+ & \textit{darker} & \textbf{830} & 0.774 & \textbf{2.6} & 0.744 & 0.607 & 0.660 & 0.0028 \\
+ & \textit{brighter} & 828 & \textbf{0.789} & \textbf{2.6} & 0.772 & 0.632 & 0.688 & 0.0027 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

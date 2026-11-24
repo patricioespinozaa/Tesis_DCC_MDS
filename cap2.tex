@@ -1,0 +1,968 @@
+
+\chapter{Revisión de la literatura}
+\label{cap:literatura}
+
+Este capítulo revisa la literatura que sustenta el método propuesto, siguiendo el orden de sus etapas:
+
+\begin{itemize}
+    \item La Sección~\ref{sec:lit-simetria} define la simetría en objetos tridimensionales y revisa su detección sobre geometría explícita y su uso como prior de reconstrucción.
+    \item La Sección~\ref{sec:lit-aprendizaje} revisa los métodos que detectan simetría mediante aprendizaje, a partir de imágenes o apoyados en modelos fundacionales de visión. 
+    \item La Sección~\ref{sec:lit-multivista} presenta la geometría multivista que permite llevar puntos marcados en imágenes a elementos 3D sin acceso a la malla del objeto, y cierra con la retroproyección sobre la malla, que no forma parte del método y se emplea solo como condición de referencia para analizar el error de la triangulación.
+    \item Las Secciones~\ref{sec:lit-pointing} y~\ref{sec:lit-limitaciones} revisan los modelos de lenguaje-visión (VLM) con capacidad de \textit{pointing} y la evidencia sobre sus capacidades y limitaciones espaciales. 
+    \item La Sección~\ref{sec:lit-evaluacion} revisa los datos, las métricas y las líneas base con que se evalúa la detección de simetría, junto con los sesgos que pueden inflar los resultados. 
+    \item La Sección~\ref{sec:lit-brecha} sintetiza lo revisado y define la brecha que aborda este trabajo.
+\end{itemize}
+
+\section{Simetría en objetos tridimensionales}
+\label{sec:lit-simetria}
+
+\subsection{Definición y representación}
+
+Un objeto presenta simetría especular (o reflectiva) respecto de un plano si la reflexión sobre este lo deja invariante, y simetría rotacional respecto de un eje si alguna rotación en torno a él lo deja invariante. En el caso de la simetría de revolución, la invariancia se cumple para cualquier ángulo de rotación, como en una botella o un cuenco, mientras que en la simetría rotacional discreta, esto ocurre solo para múltiplos de un ángulo, como en una mesa de cuatro patas.
+
+Por tanto, un plano de simetría queda definido por su normal unitaria $\hat{n}$ y un punto $o$ contenido en él, mientras que un eje de simetría queda definido por su dirección unitaria $\hat{d}$ y un punto $o$ por el que pasa. Esta dirección no tiene signo, pues $\hat{n}$ y $-\hat{n}$ describen el mismo plano, y $\hat{d}$ y $-\hat{d}$ el mismo eje. Por ello, la discrepancia entre dos direcciones se mide habitualmente con el valor absoluto de su producto interno, lo que acota el error angular entre $0^\circ$ y $90^\circ$.
+
+Un concepto fundacional en esta área es el descriptor de simetría reflectiva de Kazhdan et al.~\cite{kazhdan2002reflective}, que caracteriza el grado de simetría de un objeto respecto de un plano arbitrario mediante una medida continua. Esta formulación establece una idea que perdura en trabajos posteriores~\cite{podolak2006planar,mitra2013symmetry} en donde la simetría no se trata como una propiedad presente o ausente, sino como un grado de coincidencia entre el objeto y su transformación, que puede optimizarse o muestrearse. 
+
+De esta formulación se desprenden dos factores que comparten los trabajos revisados en este capitulo. El primero es que la simetría se expresa mediante un vector (normal del plano o dirección del eje) y un punto de referencia, y el segundo es que una hipótesis de simetría se valida midiendo el error residual tras aplicar la transformación correspondiente sobre la geometría, lo que constituye un antecedente directo del Error de Distancia de Simetría (SDE) utilizado en la evaluación (Sección~\ref{sec:lit-metricas}).
+
+
+\subsection{Detección sobre geometría explícita}
+
+La detección de simetrías en objetos tridimensionales ha sido abordada tradicionalmente mediante el 
+análisis directo de la geometría previamente disponible, es decir, las mallas poligonales, 
+nubes de puntos o vóxeles. Además del descriptor de Kazhdan et al.~\cite{kazhdan2002reflective}, 
+Podolak et al.~\cite{podolak2006planar} proponen una transformada de simetría especular planar que 
+asigna a cada plano posible una medida de simetría, tal que los planos de simetría de un objeto 
+se muestran como máximos locales de dicha función, permitiendo extraer múltiples planos por objeto. 
+
+En Xu et al.~\cite{xu2022object} abordan la detección de planos de simetría reflectiva extrínseca operando 
+sobre la superficie del objeto sin requerir una parametrización previa, lo que resulta relevante para 
+colecciones de topologías heterogéneas como ShapeNet. 
+
+En trabajos posteriores, Sipiran et al.~\cite{sipiran2014approximate} extienden el problema a mallas parciales 
+o incompletas, proponiendo descriptores que toleran la ausencia de regiones del objeto sin perder la 
+capacidad de identificar su simetría global. Finalmente, Mitra et al.~\cite{mitra2013symmetry} reúnen estos y 
+otros enfoques en una revisión de la extracción de simetrías en geometría 3D y sus aplicaciones.
+
+Si bien todos estos métodos aportan distintas ventajas en la detección de simetrías, comparten el supuesto de que la geometría explícita del objeto está disponible en el momento de la inferencia. Por tanto, cuando no lo está, o está incompleta más allá de lo que el método tolera, no son aplicables. 
+
+\subsection{La simetría como prior para reconstrucción}
+
+Más allá de su detección, la simetría se utiliza como prior estructural de información en otras tareas
+como la segmentación de mallas en partes~\cite{simari2006folding,podolak2006planar} y la alineación 
+de formas de una misma clase~\cite{kazhdan2002reflective}. Asimismo, uno de sus principales usos es 
+en la reconstrucción de objetos de patrimonio cultural, donde los escaneos suelen presentar fracturas,
+oclusiones o pérdida de material. 
+
+En Gregor et al.~\cite{gregor2014towards} describen un flujo de reconstrucción automatizada en el 
+que la identificación de simetrías permite inferir la forma de las regiones faltantes a partir de 
+las conservadas, mientras que en Papaioannou et al.~\cite{papaioannou2017reassembly} amplían la idea a un sistema completo que va del 
+reensamblaje de fragmentos a la completación del objeto, y en 
+Mavridis et al.~\cite{mavridis2015object} utilizan la simetría como una de las restricciones de un 
+enfoque de optimización $k$-\textit{sparse} para la completación.
+
+Resulta importante observar como en estos trabajos la simetría no es el objetivo final, 
+sino un medio para resolver otro problema, aunque manteniendo una dependencia de la geometría tridimensional. 
+Sin embargo, esto último también motiva la pregunta de si la simetría puede inferirse a partir de imágenes, 
+lo que extendería su utilidad como prior a escenarios en que solo se dispone de registros 
+fotográficos, como objetos destruidos o inaccesibles~\cite{pollabauer2024concept}.
+
+
+\newpage
+\section[Detección de simetría con aprendizaje y desde imágenes]{Detección de simetría con aprendizaje\\ y desde imágenes}
+\label{sec:lit-aprendizaje}
+
+
+\subsection{Métodos aprendidos sobre geometría}
+
+
+En PRS-Net~\cite{gao2021prsnet} se aplica una red
+convolucional entrenada de forma no supervisada, que predice a partir
+de una representación volumétrica del objeto un número fijo de planos de
+reflexión y de ejes de rotación. El término principal de su función de pérdida mide la
+distancia entre los puntos de la superficie transformados por la simetría
+predicha y la superficie original, complementado con una regularización
+que evita predicciones duplicadas. Dicho criterio de distancia, junto
+con un umbral angular para eliminar duplicados es el que se emplea para validar las
+predicciones. 
+
+Esta medida mencionada anteriormente se denomida error de distancia de simetría (SDE), y 
+se adopta en este trabajo para evaluar la coherencia de una
+predicción con la forma del objeto, teniendo en cuenta que, como señalan
+los propios autores, no constituye una medida definitiva de simetría sino complementaria.
+
+
+\subsection{Detección desde una imagen única}
+
+Dentro de otros métodos disponibles, algunos predicen la simetría a partir de una sola imagen. 
+Por ejemplo, SymmetryNet~\cite{shi2020symmetrynet} predice simetrías reflectivas y rotacionales de 
+formas 3D a partir de una imagen RGB-D de una vista, admitiendo varias simetrías por objeto y 
+evaluándose mediante el error angular y curvas de precisión-recall. 
+Asimismo, Reflect3D~\cite{li2025symmetry} aborda la detección de simetría 3D a partir de una 
+imagen RGB y predice varios planos por objeto. Ambos métodos tienen como requisito un entrenamiento 
+supervisado con anotaciones de simetría, lo que limita su desempeño a la distribución de los datos 
+de entrenamiento.
+
+Reflect3D señala además una limitación del caso de vista única, puesto que una sola imagen resulta 
+ambigua para determinar el plano de simetría~\cite{li2025symmetry}. Esta ambigüedad es uno de los 
+motivos por los que el presente trabajo busca combinar la información de varias vistas con parámetros 
+de cámara conocidos, en lugar de inferir la simetría desde una imagen aislada.
+
+
+\subsection{Modelos fundacionales de visión aplicados a simetría}
+
+Trabajos recientes incorporan modelos fundacionales de visión 
+como fuente de información sobre la forma de los objetos.
+Aguirre y Sipiran~\cite{aguirre2026enhanced} renderizan el objeto desde múltiples
+vistas, extraen características con DINOv2 y las retroproyectan sobre su
+geometría, sin entrenamiento adicional. Su aporte principal es mostrar que el
+muestreo de vistas mediante una esfera de Fibonacci y la rotación de cada
+imagen en múltiplos de $90^\circ$ hacen las características retroproyectadas
+más invariantes ante las transformaciones de simetría. Sobre ellas, los planos
+candidatos se generan a partir de tríos de puntos cercanos en el espacio de
+características, se descartan los que no pasan cerca del centro del objeto,
+se verifican mediante la distancia de Chamfer entre el objeto y su reflexión,
+y se eliminan los duplicados cuyas normales difieren en menos de $5^\circ$.
+El trabajo propone además un algoritmo análogo para ejes de simetría
+rotacional, menos robusto ante ruido y partes faltantes.
+
+Reflect3D~\cite{li2025symmetry} también parte de características congeladas
+de DINOv2, pero las usa como base de un detector entrenado aparte, que estima
+la normal del plano de simetría a partir de una sola imagen RGB y agrega
+predicciones sobre vistas sintetizadas por un modelo de difusión multivista.
+Sus autores argumentan que DINOv2, menos orientado a la semántica que CLIP,
+se alinea mejor con las señales geométricas.
+
+En cambio, CLIPSym~\cite{yang2025clipsym} ajusta los codificadores de imagen
+y texto de CLIP junto con un decodificador equivariante a rotaciones, y
+muestra que el texto aporta información útil para detectar ejes de reflexión
+y centros de rotación en imágenes 2D. Para ello condiciona las
+características visuales con un conjunto de \textit{prompts} fijos, cada uno
+formado por nombres de objetos frecuentes del conjunto de datos, cuyas
+contribuciones se agregan con pesos aprendidos.
+
+Finalmente, Orient Anything V2~\cite{wang2025orientv2} unifica la estimación
+de orientación absoluta, la rotación relativa y la simetría rotacional
+alrededor del eje vertical a partir de una o dos imágenes, y supera en
+reconocimiento \textit{zero-shot} de esta simetría a modelos de
+visión-lenguaje generales. Su noción de simetría se limita, sin embargo, al
+número de caras frontales válidas (0, 1, 2 o 4), sin estimar planos de
+reflexión, y sus etiquetas de entrenamiento se calibran bajo el supuesto de
+que los objetos de una misma categoría comparten el mismo tipo de simetría.
+
+Estos trabajos indican que las representaciones de los modelos fundacionales
+contienen información aprovechable sobre la simetría. Sin embargo, en todos
+ellos esa información se explota con acceso a la geometría 3D del objeto
+durante la inferencia~\cite{aguirre2026enhanced} o mediante un componente entrenado
+específicamente para la tarea~\cite{li2025symmetry,yang2025clipsym,wang2025orientv2}.
+El presente trabajo difiere en ambos aspectos puesto que la malla se emplea únicamente
+para generar los renderizados, sin estar presente en la estimación, y tampoco se entrena
+ningún componente. La información proviene únicamentede los puntos que un VLM marca en
+respuesta a una instrucción en lenguaje natural, y la geometría 3D se recupera
+únicamente por triangulación con cámaras conocidas.
+
+% PENDIENTE P1: incluir solo si se mantiene la comparación de la Sección 3.2.12.
+Por su cercanía con el problema y por compartir el conjunto de datos, el
+método de Aguirre y Sipiran~\cite{aguirre2026enhanced} se emplea además como
+referencia de comparación. Ambos enfoques extraen información en el dominio
+2D a partir de renderizados multivista y ninguno requiere entrenamiento, pero
+difieren en dos aspectos: por una parte, el origen de la información (un
+extractor de características visuales frente a un VLM guiado por lenguaje) y,
+por otra, el acceso a la geometría (retroproyección de características sobre
+el objeto y verificación de candidatos con su geometría, frente a
+triangulación de rayos sin acceso a ella). Como ambos factores varían a la
+vez, la diferencia de desempeño refleja su efecto conjunto y debe
+interpretarse como el costo de estimar la simetría sin acceso a la geometría
+3D del objeto, y no como una comparación entre métodos en igualdad de
+condiciones. Cabe notar, además, que el \textit{ground truth} de dicho
+conjunto incluye solo los planos canónicos de cada objeto, por lo que planos
+de simetría válidos pero no canónicos no están anotados.
+
+
+
+
+
+
+
+
+\newpage
+\section{Geometría multivista: de puntos 2D a elementos 3D}
+\label{sec:lit-multivista}
+
+El hecho de prescindir de la malla requiere recuperar la información 3D de los objetos
+exclusivamente a partir de imágenes 2D, y por su parte, que un conjunto de vistas contenga
+información suficiente para recuperar aspectos de la estructura 
+de un objeto se ha realizado, por ejemplo, en la completación de formas a partir de mapas de 
+profundidad multivista~\cite{hu2019render4completion}. 
+
+Para poder utilizar la información a partir de vistas es que a continuación se revisan
+las herramientas geométricas que permiten hacerlo cuando la observación disponible 
+es un conjunto de puntos marcados 
+en imágenes con cámaras conocidas.
+Además, en la ultima última subsección (\ref{sec:lit-retro-malla}) se revisa por separado
+la retroproyección sobre la malla, que no forma parte del método propuesto pero permite 
+análisis adicionales sobre la calidad de la información recuperada.
+
+
+
+\subsection{Triangulación de puntos y de líneas}
+
+La triangulación de puntos estima la posición 3D que mejor explica un punto observado en dos o 
+más vistas~\cite{hartleysturm1997}\cite[cap.~12]{hartley2004multiple}, y requiere conocer qué punto de cada imagen 
+corresponde a qué punto de las demás. Esta correspondencia es justamente uno de los problemas que 
+no pueden suponerse del todo cuando los puntos los marca un VLM en vistas distintas vistas como se 
+verá en la Sección~\ref{sec:lit-elevacion}.
+
+La triangulación de líneas ofrece una alternativa para este problema. Dados dos puntos de una
+ imagen se define una recta 2D, 
+y dicha recta, junto con el centro de la cámara, define un plano en el espacio, y luego dan paso a 
+el plano de interpretación, que contiene a la recta 3D observada. 
+
+En la representación de Plücker de una 
+recta 3D, el vector momento coincide con la normal de ese plano~\cite{bartoli2005structure}. 
+Por tanto, una recta 3D observada en varias vistas es la intersección común de sus planos de 
+interpretación, y puede estimarse por mínimos cuadrados a partir de las normales de esos 
+planos~\cite{bartoli2005structure,wu2015lines,josephson2007}. Con dos vistas la recta queda determinada 
+pero poco restringida, por lo que la estimación mejora al agregar vistas~\cite{hartley1997trifocal}. 
+Estas técnicas sustentan sistemas de reconstrucción basados en segmentos de 
+recta~\cite{hofer2016line3d,liu2023limap,mateus2021}.
+
+Esta formulación de metodlogía es fundamental para el presente trabajo ya que no exige correspondencias 
+punto a punto entre vistas, sino solo que la recta 2D de cada vista sea la proyección de la misma 
+recta 3D. En un objeto con simetría de revolución, la proyección del eje es el eje de simetría 
+bilateral de la silueta desde cualquier punto de vista, de modo que basta con que los dos puntos 
+marcados en cada vista caigan sobre esa proyección, sin importar a qué altura del eje correspondan. 
+La estimación del eje en este trabajo es una aplicación directa de esto último.
+
+\subsection{Simetría especular y geometría multivista}
+
+La relación entre simetría y geometría multivista ha sido estudiada principalmente para la simetría 
+especular. François et al.~\cite{francois2003mirror} muestran que una imagen de un objeto con simetría 
+especular equivale a un par estéreo de dos vistas, lo que permite aplicar herramientas de geometría 
+multivista a una sola imagen. Hong et al.~\cite{hong2004} explotan la simetría para recuperar 
+estructura, pose y calibración desde una imagen, y Criminisi et al.~\cite{criminisi2000} establecen 
+las bases de la metrología desde una sola vista. Gao y Yuille~\cite{gaoyuille2017} aprovechan las 
+propiedades de simetría y de tipo Manhattan para estimar la estructura 3D de objetos desde una o 
+varias imágenes, y Sinha et al.~\cite{sinha2012} detectan y reconstruyen objetos 3D con simetría 
+especular. Olsson y Eriksson~\cite{olsson2011} abordan la triangulación de un plano a partir de 
+observaciones en varias vistas.
+
+Una dificultad propia de la simetría especular es que la silueta de un objeto solo se ve 
+bilateralmente simétrica cuando la cámara lo observa cuando el centro de la cámara está contenido en el plano de simetría.
+(conocido como vista ``de canto''). Desde otras posiciones, el plano deja de proyectarse como 
+una recta y el eje aparente del contorno ya no corresponde a puntos del plano~\cite{sinha2012}. Además, una recta 3D determina solo 
+una dirección dentro del plano, por lo que se necesitan dos rectas no paralelas para fijar 
+su normal.
+
+En los trabajos revisados~\cite{francois2003mirror,sinha2012,li2025symmetry}, la vista ``de canto’’ 
+solo se menciona como caso degenerado de la reconstrucción, y no se encontró un análisis cuantitativo
+de cómo la distancia a esa condición afecta la estimación del plano.
+
+
+\subsection{Condicionamiento y propagación del error}
+
+La precisión de una triangulación no depende únicamente del error de cada observación, sino también de la 
+configuración de las vistas. Fooladgar et al.~\cite{fooladgar2013geometrical} formalizan, para sistemas estéreo, 
+cómo los errores de medición en la imagen se propagan al espacio 3D en función de la geometría de 
+las cámaras. Esto se extiende al caso multivista, en donde la precisión de un punto triangulado
+depende del ángulo entre los rayos que lo observan y se degrada a medida que estos se vuelven
+casi paralelos~\cite[sec.~12.6]{hartley2004multiple}, y ciertas configuraciones de cámaras, por ejemplo vistas casi
+coplanares o concentradas en una región de la esfera, son degeneradas o están mal
+condicionadas~\cite[cap.~22]{hartley2004multiple}\cite{bartoli2005structure}.
+
+En la triangulación de líneas vista anteriormente, el error angular de cada rayo se traduce 
+en un error en la 
+normal del plano de interpretación, que es mayor cuando los dos puntos de la vista están
+próximos entre sí. La dirección de la recta se obtiene como el vector más ortogonal a 
+todas las normales, y su sensibilidad al ruido está acotada por el número de condición
+de la matriz de normales, es decir, por el cociente entre sus valores 
+singulares~\cite{golub2013matrix}, por tanto, si los planos de interpretación son casi paralelos, 
+la intersección queda mal determinada. 
+
+Análogamente, en un ajuste lineal la precisión de 
+la pendiente depende de la dispersión de las observaciones a lo largo de la 
+recta~\cite[sec.~1.5]{rawlings1998applied}, también cuando ambas coordenadas 
+tienen error~\cite{york1968least}. Por último, se ha mostrado que el error de triangulación 
+disminuye con el número de cámaras siempre que las observaciones adicionales sean 
+consistentes~\cite{scholefield2018}.
+
+
+\subsection{Estimación robusta y ponderada}
+
+El ajuste por mínimos cuadrados mencionado previamente es sensible a observaciones atípicas debido a
+que los residuos se elevan al cuadrado y unas pocas observaciones
+erróneas pueden desplazar la solución de forma considerable. Para mitigar esto existen
+dos estrategias, la primera consiste en descartar las observaciones atípicas
+y la segunda en reducir su peso en el ajuste.
+
+La primera es la de RANSAC~\cite{fischler1981random}, que ajusta el
+modelo a subconjuntos aleatorios mínimos y conserva el que reúne más
+observaciones consistentes. Su variante secuencial~\cite{vincent2001detecting, kanazawa2004detection}
+permite extraer varios modelos de un mismo conjunto: encuentra uno, retira
+las observaciones que lo apoyan y repite el proceso con las restantes.
+
+La segunda es la de los M-estimadores~\cite{huber1964}, que reemplazan
+la función cuadrática por otra que crece más lentamente, de modo que
+las observaciones con residuos grandes influyen menos en la solución.
+En la práctica se resuelven mediante mínimos cuadrados reponderados
+iterativamente (IRLS)~\cite{holland1977}, que alternan un ajuste
+ponderado con el recálculo de los pesos a partir de los residuos.
+
+En triangulación multivista, estas ideas se han aplicado mediante criterios basados en el error 
+angular~\cite{recker2013statistical, lee2019} y mediante pesos de confianza por vista, por ejemplo en la 
+triangulación de la pose humana~\cite{iskakov2019}. Cuando se generan varios candidatos para 
+un mismo elemento, la supresión de no-máximos~\cite{neubeck2006} conserva el mejor y elimina 
+los que están demasiado cerca de él, lo que, aplicado a direcciones, equivale a fusionar 
+normales separadas por menos de un umbral angular. Finalmente, la consistencia con la silueta 
+ofrece un criterio geométrico de rechazo, en donde todo punto 3D válido debe proyectarse dentro de la 
+silueta del objeto en todas las vistas, idea en la que se basa el concepto 
+de \textit{visual hull}~\cite{laurentini1994}.
+
+Estos esquemas suponen que el error de las observaciones es aleatorio. Ponderar o descartar 
+observaciones no corrige un sesgo sistemático, como el que se produce si todas las vistas 
+señalan de forma consistente una estructura equivocada. Las variantes del estimador evaluadas 
+en este trabajo, la consolidación secuencial de planos y el 
+filtro de puntos fuera del objeto se apoyan en estos tipos de técnicas.
+
+
+\subsection{Retroproyección sobre la malla}
+\label{sec:lit-retro-malla}
+
+Lo que se revisa a continuación en esta subsección no forma parte del método propuesto, que estima la 
+simetría sin acceder a la malla sino que sirve de respaldo a un análisis complementario 
+para separar el error atribuible a la triangulación 
+del atribuible a la calidad de los puntos marcados, los mismos puntos obtenidos con 
+los mejores prompts se retroproyectan directamente sobre la malla del objeto.
+
+\paragraph{Intersección de rayos con la malla.} Cuando la superficie del objeto es conocida, 
+cada rayo de cámara puede intersectarse con ella, y el primer
+punto de contacto convierte una detección 2D en un punto 3D sin necesidad de combinar vistas. 
+Esta estrategia es usada en ZeroKey~\cite{gong2025zerokey}, que retroproyecta las predicciones de Molmo 
+intersectando cada rayo con la malla y consolida las detecciones de distintas vistas mediante 
+agrupamiento por densidad (HDBSCAN)~\cite{campello2013hdbscan}. Esa misma idea, aplicada a 
+características visuales en lugar de puntos, está en la base de los trabajos de 
+Aguirre y Sipiran~\cite{aguirre2026enhanced}, que retroproyectan características de DINOv2 sobre la malla, 
+y de Garosi et al.~\cite{garosi20253d}, que las agregan sobre la representación 3D.
+
+\paragraph{Estimación de la simetría a partir de puntos sobre la superficie.} Con un conjunto 
+de puntos 3D $P = \{p_1, \dots, p_n\}$, el elemento de simetría puede estimarse a partir de sus 
+direcciones principales. Se centra el conjunto en su centroide $\bar{p}$ y se calcula la 
+descomposición en valores singulares de la matriz de puntos centrados, $\tilde{P} = U\Sigma V^\top$, 
+cuyas columnas de $V$ son las direcciones de mayor a menor varianza, equivalentes a los vectores 
+propios de la matriz de covarianza~\cite{golub2013matrix}. Si los puntos se distribuyen a lo largo de un 
+eje, la dirección de máxima varianza aproxima su dirección, mientras que si se distribuyen sobre un plano, la 
+de mínima varianza aproxima su normal. En ambos casos, el centroide sirve como punto de referencia.
+
+Esta propiedad depende de que los puntos se distribuyan efectivamente sobre el elemento de simetría,
+y la retroproyección sobre la superficie lo cumple solo en parte. En el caso planar, 
+si la vista es ``de canto'', todo rayo que pasa por la traza del plano en la imagen está 
+contenido en el plano, de modo que el punto de contacto también lo está, mientras que en las demás 
+vistas no ocurre así. En el caso axial, los puntos de contacto caen sobre la superficie 
+del objeto y no sobre el eje, salvo donde este sale del objeto (sus polos). Por ello, 
+la dirección de máxima varianza aproxima el eje solo si los puntos se distribuyen alrededor 
+de él a lo largo de su extensión.
+
+
+\paragraph{Propagación del error de localización.} La retroproyección sobre la malla no está 
+libre de error ya que un falllo de localización en la imagen desplaza el punto de contacto según la 
+profundidad y el ángulo de incidencia del rayo, por lo que pequeños errores 2D pueden traducirse 
+en desviaciones 3D considerables~\cite{kim2024learning, fooladgar2013geometrical}. El efecto es mayor 
+en las zonas cercanas al borde 
+de la silueta, donde los rayos inciden de forma rasante o pueden no intersectar el objeto. 
+Por lo tanto, esta condición elimina el error de la triangulación, pero no el de los puntos.
+
+\paragraph{Alcance de la comparación.} La condición con malla no solo aporta la profundidad de 
+cada punto sino que también cambia el estimador, que pasa de la intersección de planos de interpretación 
+a las direcciones principales de una nube de puntos. La diferencia entre ambas condiciones mide,
+por tanto, el efecto conjunto de disponer de la geometría y de cambiar el estimador.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Modelos de lenguaje-visión con capacidad de \textit{pointing}}
+\label{sec:lit-pointing}
+
+\subsection{\textit{Grounding} mediante puntos}
+
+Los modelos de lenguaje-visión con capacidad de \textit{pointing} devuelven coordenadas específicas 
+de una imagen en respuesta a una instrucción en lenguaje natural. Deitke et al.~\cite{deitke2025molmo}
+presentan Molmo, un modelo multimodal de pesos y datos abiertos entrenado, entre otras tareas, para 
+localizar puntos referidos mediante descripciones textuales, con datos propios de anotación de
+puntos (PixMo-Points) y sin requerir cajas delimitadoras ni máscaras de segmentación como 
+supervisión. Los puntos se emiten como texto estructurado con coordenadas normalizadas a la 
+imagen, lo que permite extraerlos mediante un parseo directo. En una evaluación dedicada de 
+\textit{pointing} sobre 493 pares imagen-pregunta, Molmo-72B alcanza una precisión de 75,8\,\%, 
+un recall de 75,4\,\% y un F1 de 75,2\,\%~\cite{deitke2025molmo}.
+
+% VERIFICAR: escala de coordenadas (0–100 en Molmo; 0–1000 en Molmo2) y 
+% formato exacto de la etiqueta <point>.
+
+Molmo2~\cite{clark2026molmo2} extiende esta capacidad a la comprensión de múltiples imágenes y 
+de video. Hereda los datos de \textit{pointing} de su predecesor e incorpora un conjunto de 470 
+mil ejemplos de \textit{pointing} sobre múltiples imágenes, construido sin destilación de modelos 
+propietarios. Esto permite enviar todas las vistas de un objeto en una única consulta, mientras que
+Molmo procesa cada imagen por separado. Como observación, ``sin destilación'' se refiere a 
+los datos, puesto las variantes de 4B y 8B parámetros usan Qwen3 como modelo de 
+lenguaje~\cite{clark2026molmo2}.
+
+Las evaluaciones de terceros indican que los modelos entrenados con supervisión explícita 
+de \textit{pointing} superan de forma consistente a los que no la tienen~\cite{tsanglosing2025pointarena}. 
+En contraste, modelos de propósito general muestran limitaciones de localización marcadas en 
+algunos dominios, por ejemplo, Zhang y Wang~\cite{zhang2024good} reportan para GPT-4V, sobre datos de 
+observación terrestre, una precisión (Pr@0.5) de 0,076 y una distancia media de 147 píxeles 
+al centroide de referencia. Aunque se trata de un único dominio, el contraste es coherente 
+con la ventaja que se atribuye a la supervisión a nivel de 
+punto~\cite{deitke2025molmo, tsanglosing2025pointarena}.
+
+% VERIFICAR: hallazgo y cifras de PointArena en su tabla principal.
+
+Estas cifras sirven como referencia de la fiabilidad esperada del \textit{pointing}, pero deben 
+considerarse dos aspectos. La primera es que las evaluaciones se realizaron sobre imágenes naturales, 
+por lo que el desempeño sobre renderizados sintéticos de objetos CAD no está garantizado 
+en la misma magnitud. Y la segunda es que los benchmarks de \textit{pointing} evalúan referentes con 
+un correlato visual directo (objetos, partes, relaciones espaciales), mientras que un eje 
+o plano de simetría es una propiedad relacional que no siempre es visible en la imagen.
+
+
+Qwen3-VL~\cite{bai2025qwen3vl} es un VLM de pesos abiertos con \textit{grounding} nativo 
+por coordenadas, cuyo modelo de lenguaje pertenece a la misma familia que el de Molmo2-8B, 
+pero que difiere en su codificador visual y en sus datos de entrenamiento. Esto permite 
+un contraste natural que permite distinguir las limitaciones propias de Molmo2 
+de las que podrían compartir otros VLMs con \textit{pointing} en general. Asimismo, este análisis 
+permite evaluar si 
+la supervisión explícita de \textit{pointing} de Molmo2 aporta una ventaja en esta tarea. 
+MolmoPoint-8B~\cite{clark2026molmopoint}, por su parte, reporta un nuevo estado del 
+arte en PointBench, con 70,7 .
+
+% VERIFICAR: codificadores visuales de Qwen3-VL y Molmo2; comparación de pointing por un 
+% tercero (la cifra de Point-Bench del recuadro antiguo no tiene fuente).
+
+% VERIFICAR: relación de MolmoPoint-8B con Molmo2 (¿variante de la misma familia?) y 
+% nombre exacto (la sección 4.11 lo llama "MolmoPointing").
+
+
+\newpage
+\subsection{\textit{Prompting} visual y razonamiento}
+
+Dado que los modelos presentados no se reentrenan, el \textit{prompt} es la principal variable de diseño. 
+El \textit{prompting} con cadena de razonamiento (\textit{chain-of-thought}, CoT) pide al 
+modelo explicitar pasos intermedios antes de responder y mejora el desempeño de los modelos
+de lenguaje en tareas de razonamiento~\cite{wei2022cot}. Sin embargo, su efecto sobre el \textit{grounding} 
+visual es menos claro, en PointArena se reporta que añadir razonamiento en lenguaje no mejora 
+el \textit{pointing}~\cite{tsanglosing2025pointarena}, y un trabajo sobre razonamiento espacial en VLMs 
+distingue el CoT libre, que no ayuda, de un CoT estructurado a la manera de un grafo de escena, 
+que sí lo hace~\cite{structuredcot2025}.
+
+% VERIFICAR: hallazgo de PointArena sobre CoT.
+
+Otra línea modifica la imagen en lugar del texto. Set-of-Mark~\cite{yang2023som} superpone marcas 
+numeradas sobre regiones de la imagen y pide al modelo referirse a ellas, lo que mejora su 
+\textit{grounding}. MOKA~\cite{liu2024moka} superpone una grilla de coordenadas visible, con 
+notación de tipo ajedrez, para que un VLM señale ubicaciones en tareas de manipulación robótica, 
+y SketchVLM~\cite{sketchvlm2026} explora una estrategia relacionada de anclaje visual. 
+
+Este tipo de técnicas fundamentan los grupos de prompts evaluados en el presente trabajo, en donde se realizan 
+experimentos con diferentes enfoques: las instrucciones de 
+pointing directo y las variantes con descripción previa del objeto (Flujos B y C).
+
+% VERIFICAR: descripción de SketchVLM (preprint).
+
+\subsection{De predicciones 2D a estructura 3D}
+\label{sec:lit-elevacion}
+
+Múltiples trabajos previos llevan a 3D información extraída en 2D. Garosi et al.~\cite{garosi20253d} segmentan 
+partes de objetos 3D agregando sobre la representación 3D las características visuales extraídas 
+en vistas 2D, y Lift3D~\cite{varma2024lift3d} propone elevar a 3D, sin entrenamiento específico, 
+las predicciones de modelos de visión 2D arbitrarios. 
+
+En el caso concreto de los VLMs 
+con \textit{pointing}, ZeroKey~\cite{gong2025zerokey} detecta \textit{keypoints} 3D de 
+forma \textit{zero-shot}, para ello renderiza varias vistas de un objeto, consulta a Molmo con un
+prompt por \textit{keypoint} y por vista, retroproyecta cada predicción intersectando 
+su rayo con la malla y consolida las detecciones de las distintas vistas mediante 
+agrupamiento por densidad (HDBSCAN). El método supera ampliamente a líneas base 
+basadas en CLIP-DINOiser y a la sustitución de Molmo por GPT-4o, lo que sus autores 
+atribuyen al entrenamiento de Molmo con anotaciones a nivel de punto. Sus autores 
+también documentan que los modelos multimodales fallan cuando se les pide mantener la 
+identidad de un punto entre vistas. 
+
+En el mismo ámbito, ZeroDex~\cite{zerodex2026} eleva a 3D \textit{keypoints} 
+2D predichos por un VLM mediante fusión multivista y una estrategia de selección y votación, 
+sin requerir una malla densa, y constituye el precedente más cercano a este trabajo en cuanto 
+a combinar \textit{pointing} y geometría multivista sin malla.
+% VERIFICAR: descripciones de Lift3D y ZeroDex (preprint).
+
+
+La dificultad de la correspondencia entre vistas es un problema cuantificado en el benchmark CVPC, 
+en donde 
+Molmo-7B-D acierta solo el 3,02\,\% de las veces al predecir la coordenada continua del 
+punto correspondiente en otra vista, frente al 60--66\,\% cuando debe elegir entre tres 
+candidatos~\cite{cvpc2025}. Esto sugiere entonces que un método que dependa de que el VLM marque 
+el mismo punto físico en todas las vistas es frágil.
+
+Frente a estos antecedentes, el presente trabajo se distingue en tres aspectos:
+
+\begin{enumerate}
+    \item A diferencia de ZeroKey y de Garosi et al., el método no intersecta los rayos con la malla, y por tanto la inferencia
+        de simetría proviene únicamente de la triangulación entre vistas con cámaras conocidas. 
+        La intersección con la malla al estilo de ZeroKey se 
+        propone solo como condición de referencia, para analizar el error de la triangulación.
+    \item A diferencia de los métodos de \textit{keypoints},
+        no exige correspondencias punto a punto, sino que cada vista aporte una recta 2D sobre la 
+        proyección del elemento de simetría.
+    \item Y finalmente, a diferencia de todos ellos, el objetivo no es 
+        localizar puntos o partes, sino inferir una propiedad global del objeto, el eje o el 
+        plano de simetría, definida por la relación entre múltiples puntos.
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Capacidades y limitaciones espaciales de los VLMs}
+\label{sec:lit-limitaciones}
+
+\subsection{ Representación de estructura 3D desde modelos fundacionales}
+
+La hipótesis de este trabajo supone que un modelo entrenado para reconocer y localizar en 
+imágenes 2D dispone de información sobre la estructura 3D del objeto. 
+En Banani et al.~\cite{elbanani2024} formulan explícitamente esta pregunta para los 
+modelos fundacionales de visión y obtienen una respuesta mixta en donde estas representaciones 
+codifican parcialmente estructura tridimensional. 
+
+Más específicamente, GIQ~\cite{giq2025}
+muestra mediante \textit{probing} que las representaciones contienen información sobre 
+simetría 3D, pero que los modelos fallan en tareas que requieren una diferenciación 
+geométrica fina, como la rotación. Por otra parte, las características de estos
+modelos han servido de base para detectores de simetría entrenados~\cite{li2025symmetry}, 
+y el lenguaje ha mostrado aportar información útil para detectar simetría~\cite{yang2025clipsym}.
+
+% VERIFICAR (lectura pendiente): conclusiones de El Banani et al. y GIQ; estado de publicación de GIQ.
+
+Dos matices acotan lo que esta evidencia permite afirmar. Primero, que la información 
+esté presente en las representaciones no implica que sea accesible a través de la salida
+del modelo, en este caso las coordenadas de unos pocos puntos. Segundo, que la evidencia no
+respalda que una representación ''más semántica'' implique ``más geometría'', en Reflect3D se argumenta que 
+DINOv2, menos orientado a la semántica, se alinea mejor con la geometría que 
+CLIP~\cite{li2025symmetry}. 
+
+Por ello, este trabajo no supone que la comprensión 
+semántica de un VLM se traduzca en precisión geométrica, sino que lo plantea 
+como una pregunta empírica.
+
+% VERIFICAR: si los modelos evaluados por El Banani et al. y GIQ incluyen el codificador 
+% visual de Molmo2; si no, declarar el supuesto de transferencia.
+
+
+\subsection{Fallas de razonamiento espacial}
+
+Existe evidencia consistente de que los VLMs tienen limitaciones espaciales. Por una parte, en 
+Tong et al.~\cite{tong2024eyes} documentan fallas sistemáticas de los modelos 
+multimodales en patrones visuales simples, como la orientación y la posición, 
+y en Kamath et al.~\cite{kamath2023whatsup} muestran sus dificultades con relaciones 
+espaciales básicas. SpatialVLM~\cite{chen2024spatialvlm} por su lado busca dotar a estos 
+modelos de razonamiento espacial 3D y discute sus límites. 
+
+Un benchmark reciente 
+indica que los modelos multimodales identifican y cuentan elementos discretos, 
+pero fallan en transformaciones espaciales como rotar, reflejar o plegar 
+en 3D~\cite{huti2026vrb}, operaciones directamente ligadas a la comprensión
+estructural de las figuras y por tanto conectadas a capacidad de inferir conocimiento sobre la simetría.
+
+% VERIFICAR: estado de publicación del benchmark VRB.
+
+Como hallazgos adicionales, en Zhang et al.~\cite{zhang2024leftright} 
+observan que las características de los modelos preentrenados a menudo no captan la 
+orientación y confunden los lados simétricos y las partes repetidas de un objeto. Mientras que en
+Bhat y Yamasaki~\cite{bhat2026consistent} muestran que los VLMs espaciales pueden dar respuestas
+consistentes pero incorrectas, insensibles a la evidencia visual. 
+
+En el contexto de 
+este trabajo, ambos fenómenos implican que el VLM podría señalar de forma consistente, 
+a través de las vistas distintos aspectos como una estructura distinta del elemento de simetría o un error 
+sistemático que ningún esquema de triangulación robusta corregiría. 
+Estos antecedentes justifican evaluar el método contra predictores que no miran la imagen como un baseline de aleatoriedad.
+
+
+\subsection{Robustez a la resolución y a variaciones fotométricas}
+
+La evaluación de la robustez de los modelos de visión ante perturbaciones controladas tiene
+como referencia el protocolo de corrupciones comunes de Hendrycks y Dietterich~\cite{hendrycks2019}, 
+que aplica cada perturbación, incluido el cambio de brillo en varios niveles de severidad. 
+
+Para VLMs, el trabajo de Saxena et al.~\cite{saxena2026robustbench} evalúa 49 tipos de perturbación en modelos 
+de cuatro familias, entre ellas Molmo, y concluye que estos modelos son relativamente robustos a 
+las perturbaciones fotométricas y frágiles ante las espaciales. Asimismo, en Usama et al.~\cite{usama2025} 
+llegan a una conclusión compatible al analizar VLMs ante las corrupciones de ImageNet-C. Además, en 
+B-AVIBench~\cite{bavibench2024} se reporta que el brillo está entre las corrupciones menos 
+efectivas para degradar el desempeño de los LVLMs.
+
+% VERIFICAR: venue final de VLM-RobustBench; estado de Usama et al. y autores de B-AVIBench.
+
+A partir de esta evidencia, las condiciones de tono de este trabajo se interpretan como una 
+prueba de robustez fotométrica. Paraa ello, cada condición aplica una variación uniforme del tono de gris 
+de la malla en el renderizador, antes de rasterizar, mientras la iluminación y el 
+sombreado se mantienen fijos. La perturbación cambia, por tanto, cuán claro u oscuro se ve 
+el objeto, pero no la dirección ni el tipo de la luz, por lo que no evalúa si el sombreado 
+ayuda a percibir la forma. Además, como el fondo de los renders es blanco, la condición más clara 
+reduce además el contraste entre el objeto y el fondo.
+
+% VERIFICAR: medir por condición la luminancia media del objeto, el contraste objeto/fondo y
+%  el porcentaje de píxeles saturados (ver lectura_iluminacion.md).
+
+
+% NOTA (no incluir en el texto sin verificar en el código de PyTorch3D): en su modelo de 
+% sombreado, el albedo multiplicaría las componentes ambiente y difusa, pero no la especular, 
+% de modo que oscurecer la malla no equivale exactamente a bajar la intensidad de la luz.
+
+% Opción A (recomendada): citar solo para el argumento de coherencia geométrica.
+Al aplicarse en el renderizador y no sobre la imagen final, la variación conserva un 
+sombreado coherente con la geometría del objeto, en línea con el argumento de 
+Kar et al.~\cite{kar2022} de que las perturbaciones generadas en la escena 3D son
+más realistas que las ediciones 2D. A diferencia de sus corrupciones de iluminación, 
+aquí se modifica el material del objeto y no la luz.
+
+Finalmente, en cuanto a la resolución, en Hao et al.~\cite{hao2023understanding} analizan el impacto de la calidad de 
+imagen y de la distancia del objeto sobre el desempeño de detección de objetos, lo que 
+sugiere que una menor resolución podría degradar la capacidad de identificar las estructuras 
+relevantes. 
+
+Respecto a la resolución en VLMs, no se encontró literatura que estudie específicamente el efecto de esta como variable 
+de entrada sobre el \textit{pointing} de un VLM, cuyo preprocesamiento divide la imagen en 
+recortes, por lo que la propuesta deexperimento de resolución de este trabajo (224, 448 y 1136 píxeles) 
+tiene un carácter exploratorio.
+
+
+
+
+\newpage
+\section{Datos, métricas, baselines y sesgos}
+\label{sec:lit-evaluacion}
+% Título igualado al que ya pusiste en la tesis. Si prefieres "líneas base", cámbialo también en el índice.
+
+\subsection{ShapeNet y su alineación canónica}
+
+ShapeNet~\cite{chang2015shapenet} es uno de los repositorios de modelos 3D más utilizados en visión por computadora, 
+con una colección extensa de mallas organizadas por categorías, que abarcan desde formas de revolución simples hasta 
+objetos con estructura compuesta, como muebles y vehículos. Esta diversidad permite evaluar si un método generaliza a
+distintos grados de complejidad estructural. Las anotaciones de simetría (ejes de rotación y planos de reflexión) del
+subconjunto utilizado provienen del trabajo realizado en \cite{aguirre2026enhanced} y permiten construir una referencia cuantificable para la evaluación.
+
+% NOTA: https://github.com/Spulp/EnhancedBackProjection
+
+Junto a lo mencioando previamente,ShapeNet tiene también la característica de que sus objetos están alineados de forma consistente 
+dentro de cada categoría, con orientaciones ``arriba'' y ``frente'' comunes~\cite{chang2015shapenet}. En consecuencia,
+los elementos de simetría tienden a coincidir con los ejes del sistema de coordenadas, y un predictor que devuelva 
+siempre la misma dirección puede obtener aciertos sin observar el objeto. Que los conjuntos de datos de visión 
+contengan sesgos sistemáticos que los modelos explotan, inflando los resultados, es un fenómeno documentado~\cite{torralba2011}, 
+y en este caso motiva a incluir predictores triviales en el diseño experimental.
+% VERIFICAR: sección de ShapeNet que describe la alineación canónica.
+
+\subsection{Métricas en detección de simetría}
+\label{sec:lit-metricas}
+
+Las métricas de detección de simetría se dividen entre las que comparan la predicción con una simetría de referencia
+y las que miden su coherencia con la forma del objeto. 
+
+Entre las primeras, la medida básica es el error angular entre
+la dirección predicha y la de referencia. Reflect3D, por ejemplo, lo define como la distancia geodésica entre las
+normales de los planos, y a partir de ella
+calcula un F-score a distintos umbrales angulares, en el que un par predicción-referencia se considera correcto si su
+distancia geodésica es menor que el umbral~\cite{li2025symmetry}. PRS-Net, en cambio, compara directamente los cuatro
+parámetros del plano, combinando orientación y posición en un único error~\cite{gao2021prsnet}.
+
+Para resumir la
+distribución de errores en un solo número, se usa el área bajo la curva de la fracción de aciertos en función de un
+umbral, truncada en un valor máximo. Esta práctica fue popularizada en la estimación de pose relativa con umbrales
+angulares de 5\textdegree, 10\textdegree{} y 20\textdegree~\cite{sarlin2020superglue}, y se ha empleado también en
+detección de simetría sobre umbrales de distancia~\cite{shi2020symmetrynet}. Este trabajo aplica la misma idea al
+error angular, con un umbral máximo de 45\textdegree.
+
+En el segundo tipo de métricas, el error de distancia de simetría (SDE) refleja puntos muestreados de la superficie
+con la simetría predicha y mide su distancia al punto más cercano de la forma~\cite{gao2021prsnet}. La implementación
+utilizada en el presente trabajo sigue la de Aguirre y Sipiran~\cite{aguirre2026enhanced}. Por su parte, SymmetryNet emplea una variante densa que compara, punto a
+punto, el resultado de aplicar la simetría predicha y la de referencia, normalizado por la extensión del objeto, y
+considera correcta una predicción cuando dicho error es menor que 0,25, y a partir de ello construye curvas de
+precisión-recall~\cite{shi2020symmetrynet}.
+
+Cuando un objeto tiene varios planos de simetría y el método predice varios candidatos, es necesario emparejar
+predicciones y referencias. Reflect3D empareja cada predicción con la referencia más cercana y viceversa para su
+distancia geodésica promedio~\cite{li2025symmetry}. Este trabajo calcula además un F1 con un emparejamiento uno a uno
+por asignación óptima, resuelto con el algoritmo húngaro~\cite{kuhn1955}, de modo que una referencia no pueda ser
+acreditada por más de una predicción.
+
+Ninguna de las métricas revisadas evalúa por separado la posición del elemento de simetría. El error angular solo considera
+su orientación, mientras que las métricas densas y el error de parámetros de PRS-Net combinan orientación y posición en
+un único valor. Reflect3D, además, estima únicamente la normal del plano, debido a la ambigüedad de escala de una sola
+imagen~\cite{li2025symmetry}. 
+
+Debido a esto último, este trabajo define un error de traslación que mide la distancia entre el elemento de
+simetría predicho y el de referencia, normalizada por la diagonal de la caja delimitadora del objeto. Esta
+separación entre orientación y posición corresponde a los errores de rotación y de traslación empleados en la
+evaluación de pose 6D~\cite{hodan2016evaluation}, que se complementan con métricas basadas en la superficie del
+objeto, como el SDE. Por otra parte, tampoco se encontró en la literatura revisada una métrica F1 equivalente
+para ejes de simetría.
+
+\subsection{Atajos y líneas base sin información visual}
+\label{sec:lit-lineasbase}
+
+Un modelo puede resolver una tarea mediante una regla superficial en lugar de la estructura que se le pide, este 
+fenómeno es conocido como aprendizaje por atajos (\textit{shortcut learning})~\cite{geirhos2020}. 
+
+En los modelos multimodales este riesgo está bien documentado. En Goyal et al.~\cite{goyal2017} muestran que modelos
+de respuesta a preguntas visuales obtienen buen desempeño explotando los priors del lenguaje sin usar
+la imagen, y rebalancean el conjunto de datos para evitarlo, mientras que en Agrawal et al.~\cite{agrawal2018} 
+cambian la distribución de respuestas entre entrenamiento y prueba para exponer a los modelos que 
+dependen de esos priors.
+
+Recientemente, en Chen et al.~\cite{chen2024mmstar} muestran que en varios benchmarks
+de VLMs muchas preguntas pueden responderse sin la imagen, y proponen evaluar explícitamente el desempeño 
+alcanzable sin contenido visual. En la detección de simetría, el riesgo análogo es acertar por la categoría 
+del objeto o por su pose canónica, y no por su geometría, un supuesto que algunos métodos incorporan de 
+forma explícita~\cite{wang2025orientv2}.
+
+Un segundo tipo de atajo es el espacial. En la predicción de fijaciones visuales, la mirada humana presenta un sesgo
+hacia el centro de la escena, independiente de su contenido~\cite{tatler2007}, y un mapa que solo usa la
+distancia al centro predice las fijaciones mejor que varios modelos~\cite{judd2009}. Por tanto, 
+un predictor ``del centro'' constituye una línea base para cualquier método que
+devuelva posiciones en la imagen.
+
+Siguiendo lo mencionado, el método propuesto se compara con referencias que no usan la información visual como llo son
+un predictor que elige una dirección uniformemente al azar sobre la esfera, cuyo desempeño esperado
+puede derivarse de forma analítica, y predictores triviales que devuelven siempre los mismos planos
+o ejes del sistema de coordenadas, explotando la alineación canónica de ShapeNet.
+
+% PENDIENTE P4: incluir solo si estas líneas base están implementadas.
+% Se incluyen además, como controles de los puntos 2D, un predictor que marca el centro de la imagen
+% y puntos elegidos al azar dentro de la silueta del objeto y procesados con el mismo estimador.
+
+% \subsection{Comparación estadística entre métodos}
+% 
+% Que un método obtenga un error medio menor que una línea base no basta para afirmar que es mejor:
+% la diferencia debe distinguirse de la variabilidad entre objetos. Para comparar dos sistemas sobre
+% los mismos ejemplos se recomiendan pruebas pareadas y no paramétricas~\cite{dror2018,demsar2006},
+% como la prueba de rangos con signo de Wilcoxon, junto con intervalos de confianza por 
+% remuestreo (\textit{bootstrap})~\cite{efron1993}. Cuando se comparan muchas variantes contra una misma 
+% referencia, conviene además controlar la tasa de descubrimientos falsos~\cite{benjamini1995}. 
+% Los procedimientos concretos se describen en la Metodología.
+
+
+
+
+\newpage
+\section{Síntesis y brecha}
+\label{sec:lit-brecha}
+
+La Tabla~\ref{tab:lit-sintesis} resume los trabajos más cercanos según lo requerido en el momento
+de la inferencia:
+
+\begin{itemize}
+    \item Los métodos clásicos~\cite{kazhdan2002reflective, podolak2006planar} y los de aprendizaje sobre
+    geometría~\cite{gao2021prsnet} necesitan el objeto 3D.
+    \item Los métodos de vista única requieren entrenamiento supervisado y enfrentan la ambigüedad de
+    observar el objeto desde un solo punto de vista. SymmetryNet~\cite{shi2020symmetrynet} reduce esa
+    ambigüedad usando la profundidad de una imagen RGB-D, mientras que Reflect3D~\cite{li2025symmetry}
+    opera sobre una sola imagen RGB.
+    \item Los métodos apoyados en modelos fundacionales~\cite{aguirre2026enhanced, yang2025clipsym} muestran
+    que estas representaciones contienen información sobre la simetría, como también ocurre con Reflect3D,
+    pero la explotan con la malla o con un decodificador entrenado.
+    \item Los métodos que combinan \textit{pointing} de un VLM con geometría
+    multivista~\cite{gong2025zerokey, zerodex2026} localizan puntos o partes, no propiedades globales.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Trabajos relacionados según lo que requieren en la inferencia.}
+\label{tab:lit-sintesis}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}
+                >{\raggedright\arraybackslash}p{3.4cm}
+                >{\centering\arraybackslash}p{1.3cm}
+                >{\centering\arraybackslash}p{2.9cm}
+                >{\raggedright\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{Trabajo} & \textbf{Entrada en la inferencia} & \textbf{Usa malla} & \textbf{Entrenamiento para la tarea} & \textbf{Salida} \\
+\midrule
+\multicolumn{5}{l}{\textit{Métodos geométricos clásicos}} \\
+\addlinespace[2pt]
+Kazhdan et al.~\cite{kazhdan2002reflective}; Podolak et al.~\cite{podolak2006planar} & Geometría 3D & Sí & No & Planos de simetría \\
+\midrule
+\multicolumn{5}{l}{\textit{Métodos con aprendizaje específico para simetría}} \\
+\addlinespace[2pt]
+PRS-Net~\cite{gao2021prsnet} & Representación volumétrica & Sí & Sí, no supervisado & Planos % VERIFICAR: ejes
+\\
+SymmetryNet~\cite{shi2020symmetrynet} & RGB-D, una vista & No & Sí, supervisado & Planos y ejes \\
+Reflect3D~\cite{li2025symmetry} & RGB, una vista & No & Sí, decodificador sobre DINOv2 & Planos \\
+\midrule
+\multicolumn{5}{l}{\textit{Métodos multivista con modelos preentrenados}} \\
+\addlinespace[2pt]
+Aguirre y Sipiran~\cite{aguirre2026enhanced} & \textit{Renders} multivista y malla & Sí & % VERIFICAR
+--- & Planos y ejes % VERIFICAR
+\\
+ZeroKey~\cite{gong2025zerokey} & \textit{Renders} multivista y malla & Sí & No (\textit{zero-shot}) & \textit{Keypoints} 3D \\
+ZeroDex~\cite{zerodex2026} & Vistas múltiples & No & % VERIFICAR
+--- & \textit{Keypoints} 3D \\
+\midrule
+\rowcolor{gray!12}
+\textbf{Este trabajo} & \textit{Renders} multivista y cámaras conocidas & No & No (\textit{zero-shot}) & Eje o planos de simetría \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+De esta revisión se desprende la brecha que aborda el presente trabajo,, es decir, hasta donde llega la literatura revisada,
+no existen trabajos que evalúen si la capacidad de \textit{pointing} de un VLM de propósito general, 
+sin entrenamiento adicional, permite inferir una propiedad estructural global como el eje o el plano de 
+simetría de un objeto, definida por la relación entre múltiples puntos y no por un punto o región visible. 
+
+Tampoco se ha estudiado la integración de esas detecciones 2D en un marco geométrico que recupere los 
+parámetros 3D sin acceder a la malla ni requerir correspondencias punto a punto entre vistas. 
+Finalmente, la evidencia sobre las limitaciones espaciales de los VLMs y sobre los sesgos de los 
+conjuntos de datos motiva que cualquier resultado se contraste con predictores que no observan la 
+imagen.
+
+%% \newpage
+%% 
+%% asd
+%% 
+%% \newpage
+%% asd
+%% 
+%% \newpage
+%% asd
+%% 
+%% 
+%% \newpage
+%% \section{Detección de simetría en representaciones 3D}
+%% 
+%% La detección de simetrías, como ejes de rotación y planos de reflexión, en modelos tridimensionales ha sido abordada tradicionalmente mediante el análisis directo de la geometría disponible, es decir, mallas poligonales, nubes de puntos o vóxeles. Un concepto fundacional en esta línea es el descriptor de simetría reflectiva propuesto por Kazhdan et al. \cite{kazhdan2002reflective}, que caracteriza el grado de simetría de un objeto respecto a un plano arbitrario mediante una medida continua, permitiendo identificar el o los planos que mejor aproximan una reflexión del objeto sobre sí mismo. Esta formulación establece la idea central que perdura en trabajos posteriores, en donde la simetría no se busca como una propiedad presente o ausente, sino como un grado de coincidencia entre el objeto original y su transformación (reflejada o rotada), que puede optimizarse o muestrearse.
+%% 
+%% Sobre esta base, Xu et al. \cite{xu2022object} abordan específicamente la detección de planos de simetría reflectiva extrínseca, operando sobre la superficie del objeto sin requerir una parametrización previa, lo que resulta relevante para objetos con topologías diversas como las presentes en colecciones heterogéneas como ShapeNet. Por su parte, Sipiran et al. \cite{sipiran2014approximate} extienden el problema al caso de mallas parciales o incompletas, una condición común en objetos escaneados o reconstruidos de forma imperfecta, proponiendo descriptores que toleran la ausencia de regiones del objeto sin perder la capacidad de identificar la simetría global subyacente.
+%% 
+%% En conjunto, estos trabajos comparten dos características relevantes para el presente estudio. Primero, la simetría se expresa habitualmente mediante un vector (normal del plano o dirección del eje) y un punto de referencia (origen). Segundo, la validación de una hipótesis de simetría se realiza típicamente mediante una medida de error residual tras aplicar la transformación correspondiente (reflexión o rotación) sobre la geometría, idea que constituye el antecedente directo del Error de Distancia de Simetría (SDE) empleado en la metodología.
+%% 
+%% \subsection{Ajuste mediante SVD}
+%% 
+%% La Descomposición en Valores Singulares (SVD) es la herramienta matemática central para estimar los parámetros de simetría a partir de una nube de puntos 3D. Su adopción en lugar de métodos de optimización directa sobre transformaciones geométricas, como el de Kazhdan et al. \cite{kazhdan2002reflective}, se justifica en la propiedad geométrica de que la distribución espacial de los puntos detectados sobre un objeto simétrico contiene implícitamente la información del eje o plano de simetría, y SVD permite extraerla de forma eficiente a partir de la matriz de puntos centrados, sin requerir optimización iterativa.
+%% 
+%% Si los puntos 3D detectados por el sistema se ubican preferentemente a lo largo de un eje de rotación, su distribución tendrá una dirección de máxima elongación que coincide con dicho eje. En cambio, si los puntos se distribuyen sobre un plano de reflexión, la dirección de mínima dispersión, es decir, aquella en la que los puntos apenas varían, coincidirá con la normal de ese plano. Por tanto, SVD permite identificar ambos tipos de direcciones principales de variación.
+%% 
+%% Formalmente, dado un conjunto de puntos $P = \{p_1, \dots, p_n\} \subset \mathbb{R}^3$, se calcula primero el centroide $\bar{p} = \frac{1}{n}\sum_i p_i$ y se centra el conjunto mediante $\tilde{p}_i = p_i - \bar{p}$. La SVD de la matriz de puntos centrados $\tilde{P} \in \mathbb{R}^{n \times 3}$ produce una factorización $\tilde{P} = U \Sigma V^\top$, donde las columnas de $V$ son las \textit{componentes principales}: direcciones ortonormales ordenadas de mayor a menor varianza explicada. Equivalentemente, estas columnas son los vectores propios de la matriz de covarianza $C = \frac{1}{n} \tilde{P}^\top \tilde{P}$.
+%% 
+%% La interpretación para cada tipo de simetría es directa:
+%% 
+%% \begin{itemize}
+%%     \item Simetría axial: Si los puntos se distribuyen a lo largo del eje de rotación, la \textit{primera} columna de $V$ (dirección de máxima varianza) aproxima la dirección del eje. Por tanto, el centroide $\bar{p}$ proporciona un punto de referencia sobre dicho eje.
+%%     
+%%     \item Simetría planar: Si los puntos se distribuyen sobre el plano de reflexión, la varianza es alta en las dos direcciones contenidas en el plano y mínima en la dirección perpendicular a él. Por tanto, la última columna de $V$ (dirección de mínima varianza) aproxima la normal del plano. Por tanto, el centroide $\bar{p}$ proporciona un punto de referencia sobre el plano.
+%% \end{itemize}
+%% 
+%% Esta propiedad es válida bajo el supuesto de que los puntos detectados se distribuyen efectivamente sobre la estructura de simetría, y constituye el fundamento del uso de SVD tanto en los trabajos clásicos revisados \cite{kazhdan2002reflective, xu2022object} como en la metodología propuesta en el Capítulo 3.
+%% 
+%% \section{Simetría como prior geométrico para reconstrucción y completación}
+%% 
+%% Más allá de su detección, la simetría es usada como un prior estructural para tareas de reconstrucción, particularmente en el dominio del patrimonio cultural, donde los objetos escaneados suelen presentar fracturas, oclusiones o pérdida de material. Gregor et al. \cite{gregor2014towards} describen un flujo de trabajo para la reconstrucción automatizada de objetos de patrimonio cultural, en el cual la identificación de simetrías permite inferir la forma de regiones faltantes a partir de las regiones simétricas conservadas.
+%% 
+%% Papaioannou et al. \cite{papaioannou2017reassembly} amplían la idea hacia un sistema completo de reensamblaje a completación de objetos, donde la simetría detectada guía tanto el realineamiento de fragmentos como la síntesis de geometría ausente. Mavridis et al. \cite{mavridis2015object} proponen un enfoque de optimización k-sparse para la completación de objetos, en el cual la simetría actúa como una de las restricciones que reducen el espacio de soluciones posibles.
+%% 
+%% Estos trabajos ilustran un patrón recurrente en donde la simetría no es el objetivo final, sino un medio para resolver un problema posterior (completación, reensamblaje). Esto motiva la interrogante de si es posible que la simetría puede inferirse sin geometría 3D completa, y posteriormente constituir un prior útil incluso en escenarios donde la captura 3D completa no está disponible, ampliando el rango de aplicabilidad de estas técnicas de reconstrucción más allá de su dependencia actual de escaneos 3D.
+%% 
+%% \section{Inferencia de estructura tridimensional desde observaciones 2D}
+%% 
+%% Una segunda línea de trabajo aborda el problema desde la dirección opuesta. En lugar de partir desde la geometría 3D completa, se busca inferir propiedades estructurales a partir de observaciones bidimensionales, es decir, imágenes o renderizados desde múltiples puntos de vista. Hu et al. \cite{hu2019render4completion}, con su propuesta Render4Completion, sintetizan mapas de profundidad multivista para abordar la completación de formas 3D, demostrando que un conjunto de vistas 2D puede contener información suficiente para reconstruir aspectos de la estructura tridimensional del objeto sin operar directamente sobre su representación volumétrica. 
+%% 
+%% Trabajos similares como el de Harish y Prasad \cite{harish2021photo2cad}, en donde presentan Photo2CAD, un sistema que recupera modelos CAD a partir de dibujos 2D mediante procesamiento visual, evidenciando que la geometría de un objeto puede recuperarse, al menos parcialmente, desde su apariencia visual.
+%% 
+%% Más recientemente, Aguirre y Sipiran \cite{aguirre2026enhanced} proponen un esquema de retroproyección de características visuales para la detección de simetría 3D, integrando modelos fundacionales de visión (DINOv2) con un proceso de retroproyección multivista hacia la malla original. Este trabajo es particularmente relevante para la presente tesis, ya que comparte la estrategia general de extraer información en el dominio 2D y retroproyectarla al dominio 3D, aunque con una diferencia fundamental ya que mientras Aguirre y Sipiran \cite{aguirre2026enhanced} mantienen acceso a la geometría 3D durante el proceso, la presente tesis explora hasta qué punto un modelo de lenguaje-visión, operando exclusivamente sobre imágenes 2D mediante instrucciones en lenguaje natural, puede generar las detecciones que posteriormente se retroproyectan, desplazando la carga de comprensión del objeto desde un extractor de características visuales hacia un modelo con razonamiento semántico explícito.
+%% 
+%% Los trabajos revisados en esta sección confirman que el dominio 2D multivista contiene información geométrica suficiente para tareas estructurales no triviales. Sin embargo, ninguno de ellos incorpora un componente que determine semánticamente qué puntos o regiones son relevantes para la simetría, es decir, la información estructural se extrae mediante características aprendidas de manera implícita (mapas de profundidad, descriptores visuales) y no mediante una identificación explícita y dirigida de puntos estructurales. Esta última representa la función que se propone delegar a un VLM con capacidad de \textit{pointing}.
+%% 
+%% \section{VLMs con capacidad de pointing}
+%% 
+%% El surgimiento de modelos de lenguaje-visión (VLM) capaces de realizar \textit{pointing}, es decir, devolver coordenadas específicas dentro de una imagen en respuesta a una instrucción en lenguaje natural, constituye el fundamento tecnológico central de esta tesis. 
+%% 
+%% Dentro de los modelos disponibles, Deitke et al. \cite{deitke2025molmo} presentan Molmo, un modelo multimodal de pesos abiertos entrenado para tareas de extremo a extremo que incluyen la localización de puntos referidos mediante descripciones textuales, sin requerir \textit{bounding boxes} ni anotaciones de segmentación como supervisión. En Clark et al. \cite{clark2026molmo2} extienden esta capacidad en Molmo2, incorporando comprensión de video y \textit{grounding} mejorado mediante atención bidireccional sobre tokens visuales junto a una estrategia de ponderación de tokens, lo que sugiere una mayor consistencia espacial y temporal en las predicciones de \textit{pointing}. Esta propiedad resulta relevante para el escenario multivista de esta tesis, donde se espera que el modelo identifique puntos estructuralmente correspondientes a través de distintas vistas del mismo objeto en una única consulta conjunta, a diferencia de su predecesor, Molmo, que procesa imágenes únicamente de forma individual.
+%% 
+%% En cuanto a la precisión cuantitativa de estos modelos en tareas de \textit{pointing}, Deitke et al. \cite{deitke2025molmo} reportan una evaluación dedicada sobre 493 pares imagen-pregunta de \textit{pointing}, en la cual Molmo-72B alcanza una precisión de 75.8\%, una exhaustividad (\textit{recall}) de 75.4\% y un F1 de 75.2\%, superando a las variantes más pequeñas de la familia. Más allá de esta evaluación específica de \textit{pointing}, en el conjunto de 11 benchmarks académicos generales Molmo-72B obtiene un promedio de 81.2\%, superando a modelos propietarios de mayor reconocimiento como Gemini 1.5 Pro (78.3\%), Gemini 1.5 Flash (75.1\%) y Claude 3.5 Sonnet (76.7\%), posicionándose en segundo lugar, solo detrás de GPT-4o, entre todos los modelos evaluados incluyendo los de pesos cerrados \cite{deitke2025molmo}. (Ver Tabla \ref{tab:molmo_benchmarks}). 
+%% 
+%% En tareas de conteo, que dependen directamente de la capacidad de \textit{pointing} mediante un enfoque de \textit{chain-of-thought} basado en señalar secuencialmente cada instancia del objeto, Molmo supera a todos los modelos evaluados, incluyendo los propietarios, tanto en CountBenchQA como en el benchmark propio PixMo-Count. En Clark et al. \cite{clark2026molmo2} extienden estas capacidades en Molmo2, cuyo modelo de referencia de 8B parámetros, basado en Qwen3, obtiene un ranking Elo de 1057 (5° lugar global, 1° entre modelos de pesos y datos abiertos), superior a su predecesor Molmo-7B-D (Elo 1056) en evaluación de imagen estática, y mantiene resultados competitivos en la suite de 11 benchmarks académicos generales con un promedio de 76.3\% \cite{clark2026molmo2}. 
+%% 
+%% La contribución diferencial de Molmo2 sobre su predecesor reside principalmente en las capacidades de \textit{grounding} espacio-temporal en video, en \textit{pointing} de video, Molmo2-8B alcanza un F1 de 38.4\%, frente a un 20.0\% de Gemini 3 Pro —el mejor modelo propietario en esa tarea— y a 1.5\% de Qwen3-VL-8B (el mejor modelo de pesos abiertos sin datos propios), con lo que Molmo2 establece el nuevo estado del arte en esta capacidad entre todos los modelos evaluados, tanto abiertos como propietarios \cite{clark2026molmo2}. En \textit{pointing} sobre imagen única y multi-imagen, Molmo2 mantiene el nivel de Molmo mediante el mismo conjunto de datos de \textit{pointing} supervisado (PixMo-Points) heredado de su predecesor, con la incorporación adicional de un conjunto de datos multi-imagen de 470k ejemplos de \textit{pointing} construido sin distilación de modelos propietarios. 
+%% 
+%% Estas métricas y crifas resultan relevantes para la presente tesis como referencia de la fiabilidad esperada de las predicciones de \textit{pointing} en el escenario de objetos sintéticos renderizados de ShapeNet, aunque cabe notar que todas las evaluaciones descritas se realizaron sobre imágenes naturales o videos reales, por lo que el desempeño sobre renders sintéticos de objetos 3D no está garantizado en la misma magnitud.
+%% 
+%% \begin{revision}{Criterios de selección del VLM y alternativas consideradas}
+%% \textbf{Nota sobre el párrafo anterior de video.} Las cifras de \textit{pointing} en video (38.4 frente a 20.0 F1) no respaldan la elección de Molmo2 en esta tesis, ya que el método usa la modalidad multi-imagen y no la de video. Conviene presentarlas como contexto del modelo y no como argumento de selección, o eliminarlas.
+%% 
+%% \medskip
+%% \textbf{Criterios de selección.} La elección del VLM se fundamenta en criterios declarados antes de comparar modelos:
+%% 
+%% \begin{enumerate}
+%%   \item \textit{Requisitos necesarios}, sin los cuales el modelo no es utilizable en el método:
+%%   \begin{itemize}
+%%     \item \textit{Salida explícita de coordenadas.} El \textit{pipeline} requiere puntos $(x, y)$ en un formato estructurado. Extraer posiciones desde descripciones en texto libre es poco fiable.
+%%     \item \textit{Pesos abiertos y ejecución local.} El diseño experimental implica 1.700 objetos, hasta decenas de vistas por consulta y múltiples \textit{prompts}. Con una API propietaria esto es costoso y no reproducible, porque el proveedor puede actualizar el modelo sin aviso y no es posible fijar la versión.
+%%   \end{itemize}
+%%   \item \textit{Desempeño comparativo en pointing.} Evaluaciones de terceros indican que los modelos entrenados con supervisión explícita de \textit{pointing} superan de forma consistente a los que no la tienen \cite{tsanglosing2025pointarena}. Este argumento justifica la familia de modelos, no un modelo en particular. \verificar{PointArena reporta a Molmo-72B como el mejor en Point-Bench, con Gemini-2.5-Pro comparable; confirmar cifras y tabla}. Según sus autores, Molmo2-8B iguala o supera a Molmo-72B en \textit{pointing} y \textit{grounding} sobre imagen \cite{clark2026molmo2}; se trata de una cifra autorreportada.
+%%   \item \textit{Ciencia abierta.} Molmo2 es uno de los pocos VLMs que publican pesos \emph{y} datos de entrenamiento. Además de la reproducibilidad, esto permite en principio verificar si el conjunto de entrenamiento contiene renders de ShapeNet u objetos CAD similares, es decir, controlar la contaminación. \verificar{indicar si se realizó esta verificación, aunque sea parcial; si no, declararlo como limitación}.
+%% \end{enumerate}
+%% 
+%% \textbf{Alcance de la justificación.} Cuatro precisiones acotan lo que estos criterios permiten afirmar:
+%% 
+%% \begin{itemize}
+%%   \item \textit{La evidencia es mayoritariamente autorreportada.} Las cifras más favorables a Molmo2 provienen de su propio artículo. Se priorizan las evaluaciones de terceros y se indica explícitamente cuáles son autorreportadas (ver Tabla~\ref{tab:molmo_benchmarks}).
+%%   \item \textit{Los benchmarks de pointing no miden la tarea de esta tesis.} Point-Bench y PointArena evalúan referentes con correlato visual (\textit{affordance}, relaciones espaciales, conteo). En cambio, los puntos que requiere la detección de simetría tienen una relevancia \emph{relacional}: pares simétricos o puntos sobre un eje que no es visible. El desempeño en esos benchmarks justifica al candidato, pero no garantiza el resultado. Además, PointArena reporta que añadir razonamiento en lenguaje (\textit{chain-of-thought}) no mejora el \textit{grounding} en \textit{pointing} \cite{tsanglosing2025pointarena}, lo que es relevante para los Flujos B y C y para los \textit{prompts} con razonamiento previo. \verificar{confirmar este hallazgo en PointArena}.
+%%   \item \textit{``No destilado'' se refiere a los datos, no a la arquitectura.} Los datos de Molmo2 no provienen de modelos propietarios, pero las variantes de 4B y 8B usan como modelo de lenguaje a Qwen3 \cite{clark2026molmo2}.
+%%   \item \textit{Variante utilizada.} Se usa Molmo2-8B, que obtiene los mejores resultados de imagen dentro de su familia (Tabla~\ref{tab:molmo_benchmarks}) y cabe en la memoria de los servidores disponibles. La variante Molmo2-O-7B, completamente abierta incluido su modelo de lenguaje, no se utilizó. \verificar{justificar por qué no se usó O-7B (desempeño, memoria o disponibilidad)}.
+%% \end{itemize}
+%% 
+%% \textbf{Segundo modelo: Qwen3-VL.} Qwen3-VL \cite{bai2025qwen3vl} es la alternativa abierta más cercana. Tiene pesos abiertos, \textit{grounding} nativo por coordenadas y un modelo de lenguaje de la misma familia que el de Molmo2-8B. \verificar{la diferencia en Point-Bench (Molmo2-4B 68.5 frente a Qwen3-VL-4B 65.1; espacial 76.4 frente a 73.8) proviene de un informe de terceros no identificado: citar la fuente o eliminar la cifra}. Con cifras de ese orden, se puede sostener que Molmo2 está entre los mejores modelos abiertos en \textit{pointing}, pero no que sea claramente superior a Qwen3-VL en imagen estática.
+%% 
+%% Por esta razón, y porque un solo modelo no permite generalizar a ``los VLMs'', la tesis evalúa ambos modelos sobre la mejor configuración de Molmo2 (Sección~\ref{sec:exp_qwen}). La comparación no es una ablación limpia: los dos modelos comparten la familia del modelo de lenguaje, pero difieren en el codificador visual, el conector y los datos de entrenamiento. \verificar{codificadores visuales de Molmo2-8B y Qwen3-VL-8B según sus reportes técnicos}. Por lo tanto, contrasta principalmente el efecto de la supervisión de \textit{pointing} y de los datos, y no el de la arquitectura.
+%% \end{revision}
+%% 
+%% En una línea relacionada pero con un enfoque distinto, Garosi et al. \cite{garosi20253d} exploran la segmentación de partes 3D mediante la agregación geométrica de características visuales extraídas en 2D, lo que representa un antecedente de la idea de retroproyectar información semántica 2D hacia una representación 3D mediante agregación geométrica.
+%% 
+%% Más directamente relacionado con el trabajo propuesto a desarrollar, Gong et al. \cite{gong2025zerokey} proponen ZeroKey, un método que combina explícitamente un VLM con \textit{pointing} (Molmo) y retroproyección por cámara para detección \textit{zero-shot} de \textit{keypoints} 3D. El método renderiza múltiples vistas de un objeto, consulta a Molmo con un prompt textual específico para cada \textit{keypoint} candidato en cada vista por separado, retroproyecta cada predicción 2D al espacio 3D mediante la intersección del rayo de cámara con la malla, y consolida las detecciones de las distintas vistas mediante \textit{clustering} espacial basado en densidad (HDBSCAN), en lugar de un esquema de consenso tipo RANSAC. ZeroKey constituye así el antecedente metodológico más cercano a la presente tesis en cuanto a la combinación de VLM \textit{pointing} y proyección de cámara para tareas geométricas, y confirma viabilidad puesto que este método supera ampliamente a líneas base basadas en CLIP-DINOiser y a la sustitución de Molmo por GPT-4o, evidenciando que la ventaja proviene específicamente del entrenamiento de Molmo en anotaciones a nivel de píxel y no de su tamaño o capacidad general como VLM.
+%% 
+%% Cabe destacar que ninguno de los trabajos revisados en este bloque evalúa la capacidad de un VLM para inferir propiedades globales del objeto como un eje o plano de simetría que, por definición, no corresponde a un único punto o región, sino a una relación entre múltiples puntos distribuidos en la superficie. Esto constituye la brecha específica que la presente tesis busca abordar, en donde se traslada la capacidad de \textit{pointing}, validada para la localización de elementos puntuales o partes individuales \cite{gong2025zerokey}, hacia la inferencia de una propiedad estructural.
+%% 
+%% \section{Precisión geométrica y error de localización en visión por computadora}
+%% 
+%% La viabilidad del enfoque propuesto depende críticamente de la precisión con la que un punto identificado en una imagen 2D puede traducirse en un punto 3D significativo sobre la superficie del objeto. 
+%% 
+%% Kim et al. \cite{kim2024learning} estudian cómo lograr precisión sub-píxel en la localización de puntos clave, un aspecto relevante dado que pequeños errores de localización en la imagen pueden traducirse, tras la retroproyección mediante \textit{ray casting}, en desviaciones considerables en el espacio 3D, especialmente para objetos con baja resolución de renderizado. Hao et al. \cite{hao2023understanding} analizan el impacto de la calidad de imagen y la distancia del objeto sobre el desempeño de detección, lo cual es directamente aplicable a la variable experimental de resolución (224, 448 y 1136 píxeles) considerada en este trabajo, donde una menor resolución podría degradar tanto la capacidad de Molmo2 para identificar puntos relevantes como la precisión de su localización.
+%% 
+%% Esta limitación no es exclusiva de modelos abiertos, previamente Zhang y Wang \cite{zhang2024good} cuantifican el desempeño de localización de GPT-4V sobre datos de observación terrestre, reportando una precisión (Pr@0.5) de apenas 0.076 y una distancia media al centroide de referencia de 147 píxeles, incluso siendo el modelo de mejor desempeño entre los evaluados en dicho estudio, lo que evidencia que la localización constituye una limitación general de los VLMs de propósito amplio, independientemente de su naturaleza abierta o propietaria, salvo en aquellos entrenados específicamente con supervisión a nivel de punto, como Molmo \cite{deitke2025molmo, tsanglosing2025pointarena}.
+%% 
+%% Fooladgar et al. \cite{fooladgar2013geometrical} realizan un análisis geométrico del error de localización en sistemas de visión estéreo, formalizando cómo los errores de medición en el plano de la imagen se propagan hacia el espacio 3D en función de la geometría de la cámara. Si bien este trabajo se centra en configuraciones estéreo (dos cámaras), sus principios son extensibles al escenario multivista puesto que cada vista define un rayo de proyección desde la cámara hacia el punto detectado, y la incertidumbre angular de ese rayo, proveniente del error de \textit{pointing} del VLM, determina la dispersión de los puntos 3D resultantes tras el \textit{ray casting}. 
+%% 
+%% \section{Dataset ShapeNet}
+%% 
+%% ShapeNet \cite{chang2015shapenet} es uno de los repositorios de modelos 3D más utilizados en visión por computadora, ofreciendo una colección extensa y
+%% categorizada de mallas poligonales. Su adopción en esta tesis responde a dos factores. El primero es la disponibilidad de anotaciones de simetría (ejes de rotación y planos de reflexión con sus parámetros geométricos) que permiten construir un \textit{ground truth} cuantificable para la evaluación. Y el segundo es la diversidad de categorías de objetos, que abarca desde formas simples de revolución hasta objetos con estructura compositiva compleja como muebles y vehículos, lo cual permite evaluar si el sistema generaliza a distintos grados de complejidad estructural o si su desempeño depende de la presencia de características visuales reconocibles. Los detalles del subconjunto curado utilizado, como su formato de anotaciones, distribución de objetos y normalización geométrica se describen en la Metodología.

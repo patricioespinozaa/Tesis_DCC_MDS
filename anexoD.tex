@@ -1,0 +1,69 @@
+% ============================================================
+%  Anexo: Filtros y criterios de descarte (movido desde cap3.tex)
+% ============================================================
+\section{Filtros y criterios de descarte}
+\label{app:filtros}
+
+La Tabla~\ref{tab:sm_filtros} reúne los filtros que se aplican siempre, con
+valores fijos, en la línea base y en la evaluación, en el orden en que se aplican.
+La Tabla~\ref{tab:sm_filtros_exp} reúne los parámetros que se variaron en
+algún experimento a escala completa.
+
+\begin{table}[htbp]
+\centering
+\caption{Filtros y criterios de descarte que se aplican siempre (línea base y
+evaluación), en el orden en que se aplican.}
+\label{tab:sm_filtros}
+\resizebox{\textwidth}{!}{%
+% Líneas grises finas entre filas; encabezados de sección con fondo gris y
+% una línea gruesa separando Estimación de Evaluación.
+\newcommand{\filasep}{\arrayrulecolor{gray!40}\specialrule{0.3pt}{0pt}{0pt}\arrayrulecolor{black}}
+\newcommand{\seccion}[1]{\rowcolor{gray!15}\multicolumn{3}{l}{\rule{0pt}{2.6ex}\textbf{#1}} \\ \specialrule{0.6pt}{0pt}{0pt}}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Etapa} & \textbf{Criterio} & \textbf{Efecto} \\
+\midrule
+\seccion{Estimación}
+\rev{Lectura de la salida del VLM} & \rev{Respuesta que no cumple el formato de salida del modelo (bloque \texttt{<points>} en Molmo2, JSON con \texttt{point\_2d} en Qwen3-VL) o con índice de imagen fuera de rango} & \rev{Punto descartado} \\ \filasep
+Selección de par de puntos a usar (eje) & Vista con menos de 2 puntos & Vista descartada \\ \filasep
+Selección de par de puntos a usar (plano) & Vista sin \texttt{obj\_id} 1 o sin \texttt{obj\_id} 2 & Vista descartada \\ \filasep
+Plano de interpretación & $\|\hat{\mathbf{u}}_a\times\hat{\mathbf{u}}_b\|<10^{-9}$ (rayos casi paralelos) & Vista descartada \\ \filasep
+Mínimo de vistas & Eje: $\geq 2$ vistas válidas; plano: $\geq 4$ & Objeto sin predicción en ese $n_v$ \\ \filasep
+Candidatas de normal (plano) & Rectas que comparten vista, o producto cruz $<10^{-6}$ & Candidata descartada \\ \filasep
+\rev{Rectas y candidatas (plano)} & \rev{Menos de 2 rectas trianguladas, o ninguna candidata válida} & \rev{Objeto sin predicción en ese $n_v$} \\ \filasep
+\rev{Selección con $S_{\text{dat}}$ (plano)} & \rev{Menos de 2 normales de interpretación no degeneradas} & \rev{Objeto sin predicción en ese $n_v$} \\ \filasep
+Vistas ``de canto'' (plano) & $|\hat{\mathbf{f}}\cdot\hat{\mathbf{n}}|<0.5$ para el reajuste & Vista excluida del reajuste \\ \filasep
+Duplicados (plano\rev{, solo multiplano}) & Candidata a menos de $15°$ de un plano ya aceptado & Detiene la búsqueda \\ \filasep
+%REV-ANTES: Máximo de planos (plano) & Se alcanzó \texttt{max\_planes}$=3$ & Detiene la búsqueda \\
+Máximo de planos (plano) & \rev{Se alcanzó \texttt{max\_planes} (1 en la configuración principal; 3 en el experimento multiplano)} & Detiene la búsqueda \\
+\specialrule{1.2pt}{0pt}{0pt}
+\seccion{Evaluación}
+Emparejamiento (plano\rev{, solo multiplano}) & Par predicción--referencia con error angular $<15°$ & Define recall y precisión \\ \filasep
+%REV-ANTES: Objetos sin predicción & Ninguna predicción para ese $n_v$ & Eje: $90°$ imputado; plano multiplano: excluido \\
+Objetos sin predicción & Ninguna predicción para ese $n_v$ & \rev{Eje y plano: $90°$ imputado en las métricas angulares; multiplano: excluido de recall y precisión} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Parámetros de la condición de referencia que se variaron en algún experimento a escala completa.}
+\label{tab:sm_filtros_exp}
+\resizebox{\textwidth}{!}{%
+% Mismo estilo que la Tabla tab:sm_filtros, con encabezados de 4 columnas.
+\newcommand{\filasep}{\arrayrulecolor{gray!40}\specialrule{0.3pt}{0pt}{0pt}\arrayrulecolor{black}}
+\newcommand{\seccion}[1]{\rowcolor{gray!15}\multicolumn{4}{l}{\rule{0pt}{2.6ex}\textbf{#1}} \\ \specialrule{0.6pt}{0pt}{0pt}}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Filtro o parámetro} & \textbf{Criterio} & \textbf{Efecto} & \textbf{Dónde se evaluó} \\
+\midrule
+\seccion{Variación de parámetros de la condición de referencia}
+%REV-ANTES: Máximo de planos & \texttt{max\_planes}$=1$ en lugar de $3$ & Un solo plano por objeto & Modo un-solo-plano (EXP-C a escala completa); barrido $\{1,2,3\}$ en la muestra \\ \filasep
+Máximo de planos & \texttt{max\_planes}$\in\{2,3\}$ en lugar de $1$ & Hasta dos o tres planos por objeto & \rev{Experimento multiplano (Sección~\ref{sec:sm_multiplano})} \\ \filasep
+\rev{Criterio de selección de la normal} & \rev{Puntaje por cámaras (versión original) en lugar de $S_{\text{dat}}$} & \rev{Cambia la candidata elegida} & Comparación pareada en todas las corridas a escala completa (Sección~\ref{sec:sm_estimadores}) \\
+
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,38 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_224_brighter/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/ndcfix_224_darker/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/axis_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Efecto de la iluminación en simetría axial con \texttt{axis\_v04} (224~px, envío multiimagen).}
+\label{tab:res_iluminacion_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{3}{*}{6} & \textit{flat} & 831 & 0.590 & \textbf{7.4} & 0.412 & 0.554 & 0.0123 \\
+ & \textit{darker} & 831 & 0.589 & 7.5 & \textbf{0.413} & 0.545 & 0.0124 \\
+ & \textit{brighter} & \textbf{835} & \textbf{0.594} & \textbf{7.4} & 0.400 & 0.556 & 0.0124 \\
+\midrule
+\multirow{3}{*}{14} & \textit{flat} & 816 & 0.581 & 8.1 & 0.324 & 0.549 & \textbf{0.0101} \\
+ & \textit{darker} & 822 & 0.591 & 7.7 & 0.324 & \textbf{0.573} & 0.0102 \\
+ & \textit{brighter} & 824 & 0.581 & 8.7 & 0.326 & 0.548 & 0.0104 \\
+\midrule
+\multirow{3}{*}{26} & \textit{flat} & 806 & 0.506 & 14.6 & 0.131 & 0.358 & 0.0217 \\
+ & \textit{darker} & 812 & 0.508 & 14.8 & 0.119 & 0.346 & 0.0209 \\
+ & \textit{brighter} & 807 & 0.493 & 15.7 & 0.103 & 0.334 & 0.0171 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: El eje se estima con EXP-E. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.  Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

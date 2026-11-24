@@ -1,0 +1,34 @@
+% Generado por utils/generar_tablas_latex.py. Requiere booktabs, multirow, adjustbox y longtable (ranking).
+
+\begin{table}[htbp]
+\centering
+\caption{Ranking de \textit{prompts} por número de vistas, \textit{pipeline} sin malla, simetría planar. Incluye: prompts base del Flujo A, variantes \texttt{\_1} del Flujo A y prompt adicional \texttt{v08}. En cada número de vistas se aplica el mismo desempate lexicográfico con tolerancia que en la Tabla~\ref{tab:plane_top} (prioridad: (1) $F1_{\mathrm{ref}}$ voraz; (2) AUC$_{45^\circ}$; (3) P@10$^\circ$; (4) Objetos; (5) SDE$_{\mathrm{ref}}$; (6) Err.\ medio ($^\circ$)). Para cada prompt se muestra el valor de la métrica principal ($F1_{\mathrm{ref}}$ voraz) y el criterio que resolvió su posición (Crit.).}
+\label{tab:plane_top_vistas}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{rlrclrclrc}
+\toprule
+\multirow{2}{*}{Puesto} & \multicolumn{3}{c}{6 vistas} & \multicolumn{3}{c}{14 vistas} & \multicolumn{3}{c}{26 vistas} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & Prompt & $F1_{\mathrm{ref}}$ voraz & Crit. & Prompt & $F1_{\mathrm{ref}}$ voraz & Crit. & Prompt & $F1_{\mathrm{ref}}$ voraz & Crit. \\
+\midrule
+1 & \texttt{v05\_1} & 0.288 & 3 & \texttt{v02} & 0.301 & 4 & \texttt{v02} & 0.260 & 6 \\
+2 & \texttt{v02} & 0.257 & 2 & \texttt{v04} & 0.301 & 4 & \texttt{v06} & 0.236 & 4 \\
+3 & \texttt{v00} & 0.195 & 2 & \texttt{v06} & 0.335 & 6 & \texttt{v02\_1} & 0.231 & 1 \\
+4 & \texttt{v06} & 0.219 & 6 & \texttt{v05\_1} & 0.281 & 2 & \texttt{v00\_1} & 0.177 & 5 \\
+5 & \texttt{v02\_1} & 0.216 & 1 & \texttt{v02\_1} & 0.300 & 6 & \texttt{v05\_1} & 0.142 & 4 \\
+\addlinespace
+6 & \texttt{v05} & 0.143 & 4 & \texttt{v00\_1} & 0.217 & 4 & \texttt{v00} & 0.148 & 2 \\
+7 & \texttt{v00\_1} & 0.152 & 4 & \texttt{v04\_1} & 0.265 & 2 & \texttt{v04} & 0.168 & 4 \\
+8 & \texttt{v08} & 0.129 & 4 & \texttt{v00} & 0.211 & 2 & \texttt{v07} & 0.159 & 4 \\
+9 & \texttt{v04\_1} & 0.112 & 4 & \texttt{v07} & 0.221 & 1 & \texttt{v04\_1} & 0.161 & 1 \\
+10 & \texttt{v04} & 0.156 & 3 & \texttt{v08} & 0.060 & 4 & \texttt{v01\_1} & 0.001 & 5 \\
+\addlinespace
+11 & \texttt{v03} & 0.128 & 6 & \texttt{v05} & 0.074 & 1 & \texttt{v01} & 0.001 & 5 \\
+12 & \texttt{v03\_1} & 0.126 & 6 & \texttt{v01\_1} & 0.012 & 5 & \texttt{v08} & 0.013 & 6 \\
+13 & \texttt{v01} & 0.098 & 4 & \texttt{v03\_1} & 0.023 & 6 & \texttt{v05} & 0.016 & 4 \\
+14 & \texttt{v07} & 0.114 & 2 & \texttt{v03} & 0.020 & 6 & \texttt{v03\_1} & 0.003 & 5 \\
+15 & \texttt{v01\_1} & 0.097 & -- & \texttt{v01} & 0.014 & -- & \texttt{v03} & 0.003 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

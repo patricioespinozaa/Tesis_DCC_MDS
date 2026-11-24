@@ -1,0 +1,34 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_single/experiments_11_11_2026/plane_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Modo de envío en simetría planar con \texttt{plane\_v02} (224~px, \textit{flat}, Flujo~A).}
+\label{tab:res_envio_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Vistas & Envío & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{2}{*}{6} & Multiimagen & 792 & 0.779 & 3.0 & 0.829 & \textbf{0.645} & \textbf{0.700} & \textbf{0.0012} \\
+ & Una vista & \textbf{850} & \textbf{0.831} & 2.8 & \textbf{0.867} & 0.625 & 0.680 & 0.0014 \\
+\midrule
+\multirow{2}{*}{14} & Multiimagen & 658 & 0.628 & 4.8 & 0.668 & 0.542 & 0.587 & 0.0020 \\
+ & Una vista & \textbf{850} & \textbf{0.831} & 3.8 & 0.847 & 0.560 & 0.610 & 0.0019 \\
+\midrule
+\multirow{2}{*}{26} & Multiimagen & 828 & 0.773 & \textbf{2.6} & 0.754 & 0.614 & 0.669 & 0.0032 \\
+ & Una vista & \textbf{850} & 0.530 & 20.4 & 0.252 & 0.139 & 0.151 & 0.0072 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

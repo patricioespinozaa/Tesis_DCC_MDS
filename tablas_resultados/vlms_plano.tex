@@ -1,0 +1,42 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/plane_v02_224_molmopoint/experiments_13_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_molmopoint_frase/experiments_12_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_qwen3vl/experiments_11_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_single/experiments_11_11_2026/plane_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Comparación de VLMs en simetría planar con \texttt{plane\_v02} (224~px, \textit{flat}, una vista por llamada).}
+\label{tab:res_vlms_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Vistas & Modelo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{4}{*}{6} & Molmo2-8B & \textbf{850} & 0.831 & \textbf{2.8} & 0.867 & 0.625 & 0.680 & 0.0014 \\
+ & MolmoPoint-8B (frase) & 814 & 0.685 & 7.9 & 0.561 & 0.384 & 0.417 & 0.0038 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.476 & 21.2 & 0.353 & 0.216 & 0.234 & 0.0754 \\
+ & Qwen3-VL-8B & 827 & \textbf{0.850} & 3.1 & \textbf{0.905} & \textbf{0.662} & \textbf{0.720} & \textbf{0.0008} \\
+\midrule
+\multirow{4}{*}{14} & Molmo2-8B & \textbf{850} & 0.831 & 3.8 & 0.847 & 0.560 & 0.610 & 0.0019 \\
+ & MolmoPoint-8B (frase) & \textbf{850} & 0.741 & 5.0 & 0.708 & 0.466 & 0.507 & 0.0030 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.492 & 16.5 & 0.407 & 0.247 & 0.269 & 0.0118 \\
+ & Qwen3-VL-8B & 839 & 0.822 & 4.1 & 0.812 & 0.537 & 0.584 & 0.0013 \\
+\midrule
+\multirow{4}{*}{26} & Molmo2-8B & \textbf{850} & 0.530 & 20.4 & 0.252 & 0.139 & 0.151 & 0.0072 \\
+ & MolmoPoint-8B (frase) & \textbf{850} & 0.632 & 10.9 & 0.474 & 0.283 & 0.308 & 0.0044 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.354 & 35.6 & 0.249 & 0.147 & 0.160 & 0.0068 \\
+ & Qwen3-VL-8B & \textbf{850} & 0.591 & 16.0 & 0.179 & 0.084 & 0.092 & 0.0069 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

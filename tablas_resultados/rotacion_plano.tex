@@ -1,0 +1,30 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/plane_v02_224_rot_so3/pareado/plane_v02_rot_so3_s224_flat_ndcfix_sdat_mp1_nomesh.csv
+\begin{table}[htbp]
+\centering
+\caption{Efecto de la orientación canónica en simetría planar.}
+\label{tab:res_rotacion_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Vistas} & \multicolumn{2}{c}{Objetos} & \multicolumn{2}{c}{AUC$_{45^\circ}$} & \multicolumn{2}{c}{$F1_{\mathrm{ref}}$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+ & Original & Rotado & Original & Rotado & Original & Rotado & Media & IC inf. & IC sup. & & \\
+\midrule
+6 & 792 & 753 & 0.779 & 0.097 & 0.645 & 0.013 & 45.6 & 43.0 & 48.2 & 114 & 721 \\
+14 & 658 & 670 & 0.628 & 0.091 & 0.542 & 0.010 & 35.5 & 32.5 & 38.5 & 187 & 614 \\
+26 & 828 & 770 & 0.773 & 0.102 & 0.614 & 0.009 & 45.7 & 43.5 & 47.9 & 77 & 762 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. \textit{Prompt} \texttt{v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Rotado: cada objeto y sus planos de referencia se rotan con una rotación uniforme en SO(3) antes de renderizar. Dif.\ de error: rotado $-$ original, objeto a objeto, sobre los 850 objetos con $90^\circ$ imputados. IC 95\% \textit{bootstrap} pareado. Mejoran/Empeoran: más de $1^\circ$. AUC$_{45^\circ}$ del azar analítico: 0.100 (Tabla~\ref{tab:res_azar}).
+\end{minipage}
+\end{table}

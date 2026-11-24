@@ -1,0 +1,30 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/pareado/axis_v04_s224_flat_ndcfix_expE_nomesh.csv
+\begin{table}[htbp]
+\centering
+\caption{Estimador original frente al final en simetría axial.}
+\label{tab:res_estimador_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Vistas} & \multicolumn{2}{c}{AUC$_{45^\circ}$} & \multicolumn{2}{c}{Mediana ($^\circ$)} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+ & SVD & EXP-E & SVD & EXP-E & Media & IC inf. & IC sup. & & \\
+\midrule
+6 & 0.582 & 0.590 & 8.6 & 7.4 & -0.2 & -0.5 & 0.0 & 88 & 77 \\
+14 & 0.580 & 0.581 & 8.4 & 8.1 & 0.0 & -0.2 & 0.3 & 92 & 89 \\
+26 & 0.501 & 0.506 & 14.8 & 14.6 & 0.0 & -0.2 & 0.2 & 130 & 95 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Estimador original: SVD de las normales de interpretación sin reponderar. Estimador final: EXP-E. Mismos puntos de Molmo2 con el \textit{prompt} \texttt{v04} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Dif.\ de error: diferencia objeto a objeto del error angular (final $-$ original) sobre los 850 objetos, con $90^\circ$ imputados a los objetos sin predicción; negativo favorece al estimador final. IC 95\% \textit{bootstrap} pareado. Mejoran/Empeoran: objetos cuyo error baja/sube más de $1^\circ$.
+\end{minipage}
+\end{table}

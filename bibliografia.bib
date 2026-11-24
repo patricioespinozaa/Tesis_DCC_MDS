@@ -1,0 +1,1207 @@
+% =====================================================================
+% bibliografia.bib  (actualizado: 25 de octubre de 2026)
+%
+% - Una sola copia de cada entrada (antes estaban duplicadas y las
+%   originales comentadas con %%%).
+% - Las referencias que ya tenías conservan TU clave original
+%   (p. ej. aguirre2026enhanced, kazhdan2002reflective), así que la
+%   introducción y la metodología siguen compilando sin cambios.
+% - Las referencias nuevas usan las claves de los borradores del cap. 2.
+% - Cada entrada lleva un comentario "% Fuente:" con lo que se verificó.
+%   BibTeX ignora el texto fuera de las entradas.
+% - Con BibTeX, las entradas que no se citan no aparecen en la
+%   bibliografía, así que las de reserva no molestan.
+% =====================================================================
+
+
+% =====================================================================
+% A. REFERENCIAS NUEVAS (no están en tu bibliografía actual)
+% =====================================================================
+
+% ---------- 2.2.3 / 2.5.1  Modelos fundacionales y simetría ----------
+
+% Fuente: mlanthology (ICCV 2025), DOI incluido.
+@inproceedings{yang2025clipsym,
+  title     = {{CLIPSym}: Delving into Symmetry Detection with {CLIP}},
+  author    = {Yang, Tinghan and Rahman, Md Ashiqur and Yeh, Raymond A.},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  year      = {2025},
+  pages     = {21003--21013},
+  doi       = {10.1109/ICCV51701.2025.01952}
+}
+
+% Fuente: mlanthology (NeurIPS 2025). También en arXiv:2601.05573.
+@inproceedings{wang2025orientv2,
+  title     = {Orient Anything {V2}: Unifying Orientation and Rotation Understanding},
+  author    = {Wang, Zehan and Zhang, Ziang and Xu, Jiayang and Wang, Jialei and Pang, Tianyu and Du, Chao and Zhao, Hengshuang and Zhao, Zhou},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025}
+}
+
+% Fuente: mlanthology (CVPR 2024), DOI incluido.
+@inproceedings{elbanani2024,
+  title     = {Probing the {3D} Awareness of Visual Foundation Models},
+  author    = {El Banani, Mohamed and Raj, Amit and Maninis, Kevis-Kokitsi and Kar, Abhishek and Li, Yuanzhen and Rubinstein, Michael and Sun, Deqing and Guibas, Leonidas and Johnson, Justin and Jampani, Varun},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024},
+  pages     = {21795--21806},
+  doi       = {10.1109/CVPR52733.2024.02059}
+}
+
+% Fuente: mlanthology (ICLR 2026). Ya no es solo preprint: se publicó en ICLR 2026.
+@inproceedings{giq2025,
+  title     = {{GIQ}: Benchmarking {3D} Geometric Reasoning of Vision Foundation Models with Simulated and Real Polyhedra},
+  author    = {Michalkiewicz, Mateusz and Sokhal, Anekha and Michalkiewicz, Tadeusz and Pawlikowski, Piotr and Baktashmotlagh, Mahsa and Jampani, Varun and Balakrishnan, Guha},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026}
+}
+
+% ---------- 2.3.2  Triangulación de puntos y líneas ----------
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{hartleysturm1997,
+  title   = {Triangulation},
+  author  = {Hartley, Richard I. and Sturm, Peter},
+  journal = {Computer Vision and Image Understanding},
+  volume  = {68},
+  number  = {2},
+  pages   = {146--157},
+  year    = {1997},
+  doi     = {10.1006/cviu.1997.0547}
+}
+
+% Fuente: DOI verificado (datalearner); volumen y páginas de tu .md.
+@article{hartley1997trifocal,
+  title   = {Lines and Points in Three Views and the Trifocal Tensor},
+  author  = {Hartley, Richard I.},
+  journal = {International Journal of Computer Vision},
+  volume  = {22},
+  number  = {2},
+  pages   = {125--140},
+  year    = {1997},
+  doi     = {10.1023/A:1007936012022}
+}
+
+% Fuente: PLOS ONE (PMC4517892 / RePEc); número de artículo e0132354.
+@article{wu2015lines,
+  title   = {Algebraic Error Based Triangulation and Metric of Lines},
+  author  = {Wu, Fuchao and Zhang, Ming and Wang, Guanghui and Hu, Zhanyi},
+  journal = {PLOS ONE},
+  volume  = {10},
+  number  = {7},
+  pages   = {e0132354},
+  year    = {2015},
+  doi     = {10.1371/journal.pone.0132354}
+}
+
+% Fuente: PDF de la revista (Springer, publicado en línea el 17 de mayo de 2008).
+% Se cita la versión de revista (JMIV 2008), que es la que se tiene en PDF.
+% La clave se mantiene para no tocar los \cite. Versión de conferencia anterior:
+% SCIA 2007, LNCS 4522, pp. 162--172, doi 10.1007/978-3-540-73040-8_17.
+@article{josephson2007,
+  title     = {Triangulation of Points, Lines and Conics},
+  author    = {Josephson, Klas and Kahl, Fredrik},
+  journal   = {Journal of Mathematical Imaging and Vision},
+  volume    = {32},
+  pages     = {215--225},
+  year      = {2008},
+  doi       = {10.1007/s10851-008-0097-y}
+}
+
+% Fuente: DOI verificado (datalearner). Ojo: el título del artículo es
+% "Efficient 3D scene abstraction using line segments"; "Line3D++" es el
+% nombre del software. Publicado en línea en 2016, volumen de 2017.
+@article{hofer2016line3d,
+  title   = {Efficient {3D} Scene Abstraction Using Line Segments},
+  author  = {Hofer, Manuel and Maurer, Michael and Bischof, Horst},
+  journal = {Computer Vision and Image Understanding},
+  volume  = {157},
+  pages   = {167--178},
+  year    = {2017},
+  doi     = {10.1016/j.cviu.2016.03.017}
+}
+
+% Fuente: mlanthology (CVPR 2023), DOI incluido.
+@inproceedings{liu2023limap,
+  title     = {{3D} Line Mapping Revisited},
+  author    = {Liu, Shaohui and Yu, Yifan and Pautrat, R{\'e}mi and Pollefeys, Marc and Larsson, Viktor},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2023},
+  pages     = {21445--21455},
+  doi       = {10.1109/CVPR52729.2023.02054}
+}
+
+% Fuente: ISR Lisboa (DOI verificado). Volumen, número y páginas sin confirmar:
+% complétalos desde IEEE Xplore.
+@article{mateus2021,
+  title   = {On Incremental Structure from Motion Using Lines},
+  author  = {Mateus, Andr{\'e} and Tahri, Omar and Aguiar, A. Pedro and Lima, Pedro U. and Miraldo, Pedro},
+  journal = {IEEE Transactions on Robotics},
+  year    = {2021},
+  doi     = {10.1109/TRO.2021.3085487}
+}
+
+% ---------- 2.3.3  Simetría especular y geometría multivista ----------
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{criminisi2000,
+  title   = {Single View Metrology},
+  author  = {Criminisi, Antonio and Reid, Ian and Zisserman, Andrew},
+  journal = {International Journal of Computer Vision},
+  volume  = {40},
+  number  = {2},
+  pages   = {123--148},
+  year    = {2000},
+  doi     = {10.1023/A:1026598000963}
+}
+
+% Fuente: OpenAlex (DOI y páginas verificados).
+@inproceedings{olsson2011,
+  title     = {Triangulating a Plane},
+  author    = {Olsson, Carl and Eriksson, Anders P.},
+  booktitle = {Image Analysis (SCIA 2011)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {6688},
+  pages     = {13--23},
+  publisher = {Springer},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-21227-7_2}
+}
+
+% Fuente: mlanthology (CVPR 2017), DOI incluido.
+@inproceedings{gaoyuille2017,
+  title     = {Exploiting Symmetry and/or {M}anhattan Properties for {3D} Object Structure Estimation from Single and Multiple Images},
+  author    = {Gao, Yuan and Yuille, Alan L.},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2017},
+  doi       = {10.1109/CVPR.2017.711}
+}
+
+% Fuente: DOI verificado (datalearner); volumen y páginas de tu .md.
+@article{hong2004,
+  title   = {On Symmetry and Multiple-View Geometry: Structure, Pose, and Calibration from a Single Image},
+  author  = {Hong, Wei and Yang, Allen Yang and Huang, Kun and Ma, Yi},
+  journal = {International Journal of Computer Vision},
+  volume  = {60},
+  number  = {3},
+  pages   = {241--265},
+  year    = {2004},
+  doi     = {10.1023/B:VISI.0000036837.76476.10}
+}
+
+% Fuente: mlanthology (ECCV 2012), DOI incluido.
+@inproceedings{sinha2012,
+  title     = {Detecting and Reconstructing {3D} Mirror Symmetric Objects},
+  author    = {Sinha, Sudipta N. and Ramnath, Krishnan and Szeliski, Richard},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7573},
+  pages     = {586--600},
+  publisher = {Springer},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-33709-3_42}
+}
+
+% ---------- 2.3.4  Condicionamiento ----------
+
+% Fuente: arXiv:1804.10448. CORRECCIÓN: el primer autor es Scholefield, no
+% Ghasemi, y el título completo empieza con "Bound and Conquer".
+% Venue no confirmado: se cita como preprint.
+@misc{scholefield2018,
+  title         = {Bound and Conquer: Improving Triangulation by Enforcing Consistency},
+  author        = {Scholefield, Adam and Ghasemi, Alireza and Vetterli, Martin},
+  year          = {2018},
+  eprint        = {1804.10448},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% ---------- 2.3.5  Estimación robusta y ponderada ----------
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{huber1964,
+  title   = {Robust Estimation of a Location Parameter},
+  author  = {Huber, Peter J.},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {35},
+  number  = {1},
+  pages   = {73--101},
+  year    = {1964},
+  doi     = {10.1214/aoms/1177703732}
+}
+
+% Fuente: índice bibliográfico de la Universidad de Utah (páginas y DOI verificados).
+@article{holland1977,
+  title   = {Robust Regression Using Iteratively Reweighted Least-Squares},
+  author  = {Holland, Paul W. and Welsch, Roy E.},
+  journal = {Communications in Statistics -- Theory and Methods},
+  volume  = {6},
+  number  = {9},
+  pages   = {813--827},
+  year    = {1977},
+  doi     = {10.1080/03610927708827533}
+}
+
+% Fuente: mlanthology (ICCV 2019), DOI incluido.
+@inproceedings{iskakov2019,
+  title     = {Learnable Triangulation of Human Pose},
+  author    = {Iskakov, Karim and Burkov, Egor and Lempitsky, Victor and Malkov, Yury},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  year      = {2019},
+  doi       = {10.1109/ICCV.2019.00781}
+}
+
+% Fuente: mlanthology (ICCV 2019), DOI incluido.
+@inproceedings{lee2019,
+  title     = {Closed-Form Optimal Two-View Triangulation Based on Angular Errors},
+  author    = {Lee, Seong Hun and Civera, Javier},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  year      = {2019},
+  doi       = {10.1109/ICCV.2019.00277}
+}
+
+% Fuente: NO verificada en la web (no encontré una página accesible).
+% Datos conocidos: ICPR 2006, vol. 3. Confirma páginas y DOI en IEEE Xplore.
+@inproceedings{neubeck2006,
+  title     = {Efficient Non-Maximum Suppression},
+  author    = {Neubeck, Alexander and Van Gool, Luc},
+  booktitle = {18th International Conference on Pattern Recognition (ICPR'06)},
+  volume    = {3},
+  pages     = {850--855},
+  year      = {2006},
+  doi       = {10.1109/ICPR.2006.479}
+}
+
+% Fuente: volumen, número y año verificados (sitio del Politecnico di Torino);
+% páginas de tu .md; DOI sin verificar (dato conocido).
+@article{laurentini1994,
+  title   = {The Visual Hull Concept for Silhouette-Based Image Understanding},
+  author  = {Laurentini, Aldo},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {16},
+  number  = {2},
+  pages   = {150--162},
+  year    = {1994},
+  doi     = {10.1109/34.273735}
+}
+
+
+@inproceedings{vincent2001detecting,
+  author    = {Vincent, Etienne and Lagani{\`e}re, Robert},
+  title     = {Detecting Planar Homographies in an Image Pair},
+  booktitle = {Proceedings of the 2nd International Symposium on Image and
+               Signal Processing and Analysis (ISPA)},
+  pages     = {182--187},
+  year      = {2001}
+}
+
+@inproceedings{kanazawa2004detection,
+  author    = {Kanazawa, Yasushi and Kawakami, Hiroshi},
+  title     = {Detection of Planar Regions with Uncalibrated Stereo Using
+               Distributions of Feature Points},
+  booktitle = {Proceedings of the British Machine Vision Conference (BMVC)},
+  year      = {2004}
+}
+
+% ---------- 2.4.1  Modelos de contraste ----------
+
+% Fuente: arXiv:2603.28069. La cifra de 70,7 % en PointBench es el promedio de
+% sus cinco subcategorías (Tabla 1 del artículo).
+@misc{clark2026molmopoint,
+  title         = {{MolmoPoint}: Better Pointing for {VLMs} with Grounding Tokens},
+  author        = {Clark, Christopher and Yang, Yue and Park, Jae Sung and Ma, Zixian and Zhang, Jieyu and Tripathi, Rohun and Salehi, Mohammadreza and Lee, Sangho and Anderson, Taira and Han, Winson and Krishna, Ranjay},
+  year          = {2026},
+  eprint        = {2603.28069},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% ---------- 2.4.2  Prompting visual ----------
+
+% Fuente: mlanthology (NeurIPS 2022).
+@inproceedings{wei2022cot,
+  title     = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  author    = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le, Quoc V. and Zhou, Denny},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022}
+}
+
+% Fuente: arXiv:2310.11441.
+@misc{yang2023som,
+  title         = {Set-of-Mark Prompting Unleashes Extraordinary Visual Grounding in {GPT-4V}},
+  author        = {Yang, Jianwei and Zhang, Hao and Li, Feng and Zou, Xueyan and Li, Chunyuan and Gao, Jianfeng},
+  year          = {2023},
+  eprint        = {2310.11441},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% Fuente: arXiv:2604.22875 (preprint, v3 de agosto de 2026).
+@misc{sketchvlm2026,
+  title         = {{SketchVLM}: Vision Language Models Can Annotate Images to Explain Thoughts and Guide Users},
+  author        = {Collins, Brandon and Bolton, Logan and Nguyen, Hung Huy and Taesiri, Mohammad Reza and Bui, Trung and Nguyen, Anh Totti},
+  year          = {2026},
+  eprint        = {2604.22875},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% ---------- 2.4.3  De predicciones 2D a 3D ----------
+
+% Fuente: mlanthology (CVPR 2024), DOI incluido.
+@inproceedings{varma2024lift3d,
+  title     = {{Lift3D}: Zero-Shot Lifting of Any {2D} Vision Model to {3D}},
+  author    = {T, Mukund Varma and Wang, Peihao and Fan, Zhiwen and Wang, Zhangyang and Su, Hao and Ramamoorthi, Ravi},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024},
+  pages     = {21367--21377},
+  doi       = {10.1109/CVPR52733.2024.02019}
+}
+
+% Fuente: arXiv:2606.19340 (preprint, v2 del 19 de junio de 2026).
+% Nota: es un trabajo de manipulación diestra con razonamiento VLM multivista.
+@misc{zerodex2026,
+  title         = {{ZeroDex}: Zero-Shot Long-Horizon Dexterous Manipulation via Multi-View {3D}-Grounded {VLM} Reasoning},
+  author        = {Kim, Jisoo and Baik, Sangwon and Kim, Taeksoo and Kim, Sungjoo and Lee, Junyoung and Choi, Mingi and Joo, Hanbyul},
+  year          = {2026},
+  eprint        = {2606.19340},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO}
+}
+
+% Fuente: arXiv:2512.04686 (preprint).
+@misc{cvpc2025,
+  title         = {Towards Cross-View Point Correspondence in Vision-Language Models},
+  author        = {Wang, Yipu and Ji, Yuheng and Liu, Yuyang and Zhou, Enshen and Yang, Ziqiang and Tian, Yuxuan and Qin, Ziheng and Liu, Yue and Tan, Huajie and Chi, Cheng and Ma, Zhiyuan and Zeng, Daniel Dajun and Zheng, Xiaolong},
+  year          = {2025},
+  eprint        = {2512.04686},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% ---------- 2.5.2  Limitaciones espaciales ----------
+
+% Fuente: mlanthology (CVPR 2024), DOI incluido.
+@inproceedings{tong2024eyes,
+  title     = {Eyes Wide Shut? {E}xploring the Visual Shortcomings of Multimodal {LLMs}},
+  author    = {Tong, Shengbang and Liu, Zhuang and Zhai, Yuexiang and Ma, Yi and LeCun, Yann and Xie, Saining},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024},
+  pages     = {9568--9578},
+  doi       = {10.1109/CVPR52733.2024.00914}
+}
+
+% Fuente: ACL Anthology (EMNLP 2023).
+@inproceedings{kamath2023whatsup,
+  title     = {What's ``Up'' with Vision-Language Models? {I}nvestigating Their Struggle with Spatial Reasoning},
+  author    = {Kamath, Amita and Hessel, Jack and Chang, Kai-Wei},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  address   = {Singapore},
+  publisher = {Association for Computational Linguistics},
+  pages     = {9161--9175},
+  year      = {2023},
+  doi       = {10.18653/v1/2023.emnlp-main.568}
+}
+
+% Fuente: CVF Open Access (CVPR 2024). Corregido "Brain" -> "Brian" (errata de la página).
+@inproceedings{chen2024spatialvlm,
+  title     = {{SpatialVLM}: Endowing Vision-Language Models with Spatial Reasoning Capabilities},
+  author    = {Chen, Boyuan and Xu, Zhuo and Kirmani, Sean and Ichter, Brian and Sadigh, Dorsa and Guibas, Leonidas and Xia, Fei},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {14455--14465},
+  year      = {2024}
+}
+
+% Fuente: arXiv:2602.12196. Es el trabajo que mejor coincide con la nota "VRB"
+% de literatura-por-leer.md: los modelos rinden mejor en habilidades estáticas
+% (contar, escalar) y alcanzan un "techo espacial" en operaciones dinámicas
+% (plegar, reflejar, rotar). CONFIRMA que es el que tenías en mente.
+@misc{huti2026vrb,
+  title         = {Visual Reasoning Benchmark: Evaluating Multimodal {LLMs} on Classroom-Authentic Visual Problems from Primary Education},
+  author        = {Huti, Mohamed and Mackintosh, Alasdair and Waldock, Amy and Andrews, Dominic and Leli{\`e}vre, Maxime and Boos, Moritz and Murray, Tobias and Atherton, Paul and Ince, Robin A. A. and Garrod, Oliver G. B.},
+  year          = {2026},
+  eprint        = {2602.12196},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% Fuente: mlanthology (CVPR 2024), DOI incluido.
+@inproceedings{zhang2024leftright,
+  title     = {Telling Left from Right: Identifying Geometry-Aware Semantic Correspondence},
+  author    = {Zhang, Junyi and Herrmann, Charles and Hur, Junhwa and Chen, Eric and Jampani, Varun and Sun, Deqing and Yang, Ming-Hsuan},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024},
+  pages     = {3076--3085},
+  doi       = {10.1109/CVPR52733.2024.00297}
+}
+
+% ---------- 2.5.3  Robustez ----------
+
+% Fuente: mlanthology (ICLR 2019).
+@inproceedings{hendrycks2019,
+  title     = {Benchmarking Neural Network Robustness to Common Corruptions and Perturbations},
+  author    = {Hendrycks, Dan and Dietterich, Thomas},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2019}
+}
+
+% Fuente: página de ICML 2026 (poster de la conferencia principal) y arXiv:2603.06148.
+% Venue resuelta: ICML 2026. La versión de ICLR 2026 fue un workshop
+% (Multimodal Intelligence: Next Token Prediction and Beyond); cita la de ICML.
+% Agrega volumen y páginas de PMLR cuando estén disponibles.
+@inproceedings{saxena2026robustbench,
+  title     = {{VLM-RobustBench}: A Comprehensive Benchmark for Robustness of Vision-Language Models},
+  author    = {Saxena, Rohit and Suglia, Alessandro and Minervini, Pasquale},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  year      = {2026},
+  note      = {arXiv:2603.06148}
+}
+
+% Fuente: arXiv:2504.13690 (preprint; nombres completos de tu .md).
+@misc{usama2025,
+  title         = {Analysing the Robustness of Vision-Language-Models to Common Corruptions},
+  author        = {Usama, Muhammad and Asim, Syeda Aishah and Ali, Syed Bilal and Wasim, Syed Talal and Mansoor, Umair Bin},
+  year          = {2025},
+  eprint        = {2504.13690},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% Fuente: OpenAlex (DOI verificado). Ya no es solo preprint: se publicó en IEEE TIFS.
+% Nota: la versión publicada dice "Toward ... Black-Box".
+@article{bavibench2024,
+  title   = {{B-AVIBench}: Toward Evaluating the Robustness of Large Vision-Language Model on Black-Box Adversarial Visual-Instructions},
+  author  = {Zhang, Hao and Shao, Wenqi and Liu, Hong and Ma, Yongqiang and Luo, Ping and Qiao, Yu and Zheng, Nanning and Zhang, Kaipeng},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {20},
+  pages   = {1434--1446},
+  year    = {2025},
+  doi     = {10.1109/TIFS.2024.3520306}
+}
+% (OpenAlex da publication_year = 2024, la fecha en línea; el volumen 20 es de 2025.
+%  Usa 2024 si prefieres la fecha en línea.)
+
+% Fuente: mlanthology (CVPR 2022), DOI incluido. Solo para la opción A de 2.5.3.
+@inproceedings{kar2022,
+  title     = {{3D} Common Corruptions and Data Augmentation},
+  author    = {Kar, O{\u{g}}uzhan Fatih and Yeo, Teresa and Atanov, Andrei and Zamir, Amir},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022},
+  pages     = {18963--18974},
+  doi       = {10.1109/CVPR52688.2022.01839}
+}
+
+% ---------- 2.6  Evaluación, atajos, líneas base ----------
+
+@inproceedings{hodan2016evaluation,
+  title     = {On Evaluation of {6D} Object Pose Estimation},
+  author    = {Hoda{\v{n}}, Tom{\'a}{\v{s}} and Matas, Ji{\v{r}}{\'\i} and Obdr{\v{z}}{\'a}lek, {\v{S}}t{\v{e}}p{\'a}n},
+  editor    = {Hua, Gang and J{\'e}gou, Herv{\'e}},
+  booktitle = {Computer Vision -- {ECCV} 2016 Workshops, Part {III}},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9915},
+  pages     = {606--619},
+  publisher = {Springer},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-49409-8_52}
+}
+
+% Fuente: mlanthology (CVPR 2011), DOI incluido.
+@inproceedings{torralba2011,
+  title     = {Unbiased Look at Dataset Bias},
+  author    = {Torralba, Antonio and Efros, Alexei A.},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2011},
+  pages     = {1521--1528},
+  doi       = {10.1109/CVPR.2011.5995347}
+}
+
+% Fuente: mlanthology (CVPR 2020), DOI incluido. Título corregido ("SuperGlue", no "SuperGLUE").
+@inproceedings{sarlin2020superglue,
+  title     = {{SuperGlue}: Learning Feature Matching with Graph Neural Networks},
+  author    = {Sarlin, Paul-Edouard and DeTone, Daniel and Malisiewicz, Tomasz and Rabinovich, Andrew},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2020},
+  doi       = {10.1109/CVPR42600.2020.00499}
+}
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{kuhn1955,
+  title   = {The {H}ungarian Method for the Assignment Problem},
+  author  = {Kuhn, Harold W.},
+  journal = {Naval Research Logistics Quarterly},
+  volume  = {2},
+  number  = {1--2},
+  pages   = {83--97},
+  year    = {1955},
+  doi     = {10.1002/nav.3800020109}
+}
+
+% Fuente: datos de tu .md y de la búsqueda; DOI sin verificar en la página del editor.
+@article{geirhos2020,
+  title   = {Shortcut Learning in Deep Neural Networks},
+  author  = {Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and Zemel, Richard and Brendel, Wieland and Bethge, Matthias and Wichmann, Felix A.},
+  journal = {Nature Machine Intelligence},
+  volume  = {2},
+  number  = {11},
+  pages   = {665--673},
+  year    = {2020},
+  doi     = {10.1038/s42256-020-00257-z}
+}
+
+% Fuente: mlanthology (CVPR 2017), DOI incluido.
+@inproceedings{goyal2017,
+  title     = {Making the {V} in {VQA} Matter: Elevating the Role of Image Understanding in Visual Question Answering},
+  author    = {Goyal, Yash and Khot, Tejas and Summers-Stay, Douglas and Batra, Dhruv and Parikh, Devi},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2017},
+  doi       = {10.1109/CVPR.2017.670}
+}
+
+% Fuente: mlanthology (CVPR 2018), DOI incluido.
+@inproceedings{agrawal2018,
+  title     = {Don't Just Assume; Look and Answer: Overcoming Priors for Visual Question Answering},
+  author    = {Agrawal, Aishwarya and Batra, Dhruv and Parikh, Devi and Kembhavi, Aniruddha},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2018},
+  doi       = {10.1109/CVPR.2018.00522}
+}
+
+% Fuente: mlanthology (NeurIPS 2024), DOI incluido.
+@inproceedings{chen2024mmstar,
+  title     = {Are We on the Right Way for Evaluating Large Vision-Language Models?},
+  author    = {Chen, Lin and Li, Jinsong and Dong, Xiaoyi and Zhang, Pan and Zang, Yuhang and Chen, Zehui and Duan, Haodong and Wang, Jiaqi and Qiao, Yu and Lin, Dahua and Zhao, Feng},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024},
+  doi       = {10.52202/079017-0850}
+}
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{tatler2007,
+  title   = {The Central Fixation Bias in Scene Viewing: Selecting an Optimal Viewing Position Independently of Motor Biases and Image Feature Distributions},
+  author  = {Tatler, Benjamin W.},
+  journal = {Journal of Vision},
+  volume  = {7},
+  number  = {14},
+  pages   = {4},
+  year    = {2007},
+  doi     = {10.1167/7.14.4}
+}
+
+% Fuente: mlanthology (ICCV 2009), DOI incluido.
+@inproceedings{judd2009,
+  title     = {Learning to Predict Where Humans Look},
+  author    = {Judd, Tilke and Ehinger, Krista A. and Durand, Fr{\'e}do and Torralba, Antonio},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
+  year      = {2009},
+  pages     = {2106--2113},
+  doi       = {10.1109/ICCV.2009.5459462}
+}
+
+% ---------- 2.6.4  Comparaciones estadísticas ----------
+
+% Fuente: ACL Anthology (BibTeX oficial).
+@inproceedings{dror2018,
+  title     = {The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing},
+  author    = {Dror, Rotem and Baumer, Gili and Shlomov, Segev and Reichart, Roi},
+  editor    = {Gurevych, Iryna and Miyao, Yusuke},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  address   = {Melbourne, Australia},
+  publisher = {Association for Computational Linguistics},
+  pages     = {1383--1392},
+  year      = {2018},
+  doi       = {10.18653/v1/P18-1128}
+}
+
+% Fuente: datos de tu .md (JMLR no usa DOI).
+@article{demsar2006,
+  title   = {Statistical Comparisons of Classifiers over Multiple Data Sets},
+  author  = {Dem{\v{s}}ar, Janez},
+  journal = {Journal of Machine Learning Research},
+  volume  = {7},
+  pages   = {1--30},
+  year    = {2006}
+}
+
+% Fuente: datos de tu .md (libro).
+@book{efron1993,
+  title     = {An Introduction to the Bootstrap},
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  publisher = {Chapman \& Hall/CRC},
+  address   = {New York},
+  year      = {1993}
+}
+
+% Fuente: datos de tu .md; DOI sin verificar (dato conocido).
+@article{benjamini1995,
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  year    = {1995},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x}
+}
+
+
+% =====================================================================
+% B. REFERENCIAS QUE YA TENÍAS (con tu clave original)
+% Las marcadas como CORREGIDA cambian respecto de tu versión anterior.
+% =====================================================================
+
+% [1]
+@inproceedings{aguirre2026enhanced,
+  title     = {Enhanced Back-Projection of Vision Features for {3D} Symmetry Detection},
+  author    = {Aguirre, Isaac and Sipiran, Ivan},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  pages     = {66--76},
+  year      = {2026}
+}
+
+% [3] CORREGIDA: la portada del informe lista como autor a "Qwen Team"
+% (verificado en arXiv:2511.21631). Tu versión decía "Shuai Bai et al.".
+@misc{bai2025qwen3vl,
+  title         = {{Qwen3-VL} Technical Report},
+  author        = {{Qwen Team}},
+  year          = {2025},
+  eprint        = {2511.21631},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% [4]
+@article{bartoli2005structure,
+  title   = {Structure-from-Motion Using Lines: Representation, Triangulation, and Bundle Adjustment},
+  author  = {Bartoli, Adrien and Sturm, Peter},
+  journal = {Computer Vision and Image Understanding},
+  volume  = {100},
+  number  = {3},
+  pages   = {416--441},
+  year    = {2005},
+  doi     = {10.1016/j.cviu.2005.06.001}
+}
+
+% [5] Verificada: sigue siendo preprint (arXiv, junio de 2026). La página solo da
+% la inicial "S." del primer nombre del primer autor.
+@misc{bhat2026consistent,
+  title         = {Consistent Yet Wrong: Evidence Insensitivity in Spatial Vision-Language Models},
+  author        = {Bhat, S. Divakar and Yamasaki, Toshihiko},
+  year          = {2026},
+  eprint        = {2606.02742},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% [6] Solo si P5 = sí (consolidación por clustering en el análisis con malla).
+@inproceedings{campello2013hdbscan,
+  title     = {Density-Based Clustering Based on Hierarchical Density Estimates},
+  author    = {Campello, Ricardo J. G. B. and Moulavi, Davoud and Sander, J{\"o}rg},
+  booktitle = {Advances in Knowledge Discovery and Data Mining (PAKDD)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7819},
+  pages     = {160--172},
+  publisher = {Springer},
+  year      = {2013}
+}
+
+% [7]
+@misc{chang2015shapenet,
+  title         = {{ShapeNet}: An Information-Rich {3D} Model Repository},
+  author        = {Chang, Angel X. and Funkhouser, Thomas and Guibas, Leonidas and Hanrahan, Pat and Huang, Qixing and Li, Zimo and Savarese, Silvio and Savva, Manolis and Song, Shuran and Su, Hao and others},
+  year          = {2015},
+  eprint        = {1512.03012},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.GR}
+}
+
+% [8]
+@inproceedings{clark2026molmo2,
+  title     = {{Molmo2}: Open Weights and Data for Vision-Language Models with Video Understanding and Grounding},
+  author    = {Clark, Christopher and Zhang, Jieyu and Ma, Zixian and Park, Jae Sung and Tripathi, Rohun and Lee, Sangho and Salehi, Mohammadreza and Ren, Jason and Kim, Chris Dongjoo and Yang, Yinuo and others},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {28652--28668},
+  year      = {2026}
+}
+
+% [9]
+@inproceedings{deitke2025molmo,
+  title     = {{Molmo} and {PixMo}: Open Weights and Open Data for State-of-the-Art Vision-Language Models},
+  author    = {Deitke, Matt and Clark, Christopher and Lee, Sangho and Tripathi, Rohun and Yang, Yue and Park, Jae Sung and Salehi, Mohammadreza and Muennighoff, Niklas and Lo, Kyle and Soldaini, Luca and others},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {91--104},
+  year      = {2025}
+}
+
+% [10]
+% CAMBIADA: reemplaza a draper1998applied (Draper y Smith, 3.ª ed., Wiley 1998),
+% que no se pudo conseguir. Verificado con el PDF: §1.5 "Precision of Estimates",
+% ec. (1.26) Var(beta1) = sigma^2 / sum (X_i - Xbar)^2, págs. 11--15.
+@book{rawlings1998applied,
+  title     = {Applied Regression Analysis: A Research Tool},
+  author    = {Rawlings, John O. and Pantula, Sastry G. and Dickey, David A.},
+  edition   = {2},
+  series    = {Springer Texts in Statistics},
+  publisher = {Springer-Verlag},
+  address   = {New York},
+  year      = {1998},
+  isbn      = {0-387-98454-2}
+}
+
+% [11]
+@article{fischler1981random,
+  title   = {Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image Analysis and Automated Cartography},
+  author  = {Fischler, Martin A. and Bolles, Robert C.},
+  journal = {Communications of the ACM},
+  volume  = {24},
+  number  = {6},
+  pages   = {381--395},
+  year    = {1981}
+}
+
+% [12]
+@article{fooladgar2013geometrical,
+  title   = {Geometrical Analysis of Localization Error in Stereo Vision Systems},
+  author  = {Fooladgar, Fahimeh and Samavi, Shadrokh and Soroushmehr, Sayed Mohammad Reza and Shirani, Shahram},
+  journal = {IEEE Sensors Journal},
+  volume  = {13},
+  number  = {11},
+  pages   = {4236--4246},
+  year    = {2013}
+}
+
+% [13]
+@article{francois2003mirror,
+  title   = {Mirror Symmetry $\Rightarrow$ 2-View Stereo Geometry},
+  author  = {Fran{\c{c}}ois, Alexandre R. J. and Medioni, G{\'e}rard G. and Waupotitsch, Roman},
+  journal = {Image and Vision Computing},
+  volume  = {21},
+  number  = {2},
+  pages   = {137--143},
+  year    = {2003}
+}
+
+% [14]
+@article{gao2021prsnet,
+  title   = {{PRS-Net}: Planar Reflective Symmetry Detection Net for {3D} Models},
+  author  = {Gao, Lin and Zhang, Ling-Xiao and Meng, Hsien-Yu and Ren, Yi-Hui and Lai, Yu-Kun and Kobbelt, Leif},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {27},
+  number  = {6},
+  pages   = {3007--3018},
+  year    = {2021},
+  doi     = {10.1109/TVCG.2020.3003823}
+}
+
+% [15]
+@inproceedings{garosi20253d,
+  title     = {{3D} Part Segmentation via Geometric Aggregation of {2D} Visual Features},
+  author    = {Garosi, Marco and Tedoldi, Riccardo and Boscaini, Davide and Mancini, Massimiliano and Sebe, Nicu and Poiesi, Fabio},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  pages     = {3257--3267},
+  year      = {2025}
+}
+
+% [16]
+@book{golub2013matrix,
+  title     = {Matrix Computations},
+  author    = {Golub, Gene H. and Van Loan, Charles F.},
+  edition   = {4},
+  publisher = {Johns Hopkins University Press},
+  year      = {2013}
+}
+
+% [17]
+@inproceedings{gong2025zerokey,
+  title     = {{ZeroKey}: Point-Level Reasoning and Zero-Shot {3D} Keypoint Detection from Large Language Models},
+  author    = {Gong, Bingchen and Gomez, Diego and Hamdi, Abdullah and Eldesokey, Abdelrahman and Abdelreheem, Ahmed and Wonka, Peter and Ovsjanikov, Maks},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  pages     = {22089--22099},
+  year      = {2025}
+}
+
+% [19]
+@inproceedings{gregor2014towards,
+  title     = {Towards Automated {3D} Reconstruction of Defective Cultural Heritage Objects},
+  author    = {Gregor, Robert and Sipiran, Ivan and Papaioannou, Georgios and Schreck, Tobias and Andreadis, Anthousis and Mavridis, Pavlos},
+  booktitle = {Eurographics Workshop on Graphics and Cultural Heritage (GCH)},
+  pages     = {135--144},
+  year      = {2014}
+}
+
+% [20]
+@inproceedings{hao2023understanding,
+  title     = {Understanding the Impact of Image Quality and Distance of Objects to Object Detection Performance},
+  author    = {Hao, Yu and Pei, Haoyang and Lyu, Yixuan and Yuan, Zhongzheng and Rizzo, John-Ross and Wang, Yao and Fang, Yi},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {11436--11442},
+  year      = {2023}
+}
+
+% [22]
+@book{hartley2004multiple,
+  title     = {Multiple View Geometry in Computer Vision},
+  author    = {Hartley, Richard and Zisserman, Andrew},
+  edition   = {2},
+  publisher = {Cambridge University Press},
+  year      = {2004}
+}
+
+% [23]
+@inproceedings{hu2019render4completion,
+  title     = {{Render4Completion}: Synthesizing Multi-View Depth Maps for {3D} Shape Completion},
+  author    = {Hu, Tao and Han, Zhizhong and Shrivastava, Abhinav and Zwicker, Matthias},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision Workshops (ICCVW)},
+  year      = {2019}
+}
+
+% [24]
+@inproceedings{kazhdan2002reflective,
+  title     = {A Reflective Symmetry Descriptor},
+  author    = {Kazhdan, Michael and Chazelle, Bernard and Dobkin, David and Finkelstein, Adam and Funkhouser, Thomas},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  pages     = {642--656},
+  publisher = {Springer},
+  year      = {2002}
+}
+
+% [25] Solo para 2.3.6 (opcional).
+@inproceedings{kim2024learning,
+  title     = {Learning to Make Keypoints Sub-Pixel Accurate},
+  author    = {Kim, Shinjeong and Pollefeys, Marc and Barath, Daniel},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  pages     = {413--431},
+  publisher = {Springer},
+  year      = {2024}
+}
+
+% [26]
+@inproceedings{li2025symmetry,
+  title     = {Symmetry Strikes Back: From Single-Image Symmetry Detection to {3D} Generation},
+  author    = {Li, Xiang and Huang, Zixuan and Thai, Anh and Rehg, James M.},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {743--752},
+  year      = {2025}
+}
+
+% [27]
+@inproceedings{liu2024moka,
+  title     = {{MOKA}: Open-World Robotic Manipulation through Mark-Based Visual Prompting},
+  author    = {Liu, Fangchen and Fang, Kuan and Abbeel, Pieter and Levine, Sergey},
+  booktitle = {Robotics: Science and Systems (RSS)},
+  year      = {2024},
+  note      = {arXiv:2403.03174}
+}
+
+% [28]
+@article{mavridis2015object,
+  title   = {Object Completion Using k-Sparse Optimization},
+  author  = {Mavridis, Pavlos and Sipiran, Ivan and Andreadis, Anthousis and Papaioannou, Georgios},
+  journal = {Computer Graphics Forum},
+  volume  = {34},
+  number  = {7},
+  pages   = {13--21},
+  year    = {2015}
+}
+
+% [29]
+@article{mitra2013symmetry,
+  title   = {Symmetry in {3D} Geometry: Extraction and Applications},
+  author  = {Mitra, Niloy J. and Pauly, Mark and Wand, Michael and Ceylan, Duygu},
+  journal = {Computer Graphics Forum},
+  volume  = {32},
+  number  = {6},
+  pages   = {1--23},
+  year    = {2013}
+}
+
+% [30]
+@article{papaioannou2017reassembly,
+  title   = {From Reassembly to Object Completion: A Complete Systems Pipeline},
+  author  = {Papaioannou, Georgios and Schreck, Tobias and Andreadis, Anthousis and Mavridis, Pavlos and Gregor, Robert and Sipiran, Ivan and Vardis, Konstantinos},
+  journal = {Journal on Computing and Cultural Heritage (JOCCH)},
+  volume  = {10},
+  number  = {2},
+  pages   = {1--22},
+  year    = {2017}
+}
+
+% [31]
+@inproceedings{podolak2006planar,
+  title     = {A Planar-Reflective Symmetry Transform for {3D} Shapes},
+  author    = {Podolak, Joshua and Shilane, Philip and Golovinskiy, Aleksey and Rusinkiewicz, Szymon and Funkhouser, Thomas},
+  booktitle = {ACM SIGGRAPH 2006 Papers},
+  pages     = {549--559},
+  publisher = {ACM},
+  year      = {2006}
+}
+
+% [32] CORREGIDA: autores completos (verificados en arXiv:2505.09990).
+% Tu versión decía "PointArena authors".
+@misc{tsanglosing2025pointarena,
+  title         = {{PointArena}: Probing Multimodal Grounding Through Language-Guided Pointing},
+  author        = {Cheng, Long and Duan, Jiafei and Wang, Yi Ru and Fang, Haoquan and Li, Boyang and Huang, Yushan and Wang, Elvis and Eftekhar, Ainaz and Lee, Jason and Yuan, Wentao and Hendrix, Rose and Smith, Noah A. and Xia, Fei and Fox, Dieter and Krishna, Ranjay},
+  year          = {2025},
+  eprint        = {2505.09990},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% [33]
+@misc{pollabauer2024concept,
+  title         = {A Concept for Reconstructing Stucco Statues from Historic Sketches Using Synthetic Data Only},
+  author        = {P{\"o}llabauer, Thomas and K{\"u}hn, Julius},
+  year          = {2024},
+  eprint        = {2402.05593},
+  archivePrefix = {arXiv}
+}
+
+% [34] Mejorada con DOI y páginas (mlanthology).
+@inproceedings{recker2013statistical,
+  title     = {Statistical Angular Error-Based Triangulation for Efficient and Accurate Multi-View Scene Reconstruction},
+  author    = {Recker, Shawn and Hess-Flores, Mauricio and Joy, Kenneth I.},
+  booktitle = {IEEE Workshop on Applications of Computer Vision (WACV)},
+  pages     = {68--75},
+  year      = {2013},
+  doi       = {10.1109/WACV.2013.6475001}
+}
+
+% [35]
+@article{shi2020symmetrynet,
+  title   = {{SymmetryNet}: Learning to Predict Reflectional and Rotational Symmetries of {3D} Shapes from Single-View {RGB-D} Images},
+  author  = {Shi, Yifei and Huang, Junwen and Zhang, Hongjia and Xu, Xin and Rusinkiewicz, Szymon and Xu, Kai},
+  journal = {ACM Transactions on Graphics},
+  volume  = {39},
+  number  = {6},
+  pages   = {1--14},
+  year    = {2020}
+}
+
+% [36]
+@inproceedings{simari2006folding,
+  title     = {Folding Meshes: Hierarchical Mesh Segmentation Based on Planar Symmetry},
+  author    = {Simari, Patricio and Kalogerakis, Evangelos and Singh, Karan},
+  booktitle = {Symposium on Geometry Processing (SGP)},
+  volume    = {256},
+  pages     = {111--119},
+  year      = {2006}
+}
+
+% [37]
+@article{sipiran2014approximate,
+  title   = {Approximate Symmetry Detection in Partial {3D} Meshes},
+  author  = {Sipiran, Ivan and Gregor, Robert and Schreck, Tobias},
+  journal = {Computer Graphics Forum},
+  volume  = {33},
+  number  = {7},
+  pages   = {131--140},
+  year    = {2014}
+}
+
+% [38] CORREGIDA: título y autores completos (verificados en arXiv:2507.13362).
+@misc{structuredcot2025,
+  title         = {Enhancing Spatial Reasoning in Vision-Language Models via Chain-of-Thought Prompting and Reinforcement Learning},
+  author        = {Ji, Binbin and Agrawal, Siddharth and Tang, Qiance and Wu, Yvonne},
+  year          = {2025},
+  eprint        = {2507.13362},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% [39]
+@article{xu2022object,
+  title   = {Object Restoration Based on Extrinsic Reflective Symmetry Plane Detection},
+  author  = {Xu, J. and Cao, W. and Liu, B. and others},
+  journal = {The Visual Computer},
+  volume  = {38},
+  pages   = {3627--3642},
+  year    = {2022},
+  doi     = {10.1007/s00371-021-02192-5}
+}
+
+% [40] CAMBIADA: antes era york1966least (Can. J. Phys. 44(5):1079--1086, 1966),
+% que no se pudo conseguir. Se cita el trabajo de 1968 (regresión de York con
+% errores correlacionados en ambas coordenadas), verificado con el PDF de EPSL.
+@article{york1968least,
+  title   = {Least Squares Fitting of a Straight Line with Correlated Errors},
+  author  = {York, Derek},
+  journal = {Earth and Planetary Science Letters},
+  volume  = {5},
+  pages   = {320--324},
+  year    = {1968},
+  doi     = {10.1016/S0012-821X(68)80059-7}
+}
+
+% [42]
+@inproceedings{zhang2024good,
+  title     = {Good at Captioning, Bad at Counting: Benchmarking {GPT-4V} on Earth Observation Data},
+  author    = {Zhang, Chenhui and Wang, Sherrie},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)},
+  pages     = {7839--7849},
+  year      = {2024}
+}
+
+
+% =====================================================================
+% C. SOLO METODOLOGÍA (Tabla 3.8, línea base aleatoria, amenazas a la validez)
+% =====================================================================
+
+% [41] CORREGIDA (ERROR IMPORTANTE). Reemplaza a tu antigua entrada
+% "zhang2020iterative": arXiv:2008.01258 NO es de "Zhang et al." ni se titula
+% "Iterative residual reweighting for multi-view triangulation". Es de Lee y
+% Civera (verificado en arXiv).
+% ACCIÓN: en la metodología (Tabla 3.8), cambia \cite{zhang2020iterative}
+% por \cite{lee2020robust}, cambia "Zhang et al." por "Lee y Civera" y revisa
+% que lo citado para EXP-C y EXP-E corresponda a este trabajo.
+@misc{lee2020robust,
+  title         = {Robust Uncertainty-Aware Multiview Triangulation},
+  author        = {Lee, Seong Hun and Civera, Javier},
+  year          = {2020},
+  eprint        = {2008.01258},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% [2] CORREGIDA: título y autores completos (verificados en arXiv:2509.23888).
+% Misma clave que antes (assemblyhandsx2025).
+@misc{assemblyhandsx2025,
+  title         = {{AssemblyHands-X}: Modeling {3D} Hand-Body Coordination for Understanding Bimanual Human Activities},
+  author        = {Banno, Tatsuro and Ohkawa, Takehiko and Liu, Ruicong and Furuta, Ryosuke and Sato, Yoichi},
+  year          = {2025},
+  eprint        = {2509.23888},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% Fuente: pith.science (arXiv:2601.09698). Hay dos órdenes de autores en la página;
+% se usa el del bloque de cita. Confírmalo en arXiv.
+@misc{compose2026,
+  title         = {{COMPOSE}: Hypergraph Cover Optimization for Multi-view {3D} Human Pose Estimation},
+  author        = {Wang, Tony Danjun and Birdal, Tolga and Navab, Nassir and Bastian, Lennart},
+  year          = {2026},
+  eprint        = {2601.09698},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}
+
+% CANDIDATA para "Hess-Flores et al. (eScholarship)" de EXP-E. Es el trabajo de
+% eScholarship con Hess-Flores sobre triangulación multivista, pero su resumen NO
+% menciona reponderación iterativa. Confirma qué trabajo citaba el notebook antes de usarla.
+@inproceedings{mak2014gpu,
+  title     = {{GPU}-Accelerated and Efficient Multi-View Triangulation for Scene Reconstruction},
+  author    = {Mak, Jason and Hess-Flores, Mauricio and Recker, Shawn and Owens, John D. and Joy, Kenneth I.},
+  booktitle = {IEEE Winter Conference on Applications of Computer Vision (WACV)},
+  pages     = {61--68},
+  year      = {2014},
+  doi       = {10.1109/WACV.2014.6836117}
+}
+
+% "Wu et al. (2021), PMC7832884" (EXP-B): NO pude identificarlo (la página de PMC
+% pide verificación humana y la búsqueda no lo encontró). Abre
+% https://pmc.ncbi.nlm.nih.gov/articles/PMC7832884/ y copia la cita desde allí.
+
+% Fuente: datos de tu .md (citados de memoria allí); DOI de tu .md.
+@article{muller1959,
+  title   = {A Note on a Method for Generating Points Uniformly on n-Dimensional Spheres},
+  author  = {Muller, Mervin E.},
+  journal = {Communications of the ACM},
+  volume  = {2},
+  number  = {4},
+  pages   = {19--20},
+  year    = {1959},
+  doi     = {10.1145/377939.377946}
+}
+
+% Fuente: datos de tu .md (citados de memoria allí); DOI de tu .md.
+@article{marsaglia1972,
+  title   = {Choosing a Point from the Surface of a Sphere},
+  author  = {Marsaglia, George},
+  journal = {The Annals of Mathematical Statistics},
+  volume  = {43},
+  number  = {2},
+  pages   = {645--646},
+  year    = {1972},
+  doi     = {10.1214/aoms/1177692644}
+}
+
+% Fuente: JMLR (volumen, número y páginas verificados).
+@article{cawley2010,
+  title   = {On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation},
+  author  = {Cawley, Gavin C. and Talbot, Nicola L. C.},
+  journal = {Journal of Machine Learning Research},
+  volume  = {11},
+  number  = {70},
+  pages   = {2079--2107},
+  year    = {2010}
+}
+
+% Fuente: PubMed (volumen, páginas y DOI verificados).
+@article{barnett2005,
+  title   = {Regression to the Mean: What It Is and How to Deal with It},
+  author  = {Barnett, Adrian G. and van der Pols, Jolieke C. and Dobson, Annette J.},
+  journal = {International Journal of Epidemiology},
+  volume  = {34},
+  number  = {1},
+  pages   = {215--220},
+  year    = {2005},
+  doi     = {10.1093/ije/dyh299}
+}
+
+% Metodología (renderizado de vistas). Tu entrada original, sin cambios.
+@article{gonzalez2010measurement,
+  title     = {Measurement of Areas on a Sphere Using {F}ibonacci and Latitude--Longitude Lattices},
+  author    = {Gonz{\'a}lez, {\'A}lvaro},
+  journal   = {Mathematical Geosciences},
+  volume    = {42},
+  number    = {1},
+  pages     = {49--64},
+  publisher = {Springer},
+  year      = {2010}
+}
+
+
+% =====================================================================
+% D. RESERVA: ya no se citan en el plan nuevo. No aparecen en la
+% bibliografía mientras no se citen. Bórralas cuando elimines las
+% secciones antiguas 2.8–2.13 del capítulo 2.
+% =====================================================================
+
+% Se citaba en la antigua sección 2.10 (Photo2CAD). El plan la elimina.
+@misc{harish2021photo2cad,
+  title         = {{Photo2CAD}: Automated {3D} Solid Reconstruction from {2D} Drawings Using {OpenCV}},
+  author        = {Harish, Ajay B. and Prasad, Abhishek Rajendra},
+  year          = {2021},
+  eprint        = {2101.04248},
+  archivePrefix = {arXiv}
+}
+
+
+% =====================================================================
+% NO INCLUIDAS (a propósito)
+% - E3Sym (ICCV 2023) y Je et al. (SIGGRAPH Asia 2024): tu plan dice no citarlas
+%   hasta verificarlas de primera mano.
+% - VPLNet (CVPR 2020): marcada como marginal/opcional en el plan.
+% - Ramachandran (1988) y Horn (shape from shading): solo aplicarían con luz
+%   direccional; tus condiciones cambian el albedo.
+% - Tu antigua entrada zhang2020iterative: reemplazada por lee2020robust
+%   (era un error de atribución, ver sección C).
+% =====================================================================
+
+% ---------- PyTorch3D (renderizado y convención de cámaras, cap. 3) ----------
+
+% Fuente: arXiv:2007.08501 (tech report).
+@article{ravi2020pytorch3d,
+  title   = {Accelerating {3D} Deep Learning with {PyTorch3D}},
+  author  = {Ravi, Nikhila and Reizenstein, Jeremy and Novotny, David and Gordon, Taylor and Lo, Wan-Yen and Johnson, Justin and Gkioxari, Georgia},
+  journal = {arXiv preprint arXiv:2007.08501},
+  year    = {2020}
+}
+
+% Fuente de la convención de ejes (+X izquierda, +Y arriba) y de las esquinas del NDC.
+@misc{pytorch3d_cameras,
+  title        = {Cameras},
+  author       = {{PyTorch3D}},
+  howpublished = {\url{https://pytorch3d.org/docs/cameras}},
+  note         = {Documentación de PyTorch3D, consultado el 15 de noviembre de 2026},
+  year         = {2024}
+}

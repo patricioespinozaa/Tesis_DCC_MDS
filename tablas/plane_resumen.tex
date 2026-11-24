@@ -1,0 +1,45 @@
+% Generado por utils/generar_tablas_latex.py. Requiere booktabs, multirow, adjustbox y longtable (ranking).
+
+\begin{table}[htbp]
+\centering
+\caption{Resumen de todos los prompts del \textit{pipeline} sin malla, simetría planar (promedio sobre 6, 14, 26 vistas). Negrita: mejor valor de la columna en esta tabla. Las métricas angulares imputan $90^\circ$ a los objetos sin predicción; traslación, SDE$_{\mathrm{ref}}$ y $F1_{\mathrm{ref}}$ usan solo los objetos con predicción (de 850).}
+\label{tab:plane_resumen}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Prompt & AUC$_{45^\circ}$ & Mediana ($^\circ$) & P@10$^\circ$ & $F1_{\mathrm{ref}}$ voraz & $F1_{\mathrm{ref}}$ húng. & SDE$_{\mathrm{ref}}$ & Objetos \\
+\midrule
+\multicolumn{8}{l}{\textit{Prompts base del Flujo A}} \\
+\quad\texttt{v00} & 0.362 & 40.4 & 0.293 & 0.185 & 0.201 & 0.0355 & 807 \\
+\quad\texttt{v01} & 0.079 & 83.4 & 0.058 & 0.038 & 0.038 & 0.0336 & 844 \\
+\quad\texttt{v02} & \textbf{0.405} & 42.6 & \textbf{0.384} & \textbf{0.273} & \textbf{0.296} & \textbf{0.0114} & 759 \\
+\quad\texttt{v03} & 0.094 & 83.5 & 0.075 & 0.050 & 0.052 & 0.0370 & 835 \\
+\quad\texttt{v04} & 0.282 & 48.5 & 0.252 & 0.208 & 0.225 & 0.0153 & 682 \\
+\quad\texttt{v05} & 0.154 & 82.9 & 0.128 & 0.078 & 0.082 & 0.0421 & 833 \\
+\quad\texttt{v06} & 0.348 & 48.6 & 0.324 & 0.263 & 0.285 & 0.0130 & 694 \\
+\quad\texttt{v07} & 0.211 & 49.9 & 0.178 & 0.165 & 0.178 & 0.0182 & 621 \\
+\midrule
+\multicolumn{8}{l}{\textit{Variantes \texttt{\_1} del Flujo A}} \\
+\quad\texttt{v00\_1} & 0.278 & 48.8 & 0.236 & 0.182 & 0.198 & 0.0161 & 719 \\
+\quad\texttt{v01\_1} & 0.078 & 82.6 & 0.057 & 0.037 & 0.037 & 0.0287 & \textbf{846} \\
+\quad\texttt{v02\_1} & 0.331 & 48.7 & 0.305 & 0.249 & 0.271 & 0.0131 & 680 \\
+\quad\texttt{v03\_1} & 0.092 & 83.3 & 0.075 & 0.051 & 0.052 & 0.0351 & 835 \\
+\quad\texttt{v04\_1} & 0.234 & 49.8 & 0.202 & 0.179 & 0.193 & 0.0171 & 649 \\
+\quad\texttt{v05\_1} & 0.384 & \textbf{32.8} & 0.347 & 0.237 & 0.258 & 0.0162 & 769 \\
+\midrule
+\multicolumn{8}{l}{\textit{Prompt adicional \texttt{v08}}} \\
+\quad\texttt{v08} & 0.144 & 82.8 & 0.116 & 0.068 & 0.071 & 0.0409 & 843 \\
+\midrule
+\multicolumn{8}{l}{\textit{Prompts de 6 puntos por vista}} \\
+\quad\texttt{v04\_1\_6pts} & 0.169 & 73.3 & 0.135 & 0.143 & 0.154 & 0.0179 & 456 \\
+\quad\texttt{v05\_6pts} & 0.299 & 49.6 & 0.267 & 0.176 & 0.191 & 0.0168 & 767 \\
+\midrule
+\multicolumn{8}{l}{\textit{Flujo B (descripción previa del objeto)}} \\
+\quad\texttt{v04\_1\_flowB} & 0.238 & 49.6 & 0.205 & 0.170 & 0.184 & 0.0174 & 667 \\
+\midrule
+\multicolumn{8}{l}{\textit{Flujo C (descripción y pista)}} \\
+\quad\texttt{v04\_1\_flowC} & 0.059 & 90.0 & 0.042 & 0.069 & 0.075 & 0.0404 & 215 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

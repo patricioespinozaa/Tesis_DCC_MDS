@@ -1,0 +1,38 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_flujoB/experiments_10_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_v02_224_flujoC/experiments_10_11_2026/plane_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Flujos A, B y C en simetría planar con \texttt{plane\_v02} (224~px, \textit{flat}, envío multiimagen).}
+\label{tab:res_flujos_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Vistas & Flujo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{3}{*}{6} & A & 792 & 0.779 & 3.0 & \textbf{0.829} & \textbf{0.645} & \textbf{0.700} & \textbf{0.0012} \\
+ & B & 811 & 0.780 & 3.0 & 0.828 & 0.626 & 0.679 & 0.0021 \\
+ & C & 842 & 0.366 & 76.5 & 0.373 & 0.249 & 0.266 & 0.0199 \\
+\midrule
+\multirow{3}{*}{14} & A & 658 & 0.628 & 4.8 & 0.668 & 0.542 & 0.587 & 0.0020 \\
+ & B & 698 & 0.666 & 4.8 & 0.715 & 0.551 & 0.598 & 0.0021 \\
+ & C & 772 & 0.265 & 79.4 & 0.271 & 0.203 & 0.221 & 0.0339 \\
+\midrule
+\multirow{3}{*}{26} & A & 828 & 0.773 & \textbf{2.6} & 0.754 & 0.614 & 0.669 & 0.0032 \\
+ & B & \textbf{844} & \textbf{0.803} & \textbf{2.6} & 0.781 & 0.628 & 0.683 & 0.0025 \\
+ & C & 830 & 0.213 & 72.1 & 0.172 & 0.119 & 0.129 & 0.0311 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

@@ -1,0 +1,39 @@
+% Generado por utils/generar_tablas_latex.py. Requiere booktabs, multirow, adjustbox y longtable (ranking).
+
+\begin{table}[htbp]
+\centering
+\caption{\textit{Pipeline} sin malla, simetría axial, Flujo C (descripción y pista): métricas angulares. Negrita: mejor valor de la columna en esta tabla. Las métricas angulares imputan $90^\circ$ a los objetos sin predicción; traslación, SDE$_{\mathrm{ref}}$ y $F1_{\mathrm{ref}}$ usan solo los objetos con predicción (de 850).}
+\label{tab:axis_flujoC_angular}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multirow{2}{*}{Prompt} & \multirow{2}{*}{Vistas} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multicolumn{3}{c}{Error angular ($^\circ$)} & \multicolumn{3}{c}{Precisión} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+ &  &  & Media & Mediana & Desv. & @5$^\circ$ & @10$^\circ$ & @15$^\circ$ \\
+\midrule
+\multirow{3}{*}{\texttt{v05\_1\_flowC}} & 6 & \textbf{0.316} & \textbf{58.2} & \textbf{90.0} & 40.2 & \textbf{0.253} & \textbf{0.318} & \textbf{0.334} \\
+ & 14 & 0.214 & 68.8 & \textbf{90.0} & 36.3 & 0.167 & 0.221 & 0.228 \\
+ & 26 & 0.125 & 76.5 & \textbf{90.0} & 29.5 & 0.047 & 0.102 & 0.132 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textit{Pipeline} sin malla, simetría axial, Flujo C (descripción y pista): error de traslación, SDE$_{\mathrm{ref}}$ y cobertura. Negrita: mejor valor de la columna en esta tabla. Las métricas angulares imputan $90^\circ$ a los objetos sin predicción; traslación, SDE$_{\mathrm{ref}}$ y $F1_{\mathrm{ref}}$ usan solo los objetos con predicción (de 850).}
+\label{tab:axis_flujoC_posicion}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Prompt} & \multirow{2}{*}{Vistas} & \multicolumn{2}{c}{Err.\ trasl.} & \multicolumn{2}{c}{Err.\ trasl.\ norm.} & \multicolumn{3}{c}{SDE$_{\mathrm{ref}}$} & \multicolumn{2}{c}{Cobertura} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-9} \cmidrule(lr){10-11}
+ &  & Media & Mediana & Media & Mediana & Media & Mín. & Máx. & Objetos & Puntos \\
+\midrule
+\multirow{3}{*}{\texttt{v05\_1\_flowC}} & 6 & 0.0996 & 0.0190 & 0.0916 & 0.0171 & 0.0317 & 0.0000 & 3.0455 & \textbf{374} & 4.6 \\
+ & 14 & \textbf{0.0514} & \textbf{0.0147} & \textbf{0.0464} & \textbf{0.0137} & \textbf{0.0116} & 0.0000 & 0.2386 & 244 & 12.2 \\
+ & 26 & 0.0929 & 0.0391 & 0.0823 & 0.0352 & 0.0443 & 0.0001 & 2.0837 & 168 & 24.6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,30 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/pareado/plane_v02_s224_flat_ndcfix_sdat_mp1_nomesh.csv
+\begin{table}[htbp]
+\centering
+\caption{Estimador original frente al final en simetría planar.}
+\label{tab:res_estimador_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Vistas} & \multicolumn{2}{c}{AUC$_{45^\circ}$} & \multicolumn{2}{c}{Mediana ($^\circ$)} & \multicolumn{2}{c}{$F1_{\mathrm{ref}}$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+ & Cámaras & $S_{\mathrm{dat}}$ & Cámaras & $S_{\mathrm{dat}}$ & Cámaras & $S_{\mathrm{dat}}$ & Media & IC inf. & IC sup. & & \\
+\midrule
+6 & 0.455 & 0.779 & 39.7 & 3.0 & 0.257 & 0.645 & -14.2 & -15.4 & -13.0 & 569 & 43 \\
+14 & 0.391 & 0.628 & 46.6 & 4.8 & 0.301 & 0.542 & -13.7 & -15.5 & -12.0 & 262 & 33 \\
+26 & 0.368 & 0.773 & 41.5 & 2.6 & 0.260 & 0.614 & -18.4 & -19.9 & -17.0 & 490 & 37 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Estimador original: puntaje por cámaras. Estimador final: $S_{\mathrm{dat}}$. Ambos predicen un plano por objeto. Mismos puntos de Molmo2 con el \textit{prompt} \texttt{v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Dif.\ de error: diferencia objeto a objeto del error angular (final $-$ original) sobre los 850 objetos, con $90^\circ$ imputados a los objetos sin predicción; negativo favorece al estimador final. IC 95\% \textit{bootstrap} pareado. Mejoran/Empeoran: objetos cuyo error baja/sube más de $1^\circ$.
+\end{minipage}
+\end{table}

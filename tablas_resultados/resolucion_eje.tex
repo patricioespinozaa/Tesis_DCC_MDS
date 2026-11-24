@@ -1,0 +1,38 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_1136/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/ndcfix_448/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/axis_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Efecto de la resolución en simetría axial con \texttt{axis\_v04} (\textit{flat}, envío multiimagen).}
+\label{tab:res_resolucion_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Vistas & Resolución & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{3}{*}{6} & 224~px & \textbf{831} & 0.590 & 7.4 & 0.412 & 0.554 & 0.0123 \\
+ & 448~px & \textbf{831} & \textbf{0.608} & \textbf{6.3} & \textbf{0.458} & \textbf{0.571} & 0.0136 \\
+ & 1136~px & 816 & 0.577 & 8.4 & 0.421 & 0.536 & 0.0133 \\
+\midrule
+\multirow{3}{*}{14} & 224~px & 816 & 0.581 & 8.1 & 0.324 & 0.549 & \textbf{0.0101} \\
+ & 448~px & 800 & 0.546 & 9.1 & 0.387 & 0.511 & 0.0141 \\
+ & 1136~px & 775 & 0.416 & 30.6 & 0.227 & 0.326 & 0.0199 \\
+\midrule
+\multirow{3}{*}{26} & 224~px & 806 & 0.506 & 14.6 & 0.131 & 0.358 & 0.0217 \\
+ & 448~px & 750 & 0.292 & 45.2 & 0.109 & 0.180 & 0.0402 \\
+ & 1136~px & 765 & 0.188 & 54.7 & 0.035 & 0.078 & 0.0345 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: El eje se estima con EXP-E. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.  Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}

@@ -1,0 +1,42 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/axis_v04_224_axis_molmopoint/experiments_13_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/molmopoint/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/ndcfix_single_oct26/experiments_05_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/qwen3vl/experiments_05_11_2026/axis_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Comparación de VLMs en simetría axial con \texttt{axis\_v04} (224~px, \textit{flat}, una vista por llamada).}
+\label{tab:res_vlms_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Vistas & Modelo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & SDE$_{\mathrm{ref}}$ \\
+\midrule
+\multirow{4}{*}{6} & Molmo2-8B & \textbf{850} & 0.496 & 14.6 & 0.298 & 0.432 & 0.0161 \\
+ & MolmoPoint-8B (frase) & 842 & 0.574 & 9.2 & 0.386 & 0.509 & 0.0245 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.618 & 6.4 & 0.433 & 0.584 & 0.0102 \\
+ & Qwen3-VL-8B & 849 & 0.322 & 35.4 & 0.047 & 0.132 & 0.0395 \\
+\midrule
+\multirow{4}{*}{14} & Molmo2-8B & \textbf{850} & 0.520 & 12.5 & 0.335 & 0.471 & 0.0117 \\
+ & MolmoPoint-8B (frase) & 849 & 0.620 & 6.0 & 0.458 & 0.574 & 0.0169 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.647 & 4.8 & 0.513 & 0.617 & 0.0072 \\
+ & Qwen3-VL-8B & \textbf{850} & 0.331 & 33.5 & 0.048 & 0.139 & 0.0356 \\
+\midrule
+\multirow{4}{*}{26} & Molmo2-8B & \textbf{850} & 0.535 & 10.6 & 0.366 & 0.493 & 0.0094 \\
+ & MolmoPoint-8B (frase) & \textbf{850} & \textbf{0.672} & \textbf{4.2} & \textbf{0.541} & \textbf{0.642} & 0.0070 \\
+ & MolmoPoint-8B (completo) & \textbf{850} & 0.656 & \textbf{4.2} & 0.535 & 0.628 & \textbf{0.0056} \\
+ & Qwen3-VL-8B & \textbf{850} & 0.346 & 33.6 & 0.087 & 0.154 & 0.0275 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: El eje se estima con EXP-E. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.  Negrita: mejor valor de la columna.
+\end{minipage}
+\end{table}
