@@ -6,21 +6,27 @@
 % =====================================================================
 
 Este capítulo presenta los resultados de la inferencia de simetría sobre
-los 850 objetos de cada tipo. Las secciones siguen el orden de las
-preguntas de investigación: primero se establecen las referencias sin
-información visual (Sección~\ref{sec:res-protocolo}); luego se analizan el
+los 850 objetos de cada tipo. Primero se establecen referencias que no usan
+los puntos del VLM (Sección~\ref{sec:res-protocolo}). Luego se analiza el
 diseño de la consulta al VLM (Sección~\ref{sec:res-consulta}), las
-condiciones de entrada (Sección~\ref{sec:res-entrada}) y el estimador
-geométrico (Sección~\ref{sec:res-estimador}); con ello se contrasta la
-mejor configuración frente a las referencias
-(Sección~\ref{sec:res-mejor}), se descompone el error mediante la
-retroproyección sobre la malla (Sección~\ref{sec:res-malla}), se examina
-si los aciertos reflejan estructura o sesgo
-(Sección~\ref{sec:res-sesgo}), se evalúa la generalización a otros VLMs
-(Sección~\ref{sec:res-vlms}) y se contrasta con un método con acceso a la
-malla (Sección~\ref{sec:res-aguirre}). En cada sección se reporta primero
-la simetría axial y luego la planar. La Tabla~\ref{tab:res-hoja-ruta}
-relaciona cada pregunta e hipótesis con la sección que la responde.
+condiciones de entrada (Sección~\ref{sec:res-entrada}) y el estimador de plano
+(Sección~\ref{sec:res-estimador}), contrastando la mejor configuración frente
+a las referencias (Sección~\ref{sec:res-mejor}).
+
+Respecto al análisis, se descompone el error entre los puntos del VLM y la
+triangulación mediante la retroproyección sobre la malla
+(Sección~\ref{sec:res-malla}), se evalúan otros VLMs
+(Sección~\ref{sec:res-vlms}) y se examina si los aciertos reflejan estructura
+o sesgo (Sección~\ref{sec:res-sesgo}).
+
+Finalmente, los resultados se comparan con un método con acceso a la malla
+(Sección~\ref{sec:res-aguirre}) y se resumen por pregunta e hipótesis
+(Sección~\ref{sec:res-sintesis}).
+
+En cada sección se reporta primero la simetría axial y luego la planar, y al
+inicio de cada una se indica la pregunta o hipótesis que aborda. La
+Tabla~\ref{tab:res-hoja-ruta} relaciona cada pregunta e hipótesis con las
+secciones que la responden.
 
 \begin{table}[htbp]
   \centering
@@ -29,127 +35,186 @@ relaciona cada pregunta e hipótesis con la sección que la responde.
   \label{tab:res-hoja-ruta}
   \begin{tabular}{lll}
     \toprule
-    Pregunta / hipótesis & Contenido & Sección \\
+    \begin{tabular}[b]{@{}l@{}}Pregunta /\\ hipótesis\end{tabular} & Contenido & Sección \\
     \midrule
-    PI1 & Comparación con referencias sin información
+    \refPI{1} & Comparación con referencias que no usan los puntos del VLM
         & \ref{sec:res-protocolo}, \ref{sec:res-mejor} \\
-    PI2 & Efecto del prompt, del número de vistas y del tipo de simetría
-        & \ref{sec:res-consulta}, \ref{sec:res-entrada} \\
-    PI3 & Error de triangulación frente a error de los puntos
+    \refPI{2} & Efecto del \textit{prompt}, del número de vistas y del tipo de simetría
+        & \ref{sec:res-consulta}, \ref{sec:res-entrada}, \ref{sec:res-estimador} \\
+    \refPI{3} & Error de triangulación frente a error de los puntos
         & \ref{sec:res-malla} \\
-    PI4 & Sesgos del modelo y del conjunto de datos; otros VLMs
-        & \ref{sec:res-sesgo}, \ref{sec:res-vlms} \\
-    H1  & Mejor que el azar y que los predictores triviales
+    \refPI{4} & Sesgos del modelo y del conjunto de datos, y otros VLMs
+        & \ref{sec:res-vlms}, \ref{sec:res-sesgo} \\
+    \refH{1}  & Mejor que el azar y que los predictores triviales
         & \ref{sec:res-mejor} \\
-    H2  & Retroproyección sobre la malla al menos tan precisa
-        & \ref{sec:res-malla} \\
+    \refH{2}  & Retroproyección sobre la malla al menos tan precisa
+        & \ref{sec:res-malla}, \ref{sec:res-aguirre} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+\newpage
 % ---------------------------------------------------------------------
-\section{Protocolo de lectura y referencias sin información}
+\section{Lectura de los resultados y líneas base}
 \label{sec:res-protocolo}
 % [PI1]
 % ---------------------------------------------------------------------
 
+Esta sección aborda la \refPI{1}. Define cómo leer las tablas del capítulo y las
+tres referencias que no usan los puntos del VLM, es decir, el azar, los
+predictores triviales y los puntos al azar dentro de la silueta, frente a las
+que se compara el método en la Sección~\ref{sec:res-mejor}.
+
 \subsection{Población, cobertura, imputación y métricas ajustadas}
 \label{subsec:res-poblacion}
-% Cómo leer las tablas: N = 850, imputación de 90° en eje, objetos sin
-% predicción en plano, R_adj y F1_adj (Ec. 3.18).
 
 Todas las tablas de este capítulo usan los 850 objetos de cada tipo de simetría
-y $n_v\in\{6,14,26\}$. Salvo que se indique otra cosa, corresponden a la
-condición de referencia de la Sección~\ref{sec:sm_condiciones}: resolución
-224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A, con EXP-E en eje
-y $S_{\text{dat}}$ con un plano por objeto en plano.
+y un número de vistas usadas $n_v\in\{6,14,26\}$. Salvo que se indique otra cosa, corresponden a la
+configuración base de la Sección~\ref{sec:sm_condiciones}, es decir,
+resolución de 224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A vía Molmo2-8B.
 
-La columna \textit{Objetos} indica la cobertura, es decir, cuántos de los 850
-objetos recibieron una predicción. Las métricas angulares (AUC$_{45^\circ}$,
-error mediano y P@$\theta$) se calculan sobre los 850 objetos e imputan
-$90^\circ$ a los que no tienen predicción, de modo que una caída de cobertura
-se refleja en ellas. Una mediana de $90.0^\circ$ indica que más de la mitad de
-los objetos no recibió predicción. En cambio, la traslación, SDE$_{\text{ref}}$
-y $F1_{\text{ref}}$ usan solo los objetos con predicción: una configuración que
-se abstiene en los objetos difíciles puede mejorar estas métricas sin detectar
-mejor la simetría. Por eso las comparaciones se basan principalmente en el
-AUC$_{45^\circ}$, y $F1_{\text{ref}}$ se lee junto a la cobertura.
+Siguiendo lo descrito en la Sección~\ref{sec:evaluacion}, la columna
+\textit{Objetos} indica la cobertura, o sea, cuántos de los 850 objetos
+recibieron una predicción. Las métricas angulares (AUC$_{45^\circ}$, error
+mediano y P@$\theta$) se calculan sobre los 850 objetos e imputan $90^\circ$ a
+los que no tienen predicción, por lo que una menor cobertura las empeora. Así,
+una mediana de $90.0^\circ$ indica que más de la mitad de los objetos quedó sin
+predicción. En cambio, la traslación, el $SDE$ y el $F1$ consideran solo los
+objetos con predicción, y por eso deben leerse junto a la cobertura.
 
-Las comparaciones pareadas reportan la diferencia del error angular objeto a
-objeto sobre los 850 objetos, con su intervalo de confianza del 95\%
-(\textit{bootstrap} pareado) y el número de objetos cuyo error baja o sube más
-de $1^\circ$. Todas las cifras de este capítulo provienen de los CSV de
-\texttt{resultados\_finales/} y se generan con
-\texttt{utils/generar\_tablas\_resultados\_cap4.py}, que registra la procedencia
-de cada celda.
+En la retroproyección sobre la malla (Sección~\ref{sec:res-malla}) y en la
+rotación de los objetos planares (Sección~\ref{subsec:res-ejes-mundo}) se
+agrega además una comparación objeto a objeto, que reporta la diferencia media
+del error angular con su intervalo de confianza del 95\% y cuántos objetos
+mejoran o empeoran en más de $1^\circ$.
 
 \subsection{Línea base aleatoria}
 \label{subsec:res-azar}
-% Fusiona las actuales 4.1.1 y 4.2.1 (Tablas 4.1 y 4.12). Eje y plano.
 
-La Tabla~\ref{tab:res_azar} resume el desempeño de un predictor que elige la
-dirección del eje o la normal del plano al azar. En eje, la simulación coincide
-con la forma cerrada: AUC$_{45^\circ}=0.100$ y error medio de $57.3^\circ$. En
-plano, el azar obtiene un AUC algo mayor ($0.118$) y un error medio menor
-($54.6^\circ$), porque el error se mide contra el plano de referencia más
-cercano y 158 objetos tienen más de uno. Su $F1_{\text{ref}}$ voraz es
-$0.009$.
+Como referencia aleatoria se usa un predictor que elige la dirección del eje o
+la normal del plano al azar. Para cada uno de los 850 objetos se sortea una
+dirección uniforme en la esfera, se evalúa con las mismas métricas del método y
+el proceso se repite 1.000 veces, reportando el promedio. En eje se obtiene un
+AUC$_{45^\circ}$ de $0.100$ y un error medio de $57.3^\circ$. En plano, el AUC
+es algo mayor ($0.118$) y el error medio menor ($54.6^\circ$), porque el error
+se mide contra el plano de referencia más cercano y 158 objetos tienen más de
+uno (Tabla~\ref{tab:res_azar}).
 
 \input{tablas_resultados/azar}
 \clearpage
 
+
+
+\newpage
 \subsection{Predictores triviales}
 \label{subsec:res-triviales}
 % Siempre X, Y, Z, {X,Z}, {X,Y,Z}, calculados sobre los 850 objetos.
 % Viene de la actual 4.3.3 (Tabla 4.21), que hoy usa la muestra de 30+30.
 
 Los predictores triviales devuelven siempre las mismas direcciones cartesianas,
-sin mirar el objeto (Tablas~\ref{tab:res_triviales_eje}
-y~\ref{tab:res_triviales_plano}). En eje, ninguno se distingue del azar: su
-AUC$_{45^\circ}$ va de $0.096$ a $0.105$, porque los ejes de referencia están
-orientados uniformemente. En plano ocurre lo contrario. Predecir siempre el
+también sin mirar el objeto (Tablas~\ref{tab:res_triviales_eje}
+y~\ref{tab:res_triviales_plano}).
+
+En el caso de simetría axiales (eje), 
+ninguno se distingue del azar ya que su 
+AUC$_{45^\circ}$ va de $0.096$ a $0.105$, esto debido a que los ejes de referencia están
+orientados uniformemente (Sección~\ref{sec:orientacion}). 
+
+Por otra parte, para la simetría planar ocurre lo contrario. Predecir siempre el
 plano de normal $X$ obtiene un recall de $0.849$, una precisión de $0.936$ y un
-$F1_{\text{ref}}$ voraz de $0.783$ (húngaro $0.852$), y el par $\{X,Z\}$ alcanza
-un $F1_{\text{ref}}$ voraz de $0.887$. Estos valores son consecuencia de la pose
-canónica de las anotaciones planares (Sección~\ref{sec:orientacion}).
+$F1$ voraz de $0.783$ (húngaro $0.852$), y el par $\{X,Z\}$ alcanza
+un $F1$ voraz de $0.887$. Estos valores tan altos son consecuencia de la pose
+canónica de los objetos planares provenientes desde ShapeNet\cite{chang2015shapenet}.
 
 \input{tablas_resultados/triviales_eje}
 \input{tablas_resultados/triviales_plano}
+
+
 \clearpage
 
+
+
+
+
+
+\newpage
 \subsection{Puntos aleatorios dentro de la silueta}
 \label{subsec:res-silueta}
-% PI1(iii). Si no se ejecuta este experimento, eliminar esta subsección
-% y quitar (iii) de PI1 en el Capítulo 1.
+% PI1(iii).
 
-\verificar{Experimento no ejecutado. Si no se va a correr, eliminar esta
-subsección y el punto (iii) de PI1 en el Capítulo~1.}
+A diferencia de los predictores de azar y triviales, este baseline
+utiliza el mismo método que Molmo2 salvo la elección de los puntos.
 
+Para cada objeto y número de vistas se toman las mismas vistas que recibiría el VLM,
+y en cada vista se sortean dos píxeles distintos, de forma uniforme, dentro de la
+silueta del objeto. Los puntos pasan por
+el mismo estimador para inferir eje/plano de simetría y el sorteo se repite con
+varias semillas para obtener resultados más robustos.
+
+En la simetría axial (Tabla~\ref{tab:res_silueta_eje}), los puntos al azar dentro de la
+silueta obtienen un AUC$_{45^\circ}$ de $0.323$, $0.397$ y $0.489$ para
+$n_v\in\{6,14,26\}$. El desempeño mejora con el número de vistas, disminuyendo el error
+mediano de $37.3^\circ$ a $16.7^\circ$ y la precisión a $10^\circ$ aumenta
+de $0.166$ a $0.382$. Estos resultados son esperables, pues la forma de la silueta 
+ya contiene información sobre el eje, en particular en los objetos alargados en su 
+dirección. Además, con más vistas el estimador mejora al combinar más planos de interpretación por objeto.
+
+En la simetría planar (Tabla~\ref{tab:res_silueta_plano}) el resultado es distinto pues el
+AUC$_{45^\circ}$ es de $0.213$, $0.188$ y $0.172$ para $n_v\in\{6,14,26\}$, disminuyendo entre más vistas se consideran. El error mediano por su parte está entre $57.2^\circ$ y $67.8^\circ$, cercano a los
+$56.0^\circ$ de una normal sorteada al azar (Tabla~\ref{tab:res_azar}), y el $F1$ no pasa de $0.053$. A
+diferencia del eje, la silueta no contiene por sí sola la orientación del
+plano. Los puntos repartidos por toda la silueta no se concentran sobre el
+plano de simetría, y el ajuste de un plano a ellos no lo recupera.
+
+En ambos tipos de simetría la variación entre semillas es pequeña (desviación
+del AUC de $0.013$ como máximo), por lo que estos valores no dependen del sorteo.
+
+\input{tablas_resultados/silueta_eje}
+\input{tablas_resultados/silueta_plano}
+\clearpage
+
+
+
+
+
+
+\newpage
 % ---------------------------------------------------------------------
-\section{Diseño de la consulta al VLM}
+\section{Diseño de prompts para el VLM}
 \label{sec:res-consulta}
 % [PI2: prompt]
 % ---------------------------------------------------------------------
 
+Esta sección y las dos siguientes abordan la \refPI{2}. Aquí se analiza el efecto de
+la formulación del \textit{prompt} y del contexto semántico.
+
 \subsection{Simetría axial}
 \label{subsec:res-prompts-eje}
-% Prompts base (v00--v05), variantes _1, rondas 2--5 (v06--v08,
-% grilla lit2_grid, CoT lit3_cot). En el cuerpo, solo una tabla resumen;
+% Prompts base (v00--v05), variantes _1 y rondas 2 y 3 (v06--v08).
+% En el cuerpo, solo una tabla resumen;
 % las tablas completas van al Anexo~\ref{anx:tablas-completas}.
 
-La Tabla~\ref{tab:res_prompts_eje} compara los 15 \textit{prompts} axiales. Los
-mejores piden puntos directamente sobre el eje: \texttt{v04} (polos) obtiene el
-mayor AUC promedio ($0.559$), seguido de \texttt{v08} ($0.554$), \texttt{v06}
-($0.550$) y \texttt{v04\_1} ($0.530$). \texttt{v08} logra el mejor AUC con 6
-vistas ($0.603$) y el menor error mediano en las tres configuraciones
+La Tabla~\ref{tab:res_prompts_eje} compara los 15 \textit{prompts} axiales, aquellos
+con mejor desempeño corresponden a los que piden puntos directamente sobre el 
+eje, en específico sobre los polos. Entre ellos, \texttt{v04} obtiene el
+mayor AUC promedio con $0.559$, seguido de \texttt{v08} con $0.554$, \texttt{v06}
+con $0.550$ y \texttt{v04\_1} con $0.530$. Con solo 6 vistas, \texttt{v08} logra el mejor AUC 
+($0.603$) y el menor error mediano en las tres configuraciones
 ($4.6^\circ$, $6.7^\circ$ y $13.1^\circ$). Los \textit{prompts} bilaterales,
 cuyos puntos rodean al eje (\texttt{v01}, \texttt{v03} y sus variantes), quedan
-bajo $0.29$, con errores medianos sobre $57^\circ$. Las variantes \texttt{\_1}
-no siempre mejoran a su versión base: \texttt{v02\_1} sube de $0.324$ a $0.381$,
+bajo un AUC medio de $0.29$, con errores medianos de al menos $57^\circ$.
+
+Por otra parte, las variantes de la segunda iteración (\texttt{\_1})
+no siempre mejoran a su versión base. Por ejemplo, el AUC promedio de \texttt{v02\_1} sube de $0.324$ a $0.381$,
 pero \texttt{v00\_1} y \texttt{v05\_1} bajan de $0.412$ a $0.185$ y de $0.297$ a
-$0.176$. En casi todos los \textit{prompts}, el AUC disminuye al aumentar el
-número de vistas; con \texttt{v04}, pasa de $0.590$ con 6 vistas a $0.506$ con
+$0.176$ respectivamente. Además. en casi todos los \textit{prompts}, el AUC disminuye al aumentar el
+número de vistas, por ejemplo, con \texttt{v04}, pasa de $0.590$ con 6 vistas a $0.506$ con
 26.
+
+La sellección de los mejores \textit{prompts} se realiza según el criterio de la
+Sección~\ref{sec:sm_comparacion_prompts}, y las métricas completas de cada uno
+están en la Tabla~\ref{tab:res_completa_prompts_eje} del
+Anexo~\ref{anx:tablas-completas}.
 
 \input{tablas_resultados/prompts_eje}
 \clearpage
@@ -158,18 +223,25 @@ número de vistas; con \texttt{v04}, pasa de $0.590$ con 6 vistas a $0.506$ con
 \label{subsec:res-prompts-plano}
 % Ídem para plano.
 
-En plano (Tabla~\ref{tab:res_prompts_plano}), el mejor \textit{prompt} es
-\texttt{v02} (costura), con un AUC promedio de $0.727$, seguido de
-\texttt{v00\_1} ($0.696$), \texttt{v04} ($0.678$) y \texttt{v06} ($0.666$). Al
-igual que en eje, los \textit{prompts} bilaterales (\texttt{v01}, \texttt{v03} y
-sus variantes) quedan bajo $0.08$. También rinden poco \texttt{v05} ($0.146$),
+En la inferencia de planos (Tabla~\ref{tab:res_prompts_plano}), el mejor \textit{prompt} es
+\texttt{v02}, con un AUC promedio de $0.727$, seguido de
+\texttt{v00\_1} con $0.696$, \texttt{v04} con $0.678$ y \texttt{v06} con $0.666$. 
+
+Al igual que en las inferencias de eje, los \textit{prompts} bilaterales (\texttt{v01}, \texttt{v03} y
+sus variantes) quedan bajo un AUC medio de $0.08$. También se observa un bajo rendimiento para el \textit{prompt} \texttt{v05} ($0.146$),
 que pide los extremos más distantes de la traza, y \texttt{v08} ($0.132$), cuya
 autoverificación descarta los puntos cercanos a la columna central de la
-imagen. A diferencia del eje, el AUC de los mejores \textit{prompts} no decrece
-con el número de vistas: tiene su peor valor con 14 vistas y se recupera con 26
-(\texttt{v02}: $0.779$, $0.628$ y $0.773$). En $F1_{\text{ref}}$ voraz, los
+imagen.
+
+A diferencia del eje, el AUC de los mejores \textit{prompts} no decrece 
+con el número de vistas sino que tiene su peor valor con 14 vistas y se recupera con 26
+(\texttt{v02}: $0.779$, $0.628$ y $0.773$). Respecto a la métrica $F1$ voraz, los
 mejores valores son los de \texttt{v07} con 26 vistas ($0.725$) y \texttt{v04}
 con 6 ($0.707$).
+
+El orden sigue el mismo criterio que en eje, con $F1$ para desempatar
+(Sección~\ref{sec:sm_comparacion_prompts}). Las métricas completas están en la
+Tabla~\ref{tab:res_completa_prompts_plano} del Anexo~\ref{anx:tablas-completas}.
 
 \input{tablas_resultados/prompts_plano}
 \clearpage
@@ -180,46 +252,60 @@ con 6 ($0.707$).
 % declarado de antemano. De ser posible, selección en el subconjunto de
 % desarrollo y reporte en el de prueba.
 
-Los tres mejores \textit{prompts} de cada tipo se repitieron a 448~px, y el
+Siguiendo el criterio de la Sección~\ref{sec:sm_mejor_prompt}, los tres mejores
+\textit{prompts} de cada tipo se repitieron a 448~px, y el
 mejor también a 1136~px (Tablas~\ref{tab:res_seleccion_eje}
-y~\ref{tab:res_seleccion_plano}). En eje, \texttt{v04} mantiene el mejor AUC
+y~\ref{tab:res_seleccion_plano}, con todas las métricas en las
+Tablas~\ref{tab:res_completa_seleccion_eje} y~\ref{tab:res_completa_seleccion_plano}
+del Anexo~\ref{anx:tablas-completas}). 
+
+Los resultados muestran que en la simetría axial \texttt{v04} mantiene el mejor AUC
 promedio a 224~px ($0.559$) y a 448~px ($0.482$), con una caída similar a la de
 \texttt{v06} ($-0.077$ y $-0.076$) y menor que la de \texttt{v08} ($-0.120$). En
-plano, \texttt{plane\_v02} obtiene el mejor AUC en las tres resoluciones
-($0.727$, $0.702$ y $0.673$) y la menor caída entre 224 y 448~px ($-0.025$). Por
-eso \texttt{axis\_v04} y \texttt{plane\_v02} son los \textit{prompts} de
-referencia del resto del capítulo. La tabla incluye también
-\texttt{plane\_v05\_1} y \texttt{plane\_v06}, de la primera selección, hecha con
-el puntaje original.
+la planar, \texttt{plane\_v02} obtiene el mejor AUC en las tres resoluciones
+($0.727$, $0.702$ y $0.673$) y la menor caída entre 224 y 448~px ($-0.025$).
+
+Por tanto, \texttt{axis\_v04} y \texttt{plane\_v02}, que obtienen el mayor AUC promedio y 
+la menor caída al aumentar la resolución, se fijan como \textit{prompts} de referencia 
+para el resto del capítulo.
 
 \input{tablas_resultados/seleccion_eje}
 \input{tablas_resultados/seleccion_plano}
-\clearpage
 
 \subsection{Contexto semántico: Flujos B y C}
 \label{subsec:res-flujos}
 % Actuales 4.1.8 y 4.2.8. Usar métricas ajustadas por cobertura.
 
 Las Tablas~\ref{tab:res_flujos_eje} y~\ref{tab:res_flujos_plano} comparan los
-flujos. Agregar una descripción del objeto (Flujo~B) no produce un efecto
-consistente en eje: con \texttt{v04}, el AUC cambia entre $-0.015$ y $+0.016$
-según el número de vistas. En plano, el Flujo~B iguala al~A con 6 vistas
+flujos enunciados en la Sección~\ref{sec:flujos} con los \textit{prompts} de
+referencia, \texttt{axis\_v04} y \texttt{plane\_v02}. Se puede observar que agregar
+una descripción del objeto (Flujo~B) no produce un efecto
+consistente en eje, ya que el AUC de \texttt{axis\_v04} cambia entre $-0.015$ y $+0.016$
+según el número de vistas. Por otra parte, en simetrías planares, el Flujo~B iguala al~A con 6 vistas
 ($0.780$ frente a $0.779$) y lo supera con 14 ($0.666$ frente a $0.628$) y con
-26 ($0.803$ frente a $0.773$). El Flujo~C, que reemplaza el \textit{prompt} por
-uno construido a partir de la descripción, empeora en ambos tipos. En eje deja
-sin predicción a la mayoría de los objetos (cobertura de 374, 244 y 168, con
-mediana de $90.0^\circ$), y en plano, aunque cubre casi todos los objetos, su
-AUC cae a $0.366$, $0.265$ y $0.213$.
+26 ($0.803$ frente a $0.773$).
+
+El Flujo~C, que reemplaza el \textit{prompt} por
+uno construido a partir de la descripción y de la pista de ubicación, empeora en
+ambos tipos. En eje deja sin predicción a la mayoría de los objetos (cobertura de
+374, 244 y 168, con mediana de $90.0^\circ$) y su AUC baja a $0.317$, $0.215$ y
+$0.126$ para las vistas 6, 14 y 26 respectivamente, frente a los AUc $0.590$, $0.581$ y $0.506$ del Flujo~A. En plano, aunque cubre
+casi todos los objetos, su AUC cae a $0.366$, $0.265$ y $0.213$, frente a $0.779$,
+$0.628$ y $0.773$ del Flujo A.
 
 \input{tablas_resultados/flujos_eje}
 \input{tablas_resultados/flujos_plano}
 \clearpage
 
+\newpage
 % ---------------------------------------------------------------------
 \section{Condiciones de entrada}
 \label{sec:res-entrada}
 % [PI2: vistas]
 % ---------------------------------------------------------------------
+
+Esta sección continúa con la \refPI{2}, analizando el efecto del número de vistas,
+del modo de envío, de la resolución y de la iluminación.
 
 \subsection{Número de vistas y modo de envío}
 \label{subsec:res-vistas-envio}
@@ -227,14 +313,18 @@ AUC cae a $0.366$, $0.265$ y $0.213$.
 % Figura sugerida: AUC según n_v, en ambos modos.
 
 Las Tablas~\ref{tab:res_envio_eje} y~\ref{tab:res_envio_plano} comparan el
-envío multiimagen con el envío de una vista por llamada. En eje, el envío
-multiimagen es mejor con 6 y 14 vistas ($0.590$ frente a $0.496$ y $0.581$
-frente a $0.520$), pero su AUC disminuye con el número de vistas, mientras que
-el de una vista por llamada aumenta ($0.496$, $0.520$ y $0.535$) y lo supera con
-26 vistas ($0.535$ frente a $0.506$). En plano, una vista por llamada es mejor
+envío multiimagen con el envío de una vista por llamada. En la simetría axial, el envío
+multiimagen tiene mayor AUC con 6 y 14 vistas ($0.590$ frente a $0.496$ y $0.581$
+frente a $0.520$). Sin embargo, este disminuye cuando aumenta el número de vistas, mientras que
+el modo de envío de una vista por llamada aumenta ($0.496$, $0.520$ y $0.535$) y lo supera con
+26 vistas ($0.535$ frente a $0.506$). 
+
+En simetría planar, una vista por llamada es mejor
 con 6 vistas ($0.831$ frente a $0.779$) y con 14 ($0.831$ frente a $0.628$),
 donde no aparece la caída del envío multiimagen, pero se desploma con 26
-($0.530$, con mediana de $20.4^\circ$ y $F1_{\text{ref}}$ de $0.139$). El envío
+($0.530$, con mediana de $20.4^\circ$ y $F1$ de $0.139$). 
+
+Dentro de las ventajas más notorias es que el envío
 de una vista por llamada obtiene predicción para los 850 objetos en todos los
 casos.
 
@@ -242,186 +332,226 @@ casos.
 \input{tablas_resultados/envio_plano}
 \clearpage
 
+\newpage
 \subsection{Resolución}
 \label{subsec:res-resolucion}
 % Actuales 4.1.6 y 4.2.6 (224, 448 y 1136 px).
 
-Aumentar la resolución no mejora el eje (Tabla~\ref{tab:res_resolucion_eje}).
+De la Tabla~\ref{tab:res_resolucion_eje} se puede observar que al aumentar la resolución no mejoraron los resultados axiales.
 Con 6 vistas, 448~px sube levemente el AUC ($0.608$ frente a $0.590$), pero con
-14 y 26 vistas lo reduce ($0.546$ y $0.292$), y a 1136~px la caída es mayor
-($0.577$, $0.416$ y $0.188$). En plano (Tabla~\ref{tab:res_resolucion_plano}),
+14 y 26 vistas lo reduce ($0.546$ y $0.292$), y para los 3 set de vistas a 1136~px la caída es mayor
+($0.577$, $0.416$ y $0.188$). 
+
+Por otra parte, en los planares (Tabla~\ref{tab:res_resolucion_plano}),
 con 6 y 14 vistas el AUC baja al aumentar la resolución, sobre todo porque cae
 la cobertura (de 792 a 673 objetos con 6 vistas y de 658 a 499 con 14). Con 26
-vistas, en cambio, mejora ($0.773$, $0.827$ y $0.846$), y $F1_{\text{ref}}$
+vistas, en cambio, mejora ($0.773$, $0.827$ y $0.846$), y $F1$
 voraz llega a $0.734$ a 1136~px.
 
 \input{tablas_resultados/resolucion_eje}
 \input{tablas_resultados/resolucion_plano}
 \clearpage
 
-\subsection{Variación fotométrica}
+\subsection{Variación de iluminación}
 \label{subsec:res-fotometrica}
 % Tono de gris de la malla (actuales 4.1.7 y 4.2.7).
 
-La iluminación casi no afecta los resultados (Tablas~\ref{tab:res_iluminacion_eje}
-y~\ref{tab:res_iluminacion_plano}). En eje, la mayor diferencia de AUC respecto
-de \textit{flat} es de $0.013$ (\textit{brighter} con 26 vistas). En plano es
-de $0.025$ (\textit{brighter} con 14 vistas), y la cobertura cambia en menos de
+A partir de las tablas Tablas~\ref{tab:res_iluminacion_eje}
+y~\ref{tab:res_iluminacion_plano} se observa que 
+la iluminación casi no afecta los resultados. En la simetría axial, la mayor diferencia de AUC respecto
+de \textit{flat} es de $0.013$ (\textit{brighter} con 26 vistas). Mientras que para
+la simetría planar, la mayor diferencia es
+de $0.025$ (\textit{brighter} con 14 vistas). Asimismo, la cobertura cambia en menos de
 30 objetos.
 
 \input{tablas_resultados/iluminacion_eje}
 \input{tablas_resultados/iluminacion_plano}
 \clearpage
 
-\subsection{Selección de vistas por oráculo}
-\label{subsec:res-oraculo}
-% Actual 4.11. Rotular como cota superior, porque usa la referencia.
-% Debe describirse antes en el Capítulo 3.
-
-\verificar{Experimento no ejecutado con la versión final del método. Si no se
-va a correr, eliminar esta subsección.}
-
+\newpage
 % ---------------------------------------------------------------------
 \section{Estimador geométrico}
 \label{sec:res-estimador}
+% [PI2]
 % ---------------------------------------------------------------------
 
-\subsection{Ablaciones del estimador de eje}
-\label{subsec:res-ablaciones-eje}
-% EXP-A a EXP-E (Tabla 3.8).
-
-La Tabla~\ref{tab:res_estimador_eje} compara, sobre los mismos puntos de
-\texttt{axis\_v04}, el ajuste por SVD sin reponderar con el estimador final
-EXP-E. La mejora es pequeña: el AUC sube $0.008$, $0.001$ y $0.005$, y el error
-mediano baja de $8.6^\circ$ a $7.4^\circ$ con 6 vistas. La diferencia media del
-error por objeto es de $-0.2^\circ$ con 6 vistas y su intervalo de confianza
-llega a cero; con 14 y 26 vistas, el intervalo incluye el cero. En las tres
-configuraciones, más objetos mejoran que empeoran (88 frente a 77, 92 frente a
-89 y 130 frente a 95).
-
-\input{tablas_resultados/estimador_eje}
-\clearpage
+Esta sección completa la \refPI{2}, evaluando si predecir más de un plano por objeto
+mejora la estimación planar.
 
 \subsection{Estimador de plano: un plano frente a multiplano}
 \label{subsec:res-multiplano}
-% Fusiona las actuales 4.2.10 y 4.4. Ablaciones EXP-A, C, D y F.
-% Definir S_dat en el Capítulo 3.
+% S_dat es el estimador por defecto (Capítulo 3); aquí solo se compara un plano
+% frente a multiplano (max_planes en {1,2,3}).
 
-En plano, el cambio de criterio de selección es el que más afecta los
-resultados de todo el trabajo (Tabla~\ref{tab:res_estimador_plano}). Con los
-mismos puntos de \texttt{plane\_v02}, $S_{\text{dat}}$ sube el AUC de $0.455$ a
-$0.779$, de $0.391$ a $0.628$ y de $0.368$ a $0.773$, y el error mediano baja de
-entre $39.7^\circ$ y $46.6^\circ$ a entre $2.6^\circ$ y $4.8^\circ$. La diferencia media
-del error por objeto va de $-13.7^\circ$ a $-18.4^\circ$, con intervalos lejos
-de cero, y los objetos que mejoran superan ampliamente a los que empeoran (569
-frente a 43 con 6 vistas). $F1_{\text{ref}}$ voraz también sube, de $0.257$ a
-$0.645$ con 6 vistas.
+La Tabla~\ref{tab:res_multiplano} compara la predicción de uno, dos o tres
+planos por objeto con los mismos puntos de \texttt{plane\_v02}. Con
+\texttt{max\_planes}$=1$ se obtienen los valores de la configuración base de referencia
+($F1$ de $0.645$, $0.542$ y $0.614$ para $n_{view} \in {6,14,26}$ respectivamente, Tabla~\ref{tab:res_mejor_plano}).
 
-\verificar{Agregar la tabla del experimento multiplano
-(\texttt{max\_planes}$\in\{1,2,3\}$) cuando termine su corrida.}
+Para el caso de inferencia con $n_{view}=6$ se puede observar que permitir 
+más planos no cambia el resultado y que la búsqueda se detiene
+después del primer plano en casi todos los objetos (1.00 planos predichos en
+promedio), lo que es consistente con el criterio del método propuesto con una 
+parada si quedan menos de cuatro vistas restantesc(Sección~\ref{sec:sm_plano}, paso~6). 
 
-% Pendiente: tabla del experimento multiplano (resultados_finales/plane_v02_224_multiplano, aún sin CSV final).
-\input{tablas_resultados/estimador_plano}
+Con $n_{view}=14$ y $n_{view}=26$ vistas se puede observar que el método sí 
+agrega planos, pero casi ninguno coincide con un plano de referencia. 
+Por ejemplo, con 14 vistas y hasta dos planos
+los planos predichos pasan de 1.00 a 1.92, mientras que el recall sube solo de
+$0.822$ a $0.827$ y la precisión baja de $0.900$ a $0.483$. Asimismo, permitir un tercer
+plano casi no cambia estos valores. 
+
+También se puede observar que con $n_{view}=26$ y hasta tres planos el recall
+sube de $0.745$ a $0.789$, que es la mayor ganancia observada, mientras que la precisión baja de
+$0.820$ a $0.444$. En consecuencia el $F1$ voraz baja en ambos casos ($0.542$ a
+$0.478$ con 14 vistas y $0.614$ a $0.564$ con 26), y el húngaro baja más
+($0.587$ a $0.415$ y $0.669$ a $0.466$). Además, el $SDE$ de los planos
+predichos sube de $0.0020$ a $0.0100$ con 14 vistas y de $0.0033$ a $0.0124$
+con 26, lo que indica que los planos adicionales tampoco son simetrías
+aproximadas del objeto.
+
+
+\input{tablas_resultados/multiplano}
 \clearpage
 
-\subsection{Sensibilidad a parámetros y filtros}
-\label{subsec:res-sensibilidad}
-% Umbral de duplicados, gate SDE y filtro de puntos fuera del objeto
-% (actuales 4.5 y 4.8). Marcar como exploratorio: muestra de 30 objetos.
-
-\verificar{Los barridos de parámetros y filtros solo se exploraron en una
-muestra de 30 objetos, antes de la corrección NDC, y no se repitieron a escala
-completa. Si no se van a repetir, eliminar esta subsección.}
-
 % ---------------------------------------------------------------------
-\section{Mejor configuración frente a las referencias}
+\section{Mejor configuración frente a las líneas base}
 \label{sec:res-mejor}
 % [H1] Eje frente al azar; plano frente a los predictores triviales.
 % Pruebas pareadas (Wilcoxon), IC bootstrap y estadístico z.
 % Figura sugerida: curvas P@theta.
 % ---------------------------------------------------------------------
 
-En eje, la mejor configuración (\texttt{axis\_v04}) supera ampliamente al azar
-(Tabla~\ref{tab:res_mejor_eje}). Su AUC$_{45^\circ}$ es de $0.590$, $0.581$ y
-$0.506$, frente a $0.100$ del azar, y su error medio ($25.8^\circ$, $26.4^\circ$
+La sección presente responde a \refPI{1} y a \refH{1}. Para ello, se comparan las mejores configuraciones
+de eje y plano (\texttt{axis\_v04} y \texttt{plane\_v02}) frente a las líneas base de azar, predictores triviales y
+puntos al azar dentro de la silueta (Sección~\ref{sec:res-protocolo}). 
+
+
+En la simetría axial (ejes), el mejor prompt (\texttt{axis\_v04}) supera
+ampliamente al azar
+(Tabla~\ref{tab:res_mejor_eje}). Su AUC$_{45^\circ}$ para $n_v\in\{6,14,26\}$ es de $0.590$, $0.581$ y
+$0.506$ para $n_v\in\{6,14,26\}$, frente a $0.100$ del azar, y su error medio ($25.8^\circ$, $26.4^\circ$
 y $30.9^\circ$) queda muy por debajo del esperado bajo azar con la misma
-cobertura (entre $58.0^\circ$ y $59.0^\circ$), con $z$ entre $-39.0$ y $-44.4$. Como los
+cobertura (entre $58.0^\circ$ y $59.0^\circ$). Como los
 predictores triviales axiales no se distinguen del azar, la mejor configuración
 axial también los supera.
 
-En plano (Tabla~\ref{tab:res_mejor_plano}), \texttt{plane\_v02} supera al azar
-(AUC de $0.779$, $0.628$ y $0.773$ frente a $0.118$, y $F1_{\text{ref}}$ voraz
-de $0.645$, $0.542$ y $0.614$ frente a $0.009$), pero no a los predictores
-triviales: predecir siempre el plano de normal $X$ obtiene un $F1_{\text{ref}}$
-voraz de $0.783$ y húngaro de $0.852$, por encima de cualquier configuración del
-método. La comparación favorece levemente al método, cuyo $F1_{\text{ref}}$ se
-calcula solo sobre los objetos con predicción.
+Frente a los puntos al azar dentro de la silueta, la ventaja de
+\texttt{axis\_v04} depende del número de vistas. Con 6 y 14 vistas su
+AUC$_{45^\circ}$ es claramente mayor ($0.590$ y $0.581$ frente a $0.323$ y
+$0.397$), y la silueta tiene en promedio $15.2^\circ$ y $10.7^\circ$ más de
+error objeto a objeto, con diferencia significativa en las 10 semillas. Con 26
+vistas ambos quedan cerca ($0.506$ frente a $0.489$), y la
+diferencia de error objeto a objeto ($1.5^\circ$ en promedio) no es
+significativa en 7 de las 10 semillas (columnas de diferencia pareada de la
+Tabla~\ref{tab:res_mejor_eje}). Por tanto, con muchas vistas la forma de la
+silueta explica casi todo el desempeño axial del método propuesto.
 
-\verificar{Pendiente: pruebas pareadas de Wilcoxon e intervalos
-\textit{bootstrap} frente a las referencias, y curvas P@$\theta$.}
+En el caso de la simetría planar (Tabla~\ref{tab:res_mejor_plano}), \texttt{plane\_v02}
+también supera al azar con AUC de $0.779$, $0.628$ y $0.773$
+para $n_v\in\{6,14,26\}$ respectivamente, frente a $0.118$ del azar.
+Asimismo, para $F1$ voraz obtiene $0.645$, $0.542$ y $0.614$ para los mismos conjuntos
+de vistas, frente al $0.009$ del azar. También supera ampliamente a los puntos
+al azar dentro de la silueta, cuyo AUC no pasa de $0.213$ ni su $F1$ voraz de
+$0.053$, por lo que en plano el desempeño se debe a dónde marca Molmo2 los
+puntos y no a las cámaras, la silueta o el estimador. Sin embargo, no supera a los predictores
+triviales, en particular, predecir siempre el plano de normal $X$ obtiene un
+AUC$_{45^\circ}$ de $0.931$, un $F1$
+voraz de $0.783$ y húngaro de $0.852$.
 
 \input{tablas_resultados/mejor_eje}
 \input{tablas_resultados/mejor_plano}
 \clearpage
 
+\newpage
 % ---------------------------------------------------------------------
 \section{Descomposición del error: retroproyección sobre la malla}
 \label{sec:res-malla}
 % [PI3, H2] Para eje y plano (completa la actual 4.1.11).
 % ---------------------------------------------------------------------
 
-\verificar{Pendiente: retroproyección de los puntos de \texttt{axis\_v04} sobre
-la malla (\texttt{PlaneScoreData/run\_axis\_malla.py}) y su comparación con la
-triangulación sin malla. Esta sección responde a PI3 y a H2.}
+La sección presente responde a \refPI{3} y a \refH{2}. Para ello, los mismos puntos de
+Molmo2 (\texttt{axis\_v04} y \texttt{plane\_v02}) se retroproyectan sobre la
+malla, y el eje o el plano se ajusta sobre los puntos 3D resultantes
+(Sección~\ref{sec:sm_diagnosticos}). La evaluación consiste en 14 variantes: un
+rayo por punto o parches de $3\times3$ y $5\times5$ rayos, agrupamiento voraz o
+HDBSCAN, cada una con SVD y con RANSAC+SVD. Su desglose completo se encuentra en
+las Tablas~\ref{tab:res_completa_malla_eje} y~\ref{tab:res_completa_malla_plano}
+del Anexo~\ref{anx:tablas-completas}.
 
-% ---------------------------------------------------------------------
-\section{¿Estructura o sesgo?}
-\label{sec:res-sesgo}
-% [PI4a]
-% ---------------------------------------------------------------------
+Las Tablas~\ref{tab:res_malla_eje} y~\ref{tab:res_malla_plano} comparan la
+triangulación sin malla con la variante de un rayo por punto y con la variante
+con malla de mayor AUC promedio. 
 
-\subsection{Colapso al centro de la imagen}
-\label{subsec:res-centro}
-% Fusiona las actuales 4.3.1 y 4.6 (Tabla 4.19).
+\paragraph{Eje.} Con un rayo por punto, la malla no mejora a la triangulación, ya que
+el AUC es similar ($0.586$, $0.605$ y $0.491$ frente a $0.590$, $0.581$ y
+$0.506$) y el error medio objeto a objeto aumenta en $3.7^\circ$ con 6 vistas y en
+$8.7^\circ$ con 26. Por otra parte, la mejor variante con parches de $5\times5$ rayos y SVD,
+sube el AUC a $0.633$, $0.631$ y $0.561$ y predice más objetos, pero el error
+medio pareado no cambia de forma significativa con 6 y 14 vistas y aumenta en
+$2.0^\circ$ con 26.
 
-\verificar{Pendiente: fracción de puntos cercanos a la columna central de la
-imagen para los \textit{prompts} y modelos de la versión final.}
+\paragraph{Plano.} La retroproyección sobre la malla empeora el resultado de forma clara. 
+Con un rayo por punto, el AUC cae de $0.779$, $0.628$ y $0.773$ para $n_v\in\{6,14,26\}$
+a $0.341$, $0.252$ y $0.181$, y $F1$ de $0.645$, $0.542$ y $0.614$
+a $0.132$, $0.103$ y $0.102$. El error medio por objeto aumenta entre
+$21.0^\circ$ y $49.3^\circ$. Aunque la mejor variante con malla, HDBSCAN con
+\textit{min\_samples} 3 y SVD, reduce la diferencia, sigue muy por debajo de la
+triangulación ($0.485$, $0.356$ y $0.225$).
 
-\subsection{Alineación con los ejes cartesianos}
-\label{subsec:res-ejes-mundo}
-% Actual 4.3.2. Agregar el error axial según la orientación de la
-% referencia (|d_gt . Y|). La Tabla 4.20 pasa a la Sección 3.1.2.
+% esto va en discusion:
+%Por tanto, conocer la superficie no reduce el error de forma
+%apreciable, es decir, este proviene sobre todo de la posición de los puntos marcados por
+%el VLM y no de la triangulación.
 
-Para medir cuánto depende el resultado planar de la pose canónica, los objetos
-planares se rotaron al azar y se procesaron con la misma configuración
-(Tabla~\ref{tab:res_rotacion_plano}). El AUC cae de $0.779$, $0.628$ y $0.773$ a
-$0.097$, $0.091$ y $0.102$, es decir, al nivel del azar ($0.100$), y
-$F1_{\text{ref}}$ voraz cae a entre $0.009$ y $0.013$. El error angular por
-objeto aumenta en promedio entre $35.5^\circ$ y $45.7^\circ$, con intervalos
-lejos de cero, y la gran mayoría de los objetos empeora (721, 614 y 762 de 850).
+La caída del plano con malla, que no se observa en eje, se puede explicar en
+parte por la profundidad del punto retroproyectado ya que
+el rayo de un punto de la línea central impacta la primera superficie visible, que solo está sobre
+el plano de simetría cuando la cámara mira el objeto desde cerca de ese plano.
+Para comprobarlo se midió, para cada punto que impacta la malla, su distancia
+al plano de referencia, dividida por la diagonal de la caja del objeto, y el
+ángulo $\theta$ entre la dirección de la cámara y ese plano ($0^\circ$ si la
+cámara está dentro del plano y $90^\circ$ si lo ve de frente). 
 
-\verificar{Pendiente: error axial según la orientación del eje de referencia
-($|\hat{\mathbf{d}}_{gt}\cdot\hat{\mathbf{y}}|$).}
+El análisis confirma que la distancia depende del ángulo de la cámara
+(Tabla~\ref{tab:res_profundidad_plano}). Cuando
+la cámara está cerca del plano ($\theta < 15^\circ$), los puntos caen
+prácticamente sobre él, con una distancia mediana de entre $0.009$ y $0.013$ y
+entre el $63\%$ y el $70\%$ de ellos a menos de $0.02$ del plano. En las vistas
+laterales ($\theta > 45^\circ$), en cambio, la distancia mediana sube a entre
+$0.14$ y $0.20$ y solo entre el $5\%$ y el $13\%$ de los puntos queda cerca
+del plano.
 
-\input{tablas_resultados/rotacion_plano}
+Esta dependencia explica que la malla empeore al agregar vistas, ya que la
+proporción de puntos que provienen de vistas cercanas al plano baja del $57\%$
+con 6 vistas al $46\%$ con 14 y al $35\%$ con 26. A nivel de objeto, la
+relación con el error se observa con 6 vistas, donde el tercio de objetos con
+los puntos más cercanos al plano tiene un error mediano de $19.8^\circ$, frente
+a $55.2^\circ$ y $58.1^\circ$ de los otros dos tercios. Con 14 y 26 vistas esa
+diferencia desaparece, lo que es compatible con que todos los objetos reciban
+entonces una fracción grande de puntos laterales, a los que el ajuste por SVD es
+sensible.
+
+La triangulación sin malla no se ve afectada por este problema, porque el puntaje
+$S$ no usa la profundidad de los puntos, sino que cada vista aporta un plano
+de interpretación que pasa por la cámara y por los puntos marcados, sin importar
+a qué superficie corresponden.
+
+
+
+\newpage
+% Las tres tablas en una misma página: se permiten tres flotantes arriba y casi
+% toda la página para ellos, solo en este bloque.
+\begingroup
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\input{tablas_resultados/malla_eje}
+\input{tablas_resultados/malla_plano}
+\input{tablas_resultados/profundidad_plano}
 \clearpage
-
-\subsection{Efecto de la disposición de las cámaras}
-\label{subsec:res-camaras}
-% Anomalía de 14 vistas en plano: cuántas vistas quedan "de canto"
-% respecto de los planos canónicos X y Z.
-
-\verificar{Pendiente: número de vistas de canto respecto de los planos
-canónicos $X$ y $Z$ para cada $n_v$. Los resultados anteriores muestran que la
-caída planar con 14 vistas aparece con envío multiimagen (AUC de $0.628$), pero
-no con una vista por llamada ($0.831$).}
-
-\subsection{Resultados por categoría de objeto}
-\label{subsec:res-categorias}
-% Actual 4.10.
-
-\verificar{Pendiente: resultados por categoría, restringidos a las categorías
-con suficientes instancias.}
+\endgroup
+\setcounter{topnumber}{2}
 
 % ---------------------------------------------------------------------
 \section{Generalización a otros VLMs: Qwen3-VL y MolmoPoint}
@@ -430,76 +560,512 @@ con suficientes instancias.}
 % diagnóstico de colapso al centro.
 % ---------------------------------------------------------------------
 
+Esta sección responde a la segunda parte de la \refPI{4}, es decir, si los
+resultados de Molmo2 se repiten en otros VLMs. Sus sesgos se comparan en la
+Sección~\ref{sec:res-sesgo}.
+
 Las Tablas~\ref{tab:res_vlms_eje} y~\ref{tab:res_vlms_plano} comparan los tres
-modelos con una vista por llamada. En eje, MolmoPoint obtiene los mejores
-resultados: con el \textit{prompt} completo, su AUC es de $0.618$, $0.647$ y
-$0.656$, frente a $0.496$, $0.520$ y $0.535$ de Molmo2, y la versión de una
-frase alcanza el máximo con 26 vistas ($0.672$). Qwen3-VL queda por debajo
-($0.322$, $0.331$ y $0.346$, con errores medianos de unos $34^\circ$), aunque
-por encima del azar.
+modelos con una vista por llamada. Para MolmoPoint se incluyen dos versiones implementadas, la primera tiene 
+el \textit{prompt} completo, mientras que la segunda tiene una sola frase que pide los polos o la traza del plano.
 
-En plano, Qwen3-VL y Molmo2 rinden de forma similar con 6 y 14 vistas (AUC de
-$0.850$ y $0.822$ frente a $0.831$ y $0.831$), y Qwen3-VL obtiene el mejor
-$F1_{\text{ref}}$ voraz con 6 vistas ($0.662$). MolmoPoint rinde mejor con la
+En la simetría axial, MolmoPoint obtiene los mejores
+resultados con el \textit{prompt} completo, su AUC es de $0.618$, $0.647$ y
+$0.656$ para $n_=6$, $14$ y $26$, frente a $0.496$, $0.520$ y $0.535$ de Molmo2 para los mismos sets de vista. 
+Además, la versión de una sola frase alcanza el máximo con 26 vistas ($0.672$). Qwen3-VL por su parte queda por debajo con AUC
+($0.322$, $0.331$ y $0.346$ para los mismos sets, y con errores medianos de unos $34^\circ$).
+
+En la simetría planar, Qwen3-VL y Molmo2 rinden de forma similar con 6 y 14 vistas (AUC de
+$0.850$ y $0.822$ frente a $0.831$ y $0.831$ respectivamente), y en cuanto al $F1$ voraz con 6 vistas se observa que
+Qwen3-VL obtiene el mejor resultado con $0.662$. MolmoPoint por su parte rinde mejor con la
 versión de una frase ($0.685$, $0.741$ y $0.632$) que con el \textit{prompt}
-completo ($0.476$, $0.492$ y $0.354$). Con 26 vistas, todos los modelos bajan.
+completo ($0.476$, $0.492$ y $0.354$), manteniendose con un rendimiento inferior a los otros dos VLMs. 
+También se observa que con 26 vistas, todos los modelos presentan un rendimiento disminuid respecto a sets más pequeños. 
 
-\verificar{Pendiente: diagnóstico de colapso al centro para Qwen3-VL y
-MolmoPoint.}
 
 \input{tablas_resultados/vlms_eje}
 \input{tablas_resultados/vlms_plano}
 \clearpage
 
 % ---------------------------------------------------------------------
+\section{¿Estructura o sesgo?}
+\label{sec:res-sesgo}
+% [PI4a]
+% ---------------------------------------------------------------------
+
+Esta sección responde a la primera parte de la \refPI{4}, evaluando si los aciertos
+y errores reflejan la estructura del objeto o se explican por sesgos del modelo
+y del conjunto de datos. Los diagnósticos incluyen también a Qwen3-VL y
+MolmoPoint, por lo que abordan además la segunda parte.
+
+\subsection{Colapso al centro de la imagen}
+\label{subsec:res-centro}
+% Fusiona las actuales 4.3.1 y 4.6 (Tabla 4.19).
+
+Las cámaras miran al centro del objeto con el eje vertical cartesiano hacia
+arriba, de modo que ese eje se proyecta sobre la columna central de la imagen
+($x = 500$) en todas las vistas no cenitales\footnote{Vista cenital: Vistas con una
+elevación mayor que $70^\circ$ en valor absoluto. En ellas el eje vertical se
+proyecta casi como un punto en el centro de la imagen, y no como una línea
+vertical.}. Un punto en esa columna puede ser, por lo tanto, correcto o 
+un atajo del modelo al darle una instrucción para la inferencia.
+
+Las Tablas~\ref{tab:res_centro_eje} y~\ref{tab:res_centro_plano}
+reportan la fracción de puntos a menos de 30 unidades de esa columna, en las
+vistas no cenitales (considerando los rangos [0, 1000]), junto al AUC$_{45^\circ}$
+medio de los sets de vistas. 
+
+En plano, los \textit{prompts} se separan en dos grupos. Ocho de ellos,
+incluido \texttt{v02}, ubican entre el $62\%$ y el $99\%$ de los puntos en la
+columna central y obtienen un AUC medio de entre $0.591$ y $0.727$. Otros seis
+ubican menos del $11\%$ y su AUC medio no pasa de $0.146$. \texttt{v00} queda en
+una posición intermedia (entre $41\%$ y $60\%$, con AUC de $0.632$). Al medir la
+correlación entre la fracción media y el AUC medio se obtiene que es del $0.97$ sobre los 15
+\textit{prompts}. Este mismo patrón se repite en las demás configuraciones, donde para
+el Flujo~B y Qwen3-VL-8B concentran entre el $64\%$ y el $94\%$ de los puntos y
+alcanzan un AUC de $0.750$ y $0.755$, mientras que el Flujo~C y MolmoPoint-8B
+concentran entre el $30\%$ y el $43\%$ y obtienen $0.282$ y $0.441$.
+
+
+%% Esto va en discusion
+%% La explicación es geométrica. La mayoría de los planos de referencia tiene una
+%% normal horizontal y contiene, por lo tanto, al eje vertical, de modo que en
+%% plano la columna central sí es una respuesta correcta en la pose canónica. Esto
+%% se relaciona con la pérdida de desempeño al rotar los objetos
+%% (Sección~\ref{subsec:res-ejes-mundo}).
+
+En la simetría axial no se observa la misma relación, obteniendo una correlación de $-0.27$. 
+Los cuatro \textit{prompts} con mayor AUC medio (\texttt{v04}, \texttt{v08}, \texttt{v06}
+y \texttt{v04\_1}, entre $0.530$ y $0.559$) ubican entre el $18\%$ y el $47\%$
+de los puntos en la columna central, mientras que los cinco que más los
+concentran (\texttt{v05\_1}, \texttt{v00\_1}, \texttt{v07}, \texttt{v02\_1} y
+\texttt{v05}, entre el $63\%$ y el $86\%$) obtienen un AUC medio de entre
+$0.176$ y $0.381$. Como la dirección de los ejes de referencia varía entre
+objetos, la columna central solo es correcta cuando el eje se ve vertical, y
+concentrar los puntos en ella perjudica la estimación. Entre los flujos y los
+otros modelos se repite el patrón, siendo el Flujo~C el que más concentra los
+puntos (entre $51\%$ y $65\%$) y el de menor AUC ($0.219$).
+
+Las tablas reportan además la fracción de puntos cercanos a la vez a $x = 500$
+y a $y = 500$, es decir, al centro de la imagen, donde se proyecta el centro del
+objeto. Un punto ahí queda casi siempre sobre el elemento de simetría, pero no
+aporta información sobre su orientación, y como los \textit{prompts} piden los
+extremos del eje o de la línea central, puede indicar que el modelo no los ubicó correctamente. 
+
+En eje, esta fracción distingue a los \textit{prompts} con peor desempeño
+(correlación de $-0.51$ con el AUC medio). 
+Los \textit{prompts} \texttt{v05\_1}, \texttt{v07},
+\texttt{v00\_1} y \texttt{v02\_1} ubican en promedio entre el $47\%$ y el $54\%$
+de los puntos en el centro de la imagen, mientras que \texttt{v04} ubica menos
+del $10\%$. En plano, la fracción crece con el número de vistas en el envío
+multiimagen de Molmo2. Con \texttt{v02} pasa del $17\%$ con 6 vistas al $24\%$
+con 14 y al $43\%$ con 26. Qwen3-VL-8B y MolmoPoint-8B, que reciben una imagen
+por llamada, la mantienen entre el $3\%$ y el $5\%$ con cualquier número de
+vistas, aunque Qwen3-VL-8B ubique entre el $64\%$ y el $77\%$ de sus puntos en
+la columna central.
+
+
+% Las dos tablas en una misma página (ver el bloque de las tablas de malla).
+\begingroup
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\input{tablas_resultados/centro_eje}
+\input{tablas_resultados/centro_plano}
+\clearpage
+\endgroup
+
+
+
+\newpage
+\subsection{Puntos repetidos entre vistas}
+\label{subsec:res-repetidos}
+
+Como se observó en la generación de vistas (Sección \ref{sec:render}) estas
+están repartidas en la esfera, de modo que la proyección del eje o del
+plano cambia de una vista a otra. Por tanto, que dos vistas del mismo objeto reciban
+exactamente las mismas coordenadas para ambos puntos de cada una indica que el modelo repite la
+respuesta en vez de responder a cada imagen. 
+
+Dos vistas se consideran idénticas cuando reciben exactamente las mismas
+coordenadas en ambos puntos. La repetición se mide con dos medidas, calculadas
+en cada objeto y promediadas sobre los 850. La primera es la fracción de pares
+de vistas idénticas y la segunda, el tamaño del mayor grupo de vistas idénticas
+como fracción de las vistas del objeto. Por ejemplo, si en un objeto con 26
+vistas hay 22 que reciben los mismos puntos y las otras 4 son distintas, 231 de
+sus 325 pares de vistas son idénticos ($0.71$) y su mayor grupo vale
+$22/26 = 0.85$. Si ninguna vista se repite, no hay pares idénticos y el mayor
+grupo vale $1/n_v$, el mínimo posible.
+
+Las Tablas~\ref{tab:res_repetidos_eje} y~\ref{tab:res_repetidos_plano}
+reportan ambas medidas para el \textit{prompt} de referencia, los flujos y los
+otros VLMs, y las Tablas~\ref{tab:res_completa_repetidos_eje}
+y~\ref{tab:res_completa_repetidos_plano} del Anexo~\ref{anx:tablas-completas}
+incluyen los 15 \textit{prompts}. El envío de una vista por llamada sirve de
+control, ya que cada imagen se procesa por separado y una repetición solo puede
+venir del sesgo del \textit{prompt}.
+
+Con una vista por llamada, Molmo2 prácticamente no repite puesto que la fracción de pares
+idénticos no pasa de $0.003$ y el mayor grupo es prácticamente de una sola
+vista. Lo mismo ocurre con MolmoPoint-8B, y Qwen3-VL-8B (envios de una vista) 
+que repiten a lo sumo el $3.4\%$ de los pares. 
+
+En contraste, con el envío multiimagen la repetición aparece en
+todos los \textit{prompts} y crece con el número de vistas. En eje,
+\texttt{v04} pasa de $0.046$ a $0.084$ y $0.160$ pares idénticos con 6, 14 y 26
+vistas, y en plano, \texttt{v02} pasa de $0.185$ a $0.415$ y $0.774$. Con 26
+vistas, el mayor grupo de vistas idénticas reúne en promedio el $84\%$ de las
+vistas de cada objeto planar con \texttt{v02}, es decir, cerca de 22 de las 26
+vistas reciben los mismos puntos. Este comportamiento es compatible con el
+aumento de puntos en el centro de la imagen al agregar vistas
+(Sección~\ref{subsec:res-centro}).
+
+Esta repetición observada no tiene el mismo efecto en ambos tipos de simetría.
+En eje, los
+\textit{prompts} que más repiten con 26 vistas (\texttt{v05\_1}, \texttt{v07},
+\texttt{v00\_1}, \texttt{v02\_1} y \texttt{v05}, entre $0.585$ y $0.833$ pares
+idénticos, Tabla~\ref{tab:res_completa_repetidos_eje}) son los mismos que más 
+concentran los puntos en el centro de la imagen, y obtienen un AUC medio de 
+entre $0.176$ y $0.381$, por debajo del
+$0.559$ de \texttt{v04}. En plano, \texttt{v02} repite tanto como esos
+\textit{prompts} y mantiene un AUC de $0.773$ con 26 vistas, porque la
+respuesta que repite, sobre la columna central, es correcta en la pose canónica.
+
+
+
+\input{tablas_resultados/repetidos_eje}
+\input{tablas_resultados/repetidos_plano}
+\clearpage
+
+
+\newpage
+\subsection{Rotación de los objetos planares}
+\label{subsec:res-ejes-mundo}
+% Actual 4.3.2. Agregar el error axial según la orientación de la
+% referencia (|d_gt . Y|). La Tabla 4.20 pasa a la Sección 3.1.2.
+
+Para medir cuánto depende el resultado planar de la pose canónica, los objetos
+planares se rotaron de dos formas y se procesaron con la misma configuración
+(Sección~\ref{sec:sm_rotacion} y Tabla~\ref{tab:res_rotacion_plano}). La primera
+aplica a cada objeto una rotación uniforme en SO(3), y la segunda usa las
+transformaciones que Aguirre y Sipiran~\cite{aguirre2026enhanced} publican para
+cada objeto. Con la rotación en SO(3), el AUC cae de
+$0.779$, $0.628$ y $0.773$ para $n_v\in\{6,14,26\}$ a $0.097$, $0.091$ y $0.102$,
+es decir, al nivel del azar ($0.118$), y el $F1$ voraz cae a entre $0.009$ y
+$0.013$. 
+
+Por otra parte, con las transformaciones de Aguirre y Sipiran la caída es casi la
+misma, con un AUC de $0.129$, $0.120$ y $0.133$ y un $F1$ voraz de entre
+$0.018$ y $0.019$ para $n_v\in\{6,14,26\}$. En ambos casos el error angular por objeto aumenta en
+promedio entre $34.1^\circ$ y $45.7^\circ$.
+
+La rotación en SO(3) se repitió además con Molmo2 en el envío de una vista por
+llamada y con Qwen3-VL-8B y MolmoPoint-8B, usando la misma rotación para todos
+(Tabla~\ref{tab:res_rotacion_modelos}). Sin rotar, estas configuraciones obtienen
+un AUC de entre $0.530$ y $0.850$, y con los objetos rotados todas quedan entre
+$0.091$ y $0.148$, cerca del azar, con un $F1$ voraz que no pasa de $0.025$. El
+error angular por objeto aumenta en promedio entre $35.3^\circ$ y $47.8^\circ$,
+por lo que la dependencia de la pose canónica se repite en los tres modelos y en
+ambos modos de envío.
+
+Esta rotación no se repite para los objetos con simetría axial, ya que sus ejes de 
+referencia no están alineados con los ejes cartesianos y tienen una orientación 
+mucho más variada. En eje, los predictores triviales que proponen siempre 
+$X$, $Y$ o $Z$ no se distinguen del azar (Sección~\ref{subsec:res-triviales}), 
+y concentrar los puntos en la columna central se asocia con un menor
+AUC (Sección~\ref{subsec:res-centro}), a diferencia de lo que ocurre en plano.
+
+% Las dos tablas en una misma página (ver el bloque de las tablas de malla).
+\begingroup
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\input{tablas_resultados/rotacion_plano}
+\input{tablas_resultados/rotacion_modelos}
+\clearpage
+\endgroup
+
+\newpage
+\subsection{Efecto de la disposición de las cámaras}
+\label{subsec:res-camaras}
+% Anomalía de 14 vistas en plano: cuántas vistas quedan "de canto"
+% respecto de los planos canónicos X y Z.
+
+En plano, el AUC de Molmo2 con envío multiimagen no aumenta de forma continua con en el número de
+vistas, ya que cae de $0.779$ con 6 vistas a $0.628$ con 14 y vuelve a $0.773$
+con 26. Esta sección evalúa si esa caída se debe a la disposición de las
+cámaras, es decir, si el conjunto de 14 vistas tiene pocas vistas cercanas al
+plano de simetría, en las que el objeto se ve simétrico y su línea central es
+más fácil de marcar.
+
+Como se enuncia en la Sección~\ref{subsec:res-camaras}, las cámaras son las mismas para los 850 objetos,
+de modo que las vistas disponibles dependen solo de $n_v$. Además, una vista se considera de canto respecto de
+un plano cuando el ángulo entre la dirección de la cámara y el plano es menor
+que $15^\circ$, es decir, cuando la cámara está dentro del plano o cerca de él.
+
+Luego, al analizar las vistas de canto, se observa que
+para cada set de vistas, y respecto del plano canónico $X$ quedan de canto
+3 de 6, 6 de 14 y 8 de 26 vistas, y respecto del plano $Z$, 3 de 6, 4 de 14 y 7 de 26.
+Contando en todos estos casos las dos vistas cenitales, que contienen a cualquier plano
+vertical. Esta proporción de vistas de canto baja de forma gradual con $n_v$, del
+$50\%$ con 6 vistas a entre el $29\%$ y el $43\%$ con 14 y entre el $27\%$ y el
+$31\%$ con 26 para los objetos. Respecto
+del plano de referencia de cada objeto, todos los objetos tienen al menos cuatro
+vistas de canto con 14 y con 26 vistas.
+
+Cabe destacar también que la disposición de las cámaras es la misma con ambos 
+modos de envío: una vista por llamada o multiimagen, pero la caída con 14 vistas 
+solo aparece con el envío multiimagen (AUC de $0.628$,
+frente a $0.831$ con una vista por llamada). Y luego, con 26 vistas ocurre lo contrario,
+ya que el envío de una vista por llamada cae a $0.530$ y el multiimagen se
+mantiene en $0.773$. Por lo tanto, estas diferencias y caídas en las métricas no se deben a las cámaras
+sino al modo de envío, siendo una explicación compatible la diferencia en repetición de puntos
+entre vistas en el envío multiimagen (Sección~\ref{subsec:res-repetidos}).
+
+\subsection{Resultados por categoría de objeto}
+\label{subsec:res-categorias}
+% Actual 4.10.
+
+Dentro de las diferencias de desempeño para simetría axial y planar,
+surge la pregunta de si estas se deben a la forma de los objetos. Para analizar esto
+se desglosan los resultados por clases de objeto (definidas en la
+Sección~\ref{subsec:clases}), considerando solo las categorías con al menos 20 objetos.
+
+Las Tablas~\ref{tab:res_categorias_eje} y~\ref{tab:res_categorias_plano}
+reportan, para Molmo2 multiimagen, Qwen3-VL-8B y MolmoPoint-8B, el AUC$_{45^\circ}$
+y el error medio en eje, y el AUC$_{45^\circ}$, la precisión a $10^\circ$ y el
+$F1$ voraz en plano, como media sobre 6, 14 y 26 vistas. Las categorías
+consideradas reúnen 840 de los 850 objetos axiales y 653 de los planares.
+
+En la simetría axial, se observa que el desempeño depende fuertemente de la categoría. Las botellas
+(\textit{bottle}) y las lámparas (\textit{lamp}), objetos alargados en la
+dirección de su eje, concentran el buen resultado. Con Molmo2 multiimagen
+alcanzan un AUC medio de $0.778$ y $0.651$, con errores medios de $12.0^\circ$ y
+$21.9^\circ$, y entre ambas suman 601 de los 850 objetos. En los cuencos
+(\textit{bowl}), en cambio, el AUC medio no pasa de $0.070$ con ningún modelo,
+por debajo del azar ($0.100$), con errores medios de entre $60^\circ$ y
+$65^\circ$, y las ollas (\textit{pot}) y los basureros (\textit{ashcan}) quedan
+entre $0.112$ y $0.335$. En objetos más anchos que altos, como los cuencos, la
+silueta no indica la dirección del eje. El patrón se repite en los tres modelos,
+y MolmoPoint-8B obtiene el mayor AUC medio en botellas ($0.885$, con un error
+medio de $5.5^\circ$) y lámparas ($0.775$).
+
+\newpage
+
+Por su parte, en la simetría planar siete de las once categorías superan un AUC medio de $0.74$ con Molmo2
+multiimagen. Las excepciones son las mesas (\textit{table}, $0.697$), los
+parlantes (\textit{loudspeaker}, $0.593$), las patinetas (\textit{skateboard},
+$0.581$) y sobre todo las tinas (\textit{bathtub}, $0.372$ y $F1$ voraz de
+$0.279$), que no superan un AUC medio de $0.47$ con ningún modelo. La caída con 14 vistas del envío
+multiimagen aparece en 8 de las 11 categorías, por ejemplo de $0.826$ a $0.539$
+en los gabinetes (\textit{cabinet}), que vuelven a $0.864$ con 26 vistas, por lo
+que no se debe a un grupo particular de objetos. MolmoPoint-8B es el modelo con
+mayor variación entre categorías pues obtiene entre $0.876$ y $0.914$ en buses,
+trenes, patinetas y embarcaciones, pero no pasa de $0.311$ en bancos, gabinetes,
+parlantes y pianos, que suman 421 objetos y donde su $F1$ voraz no supera
+$0.117$.
+
+% Las dos tablas en una misma página (ver el bloque de las tablas de malla).
+\begingroup
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\input{tablas_resultados/categorias_eje}
+\input{tablas_resultados/categorias_plano}
+\clearpage
+\endgroup
+
+% ---------------------------------------------------------------------
 \section{Contraste con un método con acceso a la malla}
 \label{sec:res-aguirre}
 % Aguirre y Sipiran [2], según la Sección 3.2.12.
+% [H2]
 % ---------------------------------------------------------------------
 
-\verificar{Pendiente: comparación con Aguirre y
-Sipiran~\cite{aguirre2026enhanced} bajo las mismas métricas.}
+Como complemento a la \refH{2}, la Tabla~\ref{tab:res_aguirre} compara $F1$ y SDE de
+este trabajo con los valores publicados por Aguirre y
+Sipiran~\cite{aguirre2026enhanced}, según lo descrito en la
+Sección~\ref{sec:sm_aguirre}. Esos valores conservan hasta 10 simetrías por
+objeto con confianza mayor o igual a $0.95$ y no reportan el número de objetos
+con predicción. En plano, la mejor configuración de este trabajo con pose
+canónica obtiene un $F1$ de $0.645$ con 6 vistas, frente a $0.906$ de Aguirre y
+Sipiran, y un SDE unas 40 veces mayor ($12.33\times 10^{-4}$ frente a
+$0.29\times 10^{-4}$).
+
+Sin embargo, Aguirre y Sipiran evalúan con los objetos transformados para
+eliminar el sesgo de orientación. Las transformaciones, estimadas a partir de
+las mallas que publican, rotan cada objeto de forma arbitraria y en 436 de los
+850 objetos planares incluyen además una reflexión. Con esas mismas
+transformaciones, que reproducen la pose en que se midieron sus resultados, el
+$F1$ de este trabajo cae a entre $0.018$ y $0.019$ y el SDE sube a entre
+$118.88$ y $150.98\times 10^{-4}$, valores similares a los de una rotación
+uniforme en $\mathrm{SO}(3)$. Por lo tanto, la comparación en pose canónica
+subestima la diferencia con el método con acceso a la malla, que en la misma
+pose es de $0.019$ frente a $0.906$ en $F1$.
+
+En eje, Aguirre y Sipiran reportan un $F1$ de $0.598$ y $0.803$, pero su
+repositorio no incluye la evaluación de ejes, por lo que solo se compara SDE.
+Los valores de este trabajo ($101.40$ a $217.30\times 10^{-4}$) quedan por
+debajo de los suyos ($231.90$ a $357.40\times 10^{-4}$), pero esta diferencia
+no indica un mejor desempeño. El SDE axial de este trabajo refleja cada punto
+con una rotación de $180^\circ$ en torno al eje y no necesariamente coincide
+con la definición de Aguirre y Sipiran. Además, el SDE no penaliza las simetrías
+no detectadas, y ese trabajo promedia sobre todos los ejes que reporta, mientras
+que este predice uno por objeto.
+
+% La tabla en la misma página que el texto (ver el bloque de las tablas de malla).
+\begingroup
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\input{tablas_resultados/aguirre}
+\clearpage
+\endgroup
 
 % ---------------------------------------------------------------------
 \section{Síntesis de resultados}
 \label{sec:res-sintesis}
 % ---------------------------------------------------------------------
 
-La Tabla~\ref{tab:res-sintesis} resume la evidencia de este capítulo para cada
-pregunta de investigación e hipótesis. Su interpretación se desarrolla en el
-Capítulo~\ref{cap:discusiones}.
+A continuación se resume, para cada pregunta de investigación e hipótesis, la
+evidencia principal de este capítulo y las secciones donde se presenta. Su
+interpretación se desarrolla en el Capítulo~\ref{cap:discusiones}
+(Discusiones), y la respuesta a cada pregunta, en el
+Capítulo~\ref{cap:conclusiones} (Conclusiones).
 
-\begin{table}[htbp]
-  \centering
-  \caption{Síntesis de la evidencia por pregunta de investigación e
-  hipótesis.}
-  \label{tab:res-sintesis}
-  \small
-  \begin{tabular}{p{1.5cm}p{8.0cm}p{2.2cm}p{2.0cm}}
-    \toprule
-    Pregunta / hipótesis & Evidencia principal & Sección & ¿Se sostiene? \\
-    \midrule
-    PI1 & Eje: AUC de 0.506 a 0.590 frente a 0.100 del azar y de los
-          triviales. Plano: supera al azar, pero no a ``siempre $\{X\}$''
-          ($F1_{\mathrm{ref}}$ 0.645 frente a 0.783), y cae al azar con objetos
-          rotados. Silueta aleatoria: pendiente.
-        & \ref{sec:res-mejor}, \ref{subsec:res-ejes-mundo} & Eje: sí. Plano: no \\
-    PI2 & \textit{Prompts} directos muy por sobre los bilaterales. El envío
-          multiimagen empeora al aumentar vistas y resolución en eje; la
-          iluminación casi no influye. En plano, el cambio de estimador
-          ($S_{\mathrm{dat}}$) pesa más que cualquier condición de entrada.
-        & \ref{sec:res-consulta}, \ref{sec:res-entrada}, \ref{sec:res-estimador} & Sí \\
-    PI3 & Pendiente: retroproyección sobre la malla.
-        & \ref{sec:res-malla} & Pendiente \\
-    PI4 & El resultado planar depende de la pose canónica (rotación: AUC de
-          0.779 a 0.097). En eje, MolmoPoint supera a Molmo2 y Qwen3-VL queda
-          por debajo. Colapso al centro y categorías: pendientes.
-        & \ref{sec:res-sesgo}, \ref{sec:res-vlms} & Parcial \\
-    H1  & Se cumple en eje. En plano, supera al azar pero no a los predictores
-          triviales.
-        & \ref{sec:res-mejor} & Parcial \\
-    H2  & Pendiente: retroproyección sobre la malla.
-        & \ref{sec:res-malla} & Pendiente \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\begin{description}
+  \item[{\refPI{1}.}] \textit{¿Permiten los puntos del VLM, triangulados sin acceso a la
+  malla, estimar el eje o plano de simetría con un error menor que un predictor
+  aleatorio, que predictores triviales y que puntos al azar dentro de la
+  silueta?}
+
+  \textit{Simetría axial.} \texttt{axis\_v04} obtiene un AUC$_{45^\circ}$ de
+  $0.590$, $0.581$ y $0.506$ para $n_v\in\{6,14,26\}$, frente a $0.100$ del azar
+  y a entre $0.096$ y $0.105$ de los predictores triviales. Los puntos al azar
+  dentro de la silueta obtienen $0.323$, $0.397$ y $0.489$. Con 6 y 14 vistas la
+  diferencia de error objeto a objeto frente a la silueta es significativa en
+  las 10 semillas, y con 26 no es significativa en 7 de ellas
+  (Secciones~\ref{subsec:res-triviales}, \ref{subsec:res-silueta}
+  y~\ref{sec:res-mejor}).
+
+  \textit{Simetría planar.} \texttt{plane\_v02} obtiene un AUC de $0.779$,
+  $0.628$ y $0.773$, frente a $0.118$ del azar y a no más de $0.213$ de la
+  silueta. Predecir siempre el plano de normal $X$ obtiene un AUC de $0.931$ y un
+  $F1$ voraz de $0.783$, frente a un $F1$ voraz de $0.645$ como máximo para
+  \texttt{plane\_v02}. Con los objetos rotados, el AUC de \texttt{plane\_v02}
+  cae a entre $0.091$ y $0.133$ (Sección~\ref{subsec:res-ejes-mundo}).
+
+  \item[{\refPI{2}.}] \textit{¿Cómo varía la precisión según el número de vistas, la
+  formulación del \textit{prompt} y el tipo de simetría?}
+
+  \textit{Formulación del \textit{prompt}.} Los \textit{prompts} que piden
+  puntos directamente sobre el eje o la línea central superan ampliamente a los
+  bilaterales, que quedan bajo un AUC medio de $0.29$ en eje y de $0.08$ en
+  plano (Sección~\ref{sec:res-consulta}).
+
+  \textit{Contexto semántico.} Agregar una descripción del objeto (Flujo~B)
+  cambia el AUC axial entre $-0.015$ y $+0.016$ y mejora levemente el plano,
+  mientras que el Flujo~C empeora en ambos tipos
+  (Sección~\ref{subsec:res-flujos}).
+
+  \textit{Número de vistas y modo de envío.} En eje, el AUC del envío
+  multiimagen baja de $0.590$ a $0.506$ entre 6 y 26 vistas, mientras que el de
+  una vista por llamada sube de $0.496$ a $0.535$. En plano, el envío
+  multiimagen cae con 14 vistas ($0.628$) y el de una vista por llamada con 26
+  ($0.530$) (Sección~\ref{subsec:res-vistas-envio}).
+
+  \textit{Resolución e iluminación.} Una mayor resolución no mejora el eje, y en
+  plano solo mejora con 26 vistas, hasta $0.846$ a 1136~px. La iluminación
+  cambia el AUC en $0.025$ como máximo (Secciones~\ref{subsec:res-resolucion}
+  y~\ref{subsec:res-fotometrica}).
+
+  \textit{Número de planos.} Predecir más de un plano por objeto no mejora el
+  $F1$ (Sección~\ref{subsec:res-multiplano}).
+
+  \textit{Tipo de simetría.} El plano obtiene un AUC mayor que el eje en la
+  configuración base, pero con los objetos rotados cae al nivel del azar
+  (\refPI{4}).
+
+  \item[{\refPI{3}.}] \textit{¿Qué parte del error se atribuye a la triangulación y qué
+  parte a la calidad de los puntos marcados?}
+
+  \textit{Simetría axial.} Retroproyectar los mismos puntos sobre la malla con
+  un rayo por punto aumenta el error en promedio $3.7^\circ$ con 6 vistas y
+  $8.7^\circ$ con 26, sin diferencia significativa con 14. La mejor variante con
+  malla, con parches de $5\times5$ rayos, sube el AUC de $0.590$, $0.581$ y
+  $0.506$ a $0.633$, $0.631$ y $0.561$, pero el error objeto a objeto no cambia
+  de forma significativa con 6 y 14 vistas y aumenta en $2.0^\circ$ con 26.
+
+  \textit{Simetría planar.} Con un rayo por punto, el AUC cae de $0.779$ a
+  $0.341$ con 6 vistas y el error por objeto aumenta entre $21.0^\circ$ y
+  $49.3^\circ$. La distancia mediana de los puntos retroproyectados al plano de
+  referencia es de entre $0.009$ y $0.013$ cuando $\theta<15^\circ$ y de entre
+  $0.14$ y $0.20$ cuando $\theta>45^\circ$ (Sección~\ref{sec:res-malla}).
+
+  \item[{\refPI{4}.}] \textit{¿Reflejan los aciertos y errores información sobre la
+  estructura del objeto, o se explican por sesgos del modelo y del conjunto de
+  datos? ¿Se repiten esos sesgos en Qwen3-VL y en MolmoPoint?}
+
+  \textit{Pose canónica.} Con los objetos planares rotados, tanto en
+  $\mathrm{SO}(3)$ como con las transformaciones de Aguirre y Sipiran, el AUC de
+  Molmo2 cae al nivel del azar. Con la rotación en $\mathrm{SO}(3)$ ocurre lo
+  mismo con Qwen3-VL, con MolmoPoint y con Molmo2 en el envío de una vista por
+  llamada, cuyo AUC queda entre $0.105$ y $0.148$
+  (Sección~\ref{subsec:res-ejes-mundo}).
+
+  \textit{Concentración en el centro de la imagen y repetición.} En plano, la
+  fracción de puntos en la columna central de la imagen tiene una correlación de
+  $0.97$ con el AUC medio de los 15 \textit{prompts}
+  (Sección~\ref{subsec:res-centro}), y con el envío multiimagen y 26 vistas
+  \texttt{plane\_v02} repite los mismos puntos en el $77\%$ de los pares de
+  vistas (Sección~\ref{subsec:res-repetidos}). En eje, en cambio, la correlación
+  con el AUC medio es de $-0.27$ en la columna central y de $-0.51$ en el centro
+  de la imagen.
+
+  \textit{Forma del objeto.} Por categoría, en eje las botellas y las lámparas
+  alcanzan un AUC medio de $0.778$ y $0.651$, mientras que los cuencos no pasan
+  de $0.070$ con ningún modelo (Sección~\ref{subsec:res-categorias}).
+
+  \textit{Disposición de las cámaras.} Todos los objetos tienen al menos cuatro
+  vistas de canto con 14 y 26 vistas, y la caída del plano con 14 vistas solo
+  aparece con el envío multiimagen (Sección~\ref{subsec:res-camaras}).
+
+  \textit{Otros VLMs.} Qwen3-VL y MolmoPoint se evaluaron con una vista por
+  llamada. En eje, MolmoPoint obtiene un AUC de hasta $0.672$ y Qwen3-VL uno de
+  entre $0.322$ y $0.346$, frente a entre $0.496$ y $0.535$ de Molmo2 en el mismo
+  modo (Sección~\ref{sec:res-vlms}). En plano, Qwen3-VL obtiene un AUC similar al
+  de Molmo2 y ubica entre el $64\%$ y el $77\%$ de sus puntos en la columna
+  central, mientras que MolmoPoint ubica entre el $33\%$ y el $35\%$ y obtiene un
+  AUC medio de $0.441$ con el \textit{prompt} completo. Ninguno de los dos repite
+  más del $3.4\%$ de los pares de vistas, igual que Molmo2 con una vista por
+  llamada (Sección~\ref{subsec:res-repetidos}).
+
+  \newpage
+  \item[{\refH{1}.}] \textit{Molmo2 identifica puntos cuya triangulación multivista
+  permite inferir el eje o plano de simetría con un error significativamente
+  menor que el azar y que predictores triviales.}
+
+  \textit{Simetría axial.} El error medio de \texttt{axis\_v04} ($25.8^\circ$,
+  $26.4^\circ$ y $30.9^\circ$) queda muy por debajo del esperado bajo azar con la
+  misma cobertura, de entre $58.0^\circ$ y $59.0^\circ$, y los predictores
+  triviales no se distinguen del azar.
+
+  \textit{Simetría planar.} \texttt{plane\_v02} supera al azar, pero predecir
+  siempre el plano de normal $X$ obtiene un AUC de $0.931$, frente a $0.779$
+  como máximo (Sección~\ref{sec:res-mejor}).
+
+  \item[{\refH{2}.}] \textit{Al retroproyectar esos mismos puntos sobre la malla, la
+  estimación resulta al menos tan precisa como con la triangulación.}
+
+  \textit{Simetría axial.} La mejor variante con malla no tiene una diferencia
+  de error significativa con la triangulación con 6 y 14 vistas, con intervalos
+  de confianza de $[-1.4^\circ, 1.5^\circ]$ y $[-2.3^\circ, 0.5^\circ]$, pero
+  aumenta el error en $2.0^\circ$ con 26.
+
+  \textit{Simetría planar.} Todas las variantes con malla tienen un AUC menor que
+  la triangulación, y la mejor aumenta el error por objeto entre $10.9^\circ$ y
+  $41.8^\circ$ (Sección~\ref{sec:res-malla}).
+\end{description}
+
+Por último, frente al método con acceso a la malla de Aguirre y Sipiran, y en
+la misma pose en que ellos evalúan, el $F1$ planar de este trabajo es de
+$0.019$ frente a $0.906$ (Sección~\ref{sec:res-aguirre}).

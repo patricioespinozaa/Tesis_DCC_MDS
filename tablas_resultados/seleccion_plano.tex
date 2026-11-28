@@ -3,7 +3,7 @@
 %   derivada
 \begin{table}[htbp]
 \centering
-\caption{Selección del \textit{prompt} por resolución en simetría planar.}
+\caption{Selección del \textit{prompt} por resolución en simetría planar (Flujo~A).}
 \label{tab:res_seleccion_plano}
 \begin{lrbox}{\tablebox}
 \begin{adjustbox}{max width=\textwidth}
@@ -14,8 +14,6 @@
 \texttt{v00\_1} & 0.696 & 0.657 & 0.636 & -0.039 \\
 \texttt{v02} & \textbf{0.727} & \textbf{0.702} & \textbf{0.673} & -0.025 \\
 \texttt{v04} & 0.678 & 0.573 & -- & -0.106 \\
-\texttt{v05\_1} & 0.591 & 0.559 & 0.499 & -0.032 \\
-\texttt{v06} & 0.666 & 0.610 & -- & -0.056 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -25,6 +23,6 @@
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. AUC$_{45^\circ}$ promedio sobre $n_v\in\{6,14,26\}$, iluminación \textit{flat}, envío multiimagen. --: no se corrió a esa resolución. Promedio sobre las vistas disponibles en \texttt{v05\_1} a 1136~px. \texttt{v05\_1} y \texttt{v06} corresponden a la primera selección, hecha con el puntaje original; sus corridas se recalcularon con $S_{\mathrm{dat}}$. Negrita: mejor valor de la columna.
+Nota: $n_v\in\{6,14,26\}$, iluminación \textit{flat}, envío multiimagen.
 \end{minipage}
 \end{table}

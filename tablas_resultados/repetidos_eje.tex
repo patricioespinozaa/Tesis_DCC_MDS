@@ -1,0 +1,35 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/diagnosticos/repetidos_resumen.csv
+\begin{table}[htbp]
+\centering
+\caption{Puntos repetidos entre vistas en simetría axial (224~px con iluminación \textit{flat}).}
+\label{tab:res_repetidos_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+\multirow{2}{*}{Configuración} & \multicolumn{3}{c}{Pares de vistas idénticas} & \multicolumn{3}{c}{Mayor grupo de vistas idénticas} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & 6 vistas & 14 vistas & 26 vistas & 6 vistas & 14 vistas & 26 vistas \\
+\midrule
+Multiimagen (\texttt{v04}) & 0.046 & 0.084 & 0.160 & 0.222 & 0.186 & 0.241 \\
+Una vista (\texttt{v04}) & 0.003 & 0.003 & 0.003 & 0.172 & 0.084 & 0.055 \\
+\midrule
+Flujo~B (\texttt{v04}) & 0.033 & 0.088 & 0.187 & 0.207 & 0.188 & 0.267 \\
+Flujo~C (\texttt{v05\_1}) & 0.136 & 0.330 & 0.578 & 0.326 & 0.439 & 0.651 \\
+\midrule
+Qwen3-VL-8B & 0.019 & 0.024 & 0.024 & 0.205 & 0.143 & 0.121 \\
+MolmoPoint-8B & 0.001 & 0.003 & 0.003 & 0.170 & 0.081 & 0.053 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Dos vistas son idénticas si reciben exactamente los mismos puntos. Valores promediados sobre los objetos.
+\end{minipage}
+\end{table}

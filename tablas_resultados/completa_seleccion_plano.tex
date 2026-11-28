@@ -1,0 +1,56 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_1136px/experiments_09_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_448px/experiments_07_11_2026/plane_sym_final_comparison.csv
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{llrrrrrrrrrrr}
+\caption{Métricas completas de la selección de \textit{prompts} por resolución en simetría planar (iluminación \textit{flat}, envío multiimagen y Flujo~A).}\label{tab:res_completa_seleccion_plano}\\
+\toprule
+Vistas & \textit{Prompt}, resolución & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Media \\ ($^\circ$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & P@15$^\circ$ & \begin{tabular}[b]{@{}c@{}}$t_n$ \\ mediana\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ húngaro\end{tabular} & SDE \\
+\midrule
+\endfirsthead
+\multicolumn{13}{l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+Vistas & \textit{Prompt}, resolución & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Media \\ ($^\circ$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & P@15$^\circ$ & \begin{tabular}[b]{@{}c@{}}$t_n$ \\ mediana\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ húngaro\end{tabular} & SDE \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{13}{r}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+6 & \texttt{v00\_1}, 224~px & 737 & 0.740 & 20.5 & 3.0 & 0.731 & 0.785 & 0.791 & 0.0001 & 0.663 & 0.718 & 0.0012 \\
+ & \texttt{v00\_1}, 448~px & 642 & 0.640 & 29.9 & 3.2 & 0.631 & 0.672 & 0.682 & 0.0001 & 0.651 & 0.705 & 0.0019 \\
+ & \texttt{v00\_1}, 1136~px & 567 & 0.570 & 36.5 & 3.6 & 0.567 & 0.601 & 0.606 & 0.0001 & 0.645 & 0.700 & 0.0016 \\
+ & \texttt{v02}, 224~px & 792 & 0.779 & 16.6 & 3.0 & 0.752 & 0.829 & 0.833 & 0.0001 & 0.645 & 0.700 & 0.0012 \\
+ & \texttt{v02}, 448~px & 752 & 0.742 & 20.2 & 3.1 & 0.722 & 0.783 & 0.791 & 0.0001 & 0.634 & 0.689 & 0.0495 \\
+ & \texttt{v02}, 1136~px & 673 & 0.689 & 25.6 & 3.1 & 0.694 & 0.729 & 0.732 & 0.0001 & 0.684 & 0.737 & 0.0014 \\
+ & \texttt{v04}, 224~px & 648 & 0.669 & 27.5 & 3.0 & 0.689 & 0.706 & 0.712 & 0.0001 & 0.707 & 0.760 & 0.0008 \\
+ & \texttt{v04}, 448~px & 464 & 0.484 & 44.8 & 6.4 & 0.491 & 0.514 & 0.516 & 0.0001 & 0.702 & 0.755 & 0.0011 \\
+\midrule
+14 & \texttt{v00\_1}, 224~px & 582 & 0.554 & 36.4 & 4.9 & 0.511 & 0.600 & 0.612 & 0.0006 & 0.546 & 0.595 & 0.0021 \\
+ & \texttt{v00\_1}, 448~px & 543 & 0.523 & 39.7 & 5.0 & 0.494 & 0.566 & 0.581 & 0.0007 & 0.541 & 0.594 & 0.0024 \\
+ & \texttt{v00\_1}, 1136~px & 526 & 0.515 & 40.6 & 5.0 & 0.505 & 0.567 & 0.575 & 0.0005 & 0.561 & 0.615 & 0.0012 \\
+ & \texttt{v02}, 224~px & 658 & 0.628 & 29.2 & 4.8 & 0.529 & 0.668 & 0.697 & 0.0006 & 0.542 & 0.587 & 0.0020 \\
+ & \texttt{v02}, 448~px & 563 & 0.536 & 38.1 & 5.1 & 0.481 & 0.579 & 0.591 & 0.0007 & 0.540 & 0.588 & 0.0018 \\
+ & \texttt{v02}, 1136~px & 499 & 0.484 & 43.4 & 6.5 & 0.461 & 0.521 & 0.541 & 0.0007 & 0.547 & 0.598 & 0.0014 \\
+ & \texttt{v04}, 224~px & 641 & 0.630 & 29.6 & 4.7 & 0.588 & 0.680 & 0.697 & 0.0007 & 0.580 & 0.626 & 0.0014 \\
+ & \texttt{v04}, 448~px & 460 & 0.442 & 47.5 & 64.8 & 0.428 & 0.483 & 0.491 & 0.0007 & 0.568 & 0.613 & 0.0017 \\
+\midrule
+26 & \texttt{v00\_1}, 224~px & 837 & 0.794 & 12.8 & 2.7 & 0.738 & 0.779 & 0.817 & 0.0018 & 0.634 & 0.690 & 0.0034 \\
+ & \texttt{v00\_1}, 448~px & 820 & 0.809 & 13.1 & 2.7 & 0.833 & 0.842 & 0.845 & 0.0019 & 0.716 & 0.778 & 0.0017 \\
+ & \texttt{v00\_1}, 1136~px & 843 & 0.823 & 11.0 & 2.7 & 0.839 & 0.846 & 0.851 & 0.0019 & 0.700 & 0.762 & 0.0019 \\
+ & \texttt{v02}, 224~px & 828 & 0.773 & 14.0 & 2.6 & 0.705 & 0.754 & 0.799 & 0.0017 & 0.614 & 0.669 & 0.0032 \\
+ & \texttt{v02}, 448~px & 815 & 0.827 & 12.3 & 2.6 & 0.839 & 0.857 & 0.866 & 0.0018 & 0.730 & 0.794 & 0.0014 \\
+ & \texttt{v02}, 1136~px & 836 & 0.846 & 10.3 & 2.6 & 0.867 & 0.875 & 0.883 & 0.0018 & 0.734 & 0.799 & 0.0014 \\
+ & \texttt{v04}, 224~px & 756 & 0.736 & 18.6 & 2.7 & 0.711 & 0.720 & 0.758 & 0.0018 & 0.670 & 0.727 & 0.0018 \\
+ & \texttt{v04}, 448~px & 827 & 0.792 & 12.9 & 2.7 & 0.795 & 0.802 & 0.805 & 0.0019 & 0.674 & 0.734 & 0.0021 \\
+\end{longtable}
+\vspace{-1ex}
+{\footnotesize Nota: Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. Objetos: objetos con predicción. $t_n$: mediana del error de traslación normalizado. $t_n$, $F1$ y SDE usan solo los objetos con predicción.\par}
+\endgroup

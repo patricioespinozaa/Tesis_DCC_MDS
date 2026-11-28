@@ -11,7 +11,7 @@
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrrr}
 \toprule
-Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & SDE$_{\mathrm{ref}}$ \\
+Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@5$^\circ$ & P@10$^\circ$ & SDE \\
 \midrule
 \multirow{3}{*}{6} & \textit{flat} & 831 & 0.590 & \textbf{7.4} & 0.412 & 0.554 & 0.0123 \\
  & \textit{darker} & 831 & 0.589 & 7.5 & \textbf{0.413} & 0.545 & 0.0124 \\
@@ -33,6 +33,6 @@ Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: El eje se estima con EXP-E. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.  Negrita: mejor valor de la columna.
+Nota: Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.
 \end{minipage}
 \end{table}

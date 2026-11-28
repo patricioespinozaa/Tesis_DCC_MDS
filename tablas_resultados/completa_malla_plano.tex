@@ -1,0 +1,81 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_malla_224/experiments_25_11_2026/plane_sym_final_comparison.csv
+%   resultados_finales/plane_malla_224/pareado/plane_v02_s224_flat_ndcfix_mesh_vs_plane_v02_s224_flat_ndcfix_sdat_mp1_nomesh.csv
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{lllrrrrrrrrrr}
+\caption{Todas las variantes de retroproyección sobre la malla en simetría planar.}\label{tab:res_completa_malla_plano}\\
+\toprule
+\multirow{2}{*}{Vistas} & \multirow{2}{*}{Retroproyección} & \multirow{2}{*}{Ajuste} & \multirow{2}{*}{Obj.} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multirow{2}{*}{\begin{tabular}[b]{@{}c@{}}Med. \\ ($^\circ$)\end{tabular}} & \multirow{2}{*}{P@10$^\circ$} & \multirow{2}{*}{$F1$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mej.} & \multirow{2}{*}{Emp.} \\
+\cmidrule(lr){9-11}
+ &  &  &  &  &  &  &  & Media & IC inf. & IC sup. & & \\
+\midrule
+\endfirsthead
+\multicolumn{13}{l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\multirow{2}{*}{Vistas} & \multirow{2}{*}{Retroproyección} & \multirow{2}{*}{Ajuste} & \multirow{2}{*}{Obj.} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multirow{2}{*}{\begin{tabular}[b]{@{}c@{}}Med. \\ ($^\circ$)\end{tabular}} & \multirow{2}{*}{P@10$^\circ$} & \multirow{2}{*}{$F1$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mej.} & \multirow{2}{*}{Emp.} \\
+\cmidrule(lr){9-11}
+ &  &  &  &  &  &  &  & Media & IC inf. & IC sup. & & \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{13}{r}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+6 & Sin malla & -- & 792 & \textbf{0.779} & 3.0 & \textbf{0.829} & \textbf{0.645} & -- & -- & -- & -- & -- \\
+ & 1 rayo & SVD & 840 & 0.341 & 45.5 & 0.226 & 0.132 & 29.1 & 26.4 & 31.7 & 132 & 648 \\
+ & 1 rayo & RANSAC+SVD & 840 & 0.340 & 44.6 & 0.240 & 0.144 & 29.1 & 26.5 & 31.8 & 134 & 641 \\
+ & Parche 3$\times$3 & SVD & 848 & 0.307 & 53.7 & 0.188 & 0.111 & 31.7 & 28.9 & 34.3 & 123 & 670 \\
+ & Parche 3$\times$3 & RANSAC+SVD & 848 & 0.329 & 48.4 & 0.222 & 0.140 & 30.4 & 27.7 & 33.1 & 130 & 642 \\
+ & Parche 5$\times$5 & SVD & \textbf{849} & 0.296 & 57.8 & 0.172 & 0.099 & 32.9 & 30.2 & 35.6 & 122 & 683 \\
+ & Parche 5$\times$5 & RANSAC+SVD & \textbf{849} & 0.332 & 50.5 & 0.229 & 0.141 & 30.6 & 28.0 & 33.4 & 132 & 648 \\
+ & Voraz & SVD & 840 & 0.338 & 46.5 & 0.221 & 0.129 & 29.2 & 26.5 & 31.8 & 137 & 648 \\
+ & Voraz & RANSAC+SVD & 840 & 0.329 & 46.8 & 0.224 & 0.129 & 29.9 & 27.2 & 32.5 & 133 & 650 \\
+ & HDBSCAN ms 2 & SVD & 840 & 0.507 & 16.7 & 0.346 & 0.217 & 14.5 & 12.2 & 16.7 & 185 & 599 \\
+ & HDBSCAN ms 2 & RANSAC+SVD & 840 & 0.501 & 17.5 & 0.337 & 0.209 & 14.7 & 12.4 & 16.9 & 183 & 603 \\
+ & HDBSCAN ms 3 & SVD & 840 & 0.485 & 18.9 & 0.353 & 0.211 & 16.0 & 13.7 & 18.3 & 168 & 603 \\
+ & HDBSCAN ms 3 & RANSAC+SVD & 840 & 0.468 & 21.4 & 0.328 & 0.194 & 16.7 & 14.4 & 19.1 & 161 & 616 \\
+ & HDBSCAN ms 5 & SVD & 840 & 0.380 & 34.3 & 0.264 & 0.158 & 25.5 & 22.7 & 28.1 & 148 & 631 \\
+ & HDBSCAN ms 5 & RANSAC+SVD & 840 & 0.379 & 34.4 & 0.271 & 0.164 & 25.2 & 22.6 & 27.8 & 145 & 629 \\
+\midrule
+14 & Sin malla & -- & 658 & 0.628 & 4.8 & 0.668 & 0.542 & -- & -- & -- & -- & -- \\
+ & 1 rayo & SVD & 837 & 0.252 & 55.5 & 0.166 & 0.103 & 21.0 & 17.9 & 24.1 & 277 & 541 \\
+ & 1 rayo & RANSAC+SVD & 837 & 0.228 & 62.6 & 0.158 & 0.096 & 24.8 & 21.7 & 27.9 & 251 & 545 \\
+ & Parche 3$\times$3 & SVD & 847 & 0.231 & 57.8 & 0.143 & 0.086 & 22.9 & 19.8 & 26.1 & 268 & 554 \\
+ & Parche 3$\times$3 & RANSAC+SVD & 847 & 0.217 & 64.0 & 0.157 & 0.096 & 26.3 & 23.2 & 29.5 & 254 & 544 \\
+ & Parche 5$\times$5 & SVD & \textbf{849} & 0.218 & 60.6 & 0.134 & 0.082 & 24.4 & 21.3 & 27.6 & 270 & 556 \\
+ & Parche 5$\times$5 & RANSAC+SVD & \textbf{849} & 0.197 & 65.9 & 0.142 & 0.086 & 28.3 & 25.1 & 31.4 & 256 & 555 \\
+ & Voraz & SVD & 837 & 0.248 & 59.1 & 0.161 & 0.100 & 22.1 & 18.9 & 25.2 & 274 & 541 \\
+ & Voraz & RANSAC+SVD & 837 & 0.221 & 65.0 & 0.152 & 0.090 & 26.1 & 22.9 & 29.2 & 247 & 552 \\
+ & HDBSCAN ms 2 & SVD & 837 & 0.310 & 44.6 & 0.203 & 0.122 & 15.1 & 12.0 & 18.0 & 287 & 522 \\
+ & HDBSCAN ms 2 & RANSAC+SVD & 837 & 0.290 & 51.7 & 0.200 & 0.121 & 17.7 & 14.7 & 20.7 & 279 & 527 \\
+ & HDBSCAN ms 3 & SVD & 837 & 0.356 & 35.4 & 0.227 & 0.137 & 10.9 & 8.0 & 13.9 & 290 & 511 \\
+ & HDBSCAN ms 3 & RANSAC+SVD & 837 & 0.342 & 36.5 & 0.218 & 0.132 & 12.3 & 9.4 & 15.2 & 276 & 520 \\
+ & HDBSCAN ms 5 & SVD & 837 & 0.366 & 35.0 & 0.278 & 0.164 & 12.8 & 9.8 & 15.8 & 306 & 497 \\
+ & HDBSCAN ms 5 & RANSAC+SVD & 837 & 0.359 & 35.5 & 0.272 & 0.160 & 13.7 & 10.7 & 16.8 & 295 & 498 \\
+\midrule
+26 & Sin malla & -- & 828 & 0.773 & \textbf{2.6} & 0.754 & 0.614 & -- & -- & -- & -- & -- \\
+ & 1 rayo & SVD & 733 & 0.181 & 80.3 & 0.138 & 0.102 & 49.3 & 46.5 & 52.0 & 99 & 713 \\
+ & 1 rayo & RANSAC+SVD & 733 & 0.147 & 76.3 & 0.094 & 0.063 & 50.4 & 47.8 & 52.9 & 88 & 740 \\
+ & Parche 3$\times$3 & SVD & 760 & 0.182 & 79.2 & 0.131 & 0.093 & 48.7 & 45.9 & 51.4 & 102 & 714 \\
+ & Parche 3$\times$3 & RANSAC+SVD & 760 & 0.146 & 76.3 & 0.084 & 0.057 & 49.9 & 47.4 & 52.4 & 89 & 738 \\
+ & Parche 5$\times$5 & SVD & 775 & 0.181 & 79.9 & 0.132 & 0.092 & 48.8 & 46.1 & 51.5 & 106 & 720 \\
+ & Parche 5$\times$5 & RANSAC+SVD & 775 & 0.145 & 77.2 & 0.084 & 0.054 & 50.2 & 47.7 & 52.7 & 90 & 744 \\
+ & Voraz & SVD & 732 & 0.168 & 82.4 & 0.123 & 0.091 & 51.0 & 48.3 & 53.7 & 98 & 717 \\
+ & Voraz & RANSAC+SVD & 732 & 0.123 & 81.3 & 0.085 & 0.057 & 53.5 & 51.0 & 56.0 & 87 & 740 \\
+ & HDBSCAN ms 2 & SVD & 733 & 0.210 & 76.8 & 0.151 & 0.110 & 45.7 & 42.9 & 48.4 & 110 & 706 \\
+ & HDBSCAN ms 2 & RANSAC+SVD & 733 & 0.188 & 74.0 & 0.115 & 0.081 & 45.8 & 43.3 & 48.4 & 106 & 719 \\
+ & HDBSCAN ms 3 & SVD & 733 & 0.225 & 67.2 & 0.145 & 0.102 & 41.8 & 39.2 & 44.5 & 114 & 703 \\
+ & HDBSCAN ms 3 & RANSAC+SVD & 733 & 0.233 & 61.7 & 0.154 & 0.104 & 39.5 & 36.9 & 42.2 & 116 & 702 \\
+ & HDBSCAN ms 5 & SVD & 733 & 0.300 & 41.7 & 0.169 & 0.127 & 32.6 & 30.1 & 35.2 & 137 & 676 \\
+ & HDBSCAN ms 5 & RANSAC+SVD & 733 & 0.295 & 42.8 & 0.172 & 0.124 & 32.9 & 30.3 & 35.4 & 136 & 682 \\
+\end{longtable}
+\vspace{-1ex}
+{\footnotesize Nota: Molmo2, \textit{prompt} \texttt{v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Obj.: objetos con predicción. Med.: error angular mediano. Voraz: agrupamiento voraz. ms: \textit{min\_samples} de HDBSCAN. Dif.\ de error: error con malla menos error sin malla, objeto a objeto, con IC 95\% \textit{bootstrap} pareado. Mej./Emp.: objetos cuyo error baja/sube más de $1^\circ$ con la malla.\par}
+\endgroup

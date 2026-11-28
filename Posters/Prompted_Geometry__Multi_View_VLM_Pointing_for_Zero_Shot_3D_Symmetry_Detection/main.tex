@@ -1,0 +1,480 @@
+\documentclass[runningheads]{llncs}
+
+% Forces scalable Latin Modern fonts instead of MiKTeX's bitmap EC fonts
+% (rendered at 600dpi otherwise), which were bloating the PDF to ~57MB.
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------
+% Include basic ECCV package
+ 
+% TODO REVIEW: Insert your submission number below by replacing '*****'
+% TODO FINAL: Comment out the following line for the camera-ready version
+\usepackage[year=2026,ID=28]{eccv}
+% TODO FINAL: Un-comment the following line for the camera-ready version
+%\usepackage{eccv}
+
+% OPTIONAL: Un-comment the following line for a version which is easier to read
+% on small portrait-orientation screens (e.g., mobile phones, or beside other windows)
+%\usepackage[mobile]{eccv}
+\usepackage{eccvabbrv}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[accsupp]{axessibility}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% Camera-ready: hyperref sin pagebackref (la variante de revisión queda comentada
+% como referencia, por si hace falta volver a activarla).
+%\usepackage[pagebackref,breaklinks,colorlinks,citecolor=eccvblue]{hyperref}
+\usepackage{hyperref}
+\usepackage{orcidlink}
+
+
+\begin{document}
+
+% ---------------------------------------------------------------
+% TODO REVIEW: Replace with your title
+\title{Prompted Geometry: Multi-View VLM Pointing for Zero-Shot 3D Symmetry Detection} 
+
+% TODO REVIEW: If the paper title is too long for the running head, you can set
+% an abbreviated paper title here. If not, comment out.
+\titlerunning{Prompted Geometry for 3D Symmetry Detection}
+
+% Nombre corto, igual al registrado en OpenReview. Si consiguen ORCID
+% (orcid.org) más adelante, agregar \orcidlink{0000-0000-0000-0000} después
+% del nombre de cada autor (ver llncsdoc.pdf, sección 3.2).
+\author{Patricio Espinoza \and Ivan Sipiran}
+
+\authorrunning{P. Espinoza and I. Sipiran}
+
+\institute{Department of Computer Science, Universidad de Chile\\
+Centro Nacional de Inteligencia Artificial, Chile}
+
+\maketitle
+
+
+\begin{abstract}
+Detecting a 3D object's axis or plane of symmetry classically requires
+an explicit 3D representation (mesh, point cloud, voxel grid) to decide
+which points are structurally relevant to the symmetry. We test whether
+a pointing-capable vision-language model (VLM), Molmo2, can perform
+that point-selection step directly from 2D pixels, without task-specific
+training or seeing the mesh at all. Across up to 26 multi-view renders,
+Molmo2's selected points are then back-projected via ray casting against
+the mesh -- turning them into the 3D coordinates that determine the
+predicted axis or plane -- and separately, independently checked with a
+mesh-based Symmetry Distance Error (SDE). Comparing prompting strategies
+of decreasing geometric prescriptiveness, we find that removing explicit
+point-placement rules often leads the VLM to substitute genuine per-point
+reasoning with mechanically evenly-spaced patterns, based on manual
+inspection of failure cases. This failure is markedly asymmetric between axis and
+plane symmetry, showing that VLMs need different amounts of external
+scaffolding depending on the target structure.
+\keywords{3D symmetry detection \and vision-language models \and pointing \and multi-view geometry \and geometric reliability}
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Detecting 3D symmetries, rotational axes and reflective planes, is a
+long-standing problem in cultural-heritage reconstruction, part
+segmentation, and object recognition
+\cite{gregor2014towards,kazhdan2002reflective,mavridis2015object,papaioannou2017reassembly}.
+Symmetry acts as a geometric prior that lets missing regions be recovered by
+reflection \cite{xu2022object}, but classical methods require an explicit 3D
+representation (mesh, point cloud, voxel grid) \cite{sipiran2014approximate},
+a hard limitation for heritage objects that survive only as photographs
+\cite{pollabauer2024concept}. Multi-view 2D pipelines can support 3D
+reconstruction from several renders \cite{hu2019render4completion}, but
+lack any semantic notion of which points are structurally relevant to
+symmetry. Recent pointing-capable VLMs such as Molmo and Molmo2
+\cite{deitke2025molmo,clark2026molmo2} close this gap: given a language
+instruction they return 2D coordinates grounded in scene understanding,
+with open weights competitive with much larger closed models on
+point-level tasks \cite{tsanglosing2025pointarena,zhang2024good}. The
+closest prior work combines Molmo pointing with back-projection for
+zero-shot 3D \emph{keypoint} detection \cite{gong2025zerokey}, or
+back-projects visual features into 3D symmetry parameters with full mesh
+access \cite{aguirre2026enhanced}, yet neither targets a \emph{global,
+relational} property like a symmetry axis or plane (\Cref{sec:related}).
+
+We test whether Molmo2 can identify structurally relevant points in 2D renders without access to the object's 3D geometry, delegating point selection entirely to the VLM's visual reasoning; the downstream back-projection and fitting that turn those 2D points into a 3D axis or plane still requires the mesh and calibrated cameras (\Cref{sec:method}). This bears on \emph{geometric reliability}: how much geometric structure must be hand-engineered into the prompt, versus left to the VLM? The answer is structure-dependent, in that delegated placement stays close to hand-engineered pointing for axial symmetry but falls far behind for planar symmetry (\Cref{sec:results}).
+
+
+\section{Related Work}
+\label{sec:related}
+
+Classical 3D symmetry detection represents symmetry as a normal or
+direction and an origin, validated by a residual error after applying the
+candidate transformation to the geometry \cite{kazhdan2002reflective,xu2022object},
+the direct antecedent of the SDE we adopt; SVD recovers this direction
+efficiently from a point cloud, provided the points genuinely lie on the
+axis or plane \cite{kazhdan2002reflective}. Symmetry is also a structural
+prior for heritage reconstruction and part completion
+\cite{gregor2014towards,papaioannou2017reassembly,mavridis2015object}, all
+assuming 3D geometry is already available.
+
+Learning-based approaches instead predict symmetry directly from images
+without an explicit fitting stage: SymmetryNet \cite{shi2020symmetrynet}
+regresses reflectional and rotational parameters from a single RGB-D
+image, and Li et al.\ \cite{li2025symmetry} do so from a single RGB image,
+both relying on a trained symmetry-specific regressor. Closer to our
+setting, Aguirre and Sipiran \cite{aguirre2026enhanced} back-project
+DINOv2 features from multiple views while retaining mesh access; we
+instead move the entire point-selection burden to a VLM operating only on
+2D images. Molmo and Molmo2 \cite{deitke2025molmo,clark2026molmo2} provide
+the pointing primitive this requires, trained end-to-end on
+human-and-model-collaborative annotations rather than distilled from
+proprietary systems. ZeroKey \cite{gong2025zerokey} is the closest
+methodological precedent, combining Molmo pointing with back-projection
+and HDBSCAN for zero-shot 3D \emph{keypoint} detection, but, like all
+reviewed work, does not target a global relational property such as a
+symmetry axis or plane.
+
+
+\section{Method}
+\label{sec:method}
+
+\paragraph{Data, rendering, and VLM pointing.}
+We use a curated ShapeNet \cite{chang2015shapenet} subset of 850 axially
+and 850 planarly symmetric objects, normalized to a unit cube with
+ground-truth parameters. We render $N\!\in\!\{1,6,14,26\}$ views per object
+via Fibonacci sphere sampling for near-uniform angular coverage
+\cite{gonzalez2010measurement}, at $224\times224$ px under flat lighting.
+Each view set is sent to Molmo2-8B \cite{clark2026molmo2} with no
+task-specific fine-tuning, returning 2D coordinates in a compact structured
+format (frame index, point index, $x,y \in [0,1000]$).
+
+\paragraph{Back-projection and symmetry fitting.}
+Molmo2 selects points from 2D pixels alone, without any mesh access; the
+mesh is used only downstream, to turn those 2D points into the 3D
+coordinates the geometric fit requires. Each 2D point is converted to
+normalized device coordinates and traced as a ray from that view's camera
+against the mesh via Trimesh ray-casting, keeping the nearest intersection.
+Since different views can point to the same location, we consolidate the
+resulting 3D points (greedy centroid clustering or HDBSCAN) before RANSAC
+discards remaining outliers. The surviving points are fit with SVD: the
+first principal component gives the axis direction, the last gives the
+plane normal, and the centroid gives the origin. For planar symmetry we
+additionally report a mesh-based Symmetry Distance Error (SDE): mean
+vertex-to-reflection distance through the predicted plane, normalized by
+the bounding-box diagonal (\Cref{tab:main-results}).
+
+\paragraph{Prompting strategies:}
+We compare three prompting designs of decreasing geometric prescriptiveness.
+\emph{Direct pointing} asks for a fixed pair of points per view, explicitly
+constructed to lie on the symmetry element (e.g.\ the silhouette midpoint
+at a given height for axis symmetry). \emph{Description-augmented
+pointing} prepends a model-generated description (from one held-out view)
+to the same prompt, following ZeroKey's semantic-context strategy
+\cite{gong2025zerokey}. \emph{Delegated pointing} instead gives the
+reference view only a description and a qualitative hint of the
+symmetry's location, then asks the model to find points on the axis/plane
+in each of the $N$ views, delegating placement entirely.
+
+\section{Results}
+\label{sec:results}
+We evaluate all three strategies on the full 850-object set per symmetry type (\Cref{tab:main-results}), each row reporting its best view count $n_v\in\{1,6,14,26\}$, where direct pointing additionally sweeps 15 backprojection/consolidation configurations and reports the best, while the other two use one default configuration.
+
+\begin{table}[t]
+  \centering
+  \caption{Best-performing prompting strategy per symmetry type,
+  $N_{tot}=850$. AUC is the primary comparison metric; $\tilde{\varepsilon}$ is the median angular
+  error in degrees (computed only over $N_{obj}$); SDE is reported as a
+  complementary, coverage-\emph{blind} geometric measure (also over
+  $N_{obj}$).}
+  \label{tab:main-results}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    Symmetry & Prompting strategy & $n_v$ & AUC & $N_{obj}$/850 & $\tilde{\varepsilon}$ & SDE \\
+    \midrule
+    Axial  & Direct pointing               & 26 & 0.402 & 769 & 27.8$^\circ$ & -- \\
+    Axial  & Description-augmented pointing & 26 & 0.358 & 730 & 43.6$^\circ$ & -- \\
+    Axial  & Delegated pointing             & 26 & 0.390 & 816 & 30.1$^\circ$ & -- \\
+    \midrule
+    Planar & Direct pointing               & 1  & 0.573 & 641 & 6.2$^\circ$  & 0.377 \\
+    Planar & Description-augmented pointing & 1  & 0.579 & 644 & 5.7$^\circ$  & 0.374 \\
+    Planar & Delegated pointing             & 1  & 0.219 & 712 & 86.1$^\circ$ & 0.281 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+Hand-engineered pointing (direct or description-augmented) reaches the highest AUC for both symmetry types, but the gap to delegated pointing differs sharply between them. For axial symmetry all three strategies stay close, 0.402, 0.390, and 0.358, though estimates remain coarse (27.8$^\circ$ median error). For planar symmetry delegated pointing collapses to 0.219, less than half of direct and description-augmented pointing (0.573 and 0.579), despite covering more objects, since tuning consolidation alone matches its coverage without losing accuracy. The best view count is also symmetry-specific, as more views help axial symmetry up to $n_v=26$ but hurt planar accuracy past $n_v=1$.
+
+SDE and angular error diverge for planar symmetry, as delegated pointing has the worst median angular error yet lowest mean SDE. SDE (\Cref{sec:method}) is low whenever the predicted normal aligns with a thin object dimension, regardless of the true symmetry.
+
+Back-projected axis points are surface intersections, not points on the internal rotational axis, although bilateral midpoints are geometrically better justified for approximating it. Pooling across the six axis-symmetry prompt variants ($n_v=26$, plain SVD, no RANSAC) shows the opposite empirically. Independent-mode points give significantly lower median angular error than midpoint-mode (32.5$^\circ$ vs 48.9$^\circ$, $p<0.001$), since two bilateral correspondences per view apparently compound pointing noise more than the surface-vs-axis gap costs.
+
+Manual inspection of delegated pointing's failures (\Cref{fig:failure}, panel (f)) suggests the model falls back to an evenly-spaced pattern without a placement rule, especially for planar objects. 
+
+\begin{figure}[t]
+  \centering
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}ccc@{}}
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowA_good.jpg} &
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowB_good.jpg} &
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowC_good.jpg} \\
+    \footnotesize (a) Direct & \footnotesize (b) Description-aug. & \footnotesize (c) Delegated \\[0pt]
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowA_bad.jpg} &
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowB_bad.jpg} &
+    \includegraphics[width=0.23\linewidth]{img/plane_v04_1_flowC_bad.jpg} \\
+    \footnotesize (d) Direct & \footnotesize (e) Description-aug. & \footnotesize (f) Delegated \\
+  \end{tabular}
+  \caption{Top: correctly recovered symmetry planes. Bottom: representative failures, most visible for delegated pointing (f).}
+  \label{fig:failure}
+\end{figure}
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+Molmo2 can select symmetry-relevant points from 2D renders without mesh access or task-specific training, serving as a semantic prior for the mesh-based pipeline that fits them into a 3D axis or plane. Hand-engineered pointing is strongest overall, but delegating placement costs little for axial symmetry and much for planar symmetry. VLM scaffolding needs are thus structure-dependent, and our prompting spectrum is a reusable template for measuring them elsewhere. We focus on Molmo2-8B, a leading open-weight pointing model \cite{tsanglosing2025pointarena}. Other VLMs, real photographs, and geometry baselines \cite{aguirre2026enhanced} remain future work.
+
+\section*{Acknowledgements}
+We thank the Department of Computer Science at Universidad de Chile and
+ReLeLa group for providing the servers used in the experiments in this work. We
+also thank the National Center for Artificial Intelligence (CENIA), funded
+by ANID through Basal project FB210017, and ANID for funding through
+FONDECYT project No.\ 1251263.
+
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+\bibliographystyle{splncs04}
+\bibliography{main}
+
+\appendix
+\section{Prompts}
+\label{app:prompts}
+
+This appendix reproduces the prompt text underlying the three strategies
+of \Cref{sec:method}, for the best-performing configuration in
+\Cref{tab:main-results}. Direct pointing (A.1-A.2) sends the base prompt
+below unmodified. Description-augmented pointing (A.3-A.4) sends a
+reference view to Molmo2 with a description prompt, then prepends the
+resulting text to the base prompt. Delegated pointing (A.5-A.8) sends the
+same reference view with a describe-and-locate prompt instead, then
+replaces the base prompt entirely with a template built from the
+resulting description and location hint. \texttt{<...>} marks text filled
+in per object at inference time.
+
+\subsection*{A.1 Direct pointing --- base prompt (axis, multi-view)}
+\begin{footnotesize}
+\begin{verbatim}
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant axis of rotational symmetry.
+
+Step 1: Identify the global axis direction from ALL views
+together -- it is the line about which the object looks
+identical after any rotation.
+
+Step 2: For each image, project the global axis and place two
+points on the visible axis centerline: one in the upper half
+and one in the lower half.
+
+For each image:
+1. Project the global axis into that view (appears as the
+   horizontal center at every height).
+2. Return:
+   - obj_id 1: a point on the axis centerline in the UPPER
+     half of the visible object,
+   - obj_id 2: a point on the axis centerline in the LOWER
+     half of the visible object.
+
+IMPORTANT RULES:
+- Use the SAME global axis consistently across ALL views.
+- In each image, obj_id 1 MUST be above obj_id 2.
+- Both points must be at the horizontal center of the object
+  at that height (equidistant from both silhouette edges).
+- Both points MUST lie on or near the visible object surface.
+- Do NOT place points on the silhouette edges.
+- Do NOT place both points at the same height in any image.
+- Consistency check: the axis direction between obj_id 1 and
+  obj_id 2 in image 2 must match the direction in image 1,
+  accounting for different viewpoints.
+
+Output format (one entry per image, separated by semicolons):
+
+<points coords="1 1 Xupper Yupper 2 Xlower Ylower; 2 1 Xupper
+Yupper 2 Xlower Ylower; 3 1 Xupper Yupper 2 Xlower Ylower">
+
+Where each entry is: image_index obj_id X Y
+- obj_id 1 = point on axis centerline in the UPPER half
+- obj_id 2 = point on axis centerline in the LOWER half
+
+Return ONLY the <points ...> block.
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.2 Direct pointing --- base prompt (plane, multi-view)}
+\begin{footnotesize}
+\begin{verbatim}
+You are given multiple views of the SAME 3D object.
+
+The object has ONE dominant plane of reflective symmetry.
+
+Step 1: Identify the global symmetry plane from ALL views
+together -- it divides the object into two mirror halves.
+Step 2: For each image, find the horizontal midpoints of the
+object's left-right extent at two heights (top and bottom)
+that lie on the plane's projected trace.
+
+For each image:
+1. Find the horizontal midpoint at the top of the object and
+   at the bottom.
+2. Return:
+   - obj_id 1: horizontal midpoint near the TOP (upper half),
+   - obj_id 2: horizontal midpoint near the BOTTOM (lower
+     half).
+
+The horizontal midpoint at height Y = (X_left_edge +
+X_right_edge) / 2 at that height.
+
+IMPORTANT RULES:
+- Use the SAME global symmetry plane consistently across all
+  views.
+- Both points in each image must be on the plane's projected
+  trace (horizontal center of the object at that height).
+- obj_id 1 MUST be above obj_id 2 in every image.
+- Both points MUST lie within the visible object bounds.
+- Do NOT place points on the silhouette edges -- only on the
+  horizontal center between them.
+- Infer the global plane from ALL views jointly before
+  answering.
+- Verify cross-view consistency: the midpoint direction across
+  images should reflect the same global plane orientation.
+
+Output format (one entry per image, separated by semicolons):
+
+<points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop
+2 Xbottom Ybottom; 3 1 Xtop Ytop 2 Xbottom Ybottom">
+
+Where each entry is: image_index obj_id X Y
+- obj_id 1 = horizontal midpoint near the TOP of the object
+- obj_id 2 = horizontal midpoint near the BOTTOM of the object
+
+Return ONLY the <points ...> block.
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.3 Description-augmented pointing --- reference-view prompt}
+\begin{footnotesize}
+\begin{verbatim}
+You are given ONE image of a 3D object.
+
+Describe briefly what object this is and its main geometric
+structure (overall shape, and any parts, limbs, or features
+relevant to its structure).
+
+IMPORTANT RULES:
+- Output 1-3 sentences of plain description only.
+- Do NOT output any points, coordinates, or a <points ...> tag.
+- Do NOT mention symmetry, axes, or planes -- just describe
+  the object itself.
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.4 Description-augmented pointing --- augmentation template}
+The free-text description from A.3 is prepended to the base prompt (A.1 or
+A.2) as follows, with no other change to the base prompt:
+\begin{footnotesize}
+\begin{verbatim}
+Context: the object being shown is described as follows:
+"<description>"
+
+Use this context to inform where the structurally relevant
+points are.
+
+<base prompt from A.1 or A.2>
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.5 Delegated pointing --- reference-view prompt (axis)}
+\begin{footnotesize}
+\begin{verbatim}
+You are given ONE image of a 3D object.
+
+This object may have one or more rotational symmetry axes.
+Focus on the single most visually dominant one for everything
+below.
+
+First, briefly describe what this object is and its main
+geometric structure (1-2 sentences).
+
+Then, briefly describe where the symmetry axis is located and
+how it runs through the object -- e.g. which visible part it
+passes through at the top, and which at the bottom (1-2
+sentences). Use your own visual and geometric reasoning. Do
+NOT provide pixel coordinates.
+
+Output format (in this exact order):
+
+<1-2 sentence description>
+Axis location: <1-2 sentence description of where the axis runs>
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.6 Delegated pointing --- reference-view prompt (plane)}
+Identical to A.5, with ``rotational symmetry axes''/``symmetry axis''/``Axis
+location'' replaced by ``planes of reflective symmetry''/``symmetry
+plane''/``Plane location'', and ``passes through'' referring to the plane's
+visible trace across the object's surface rather than an axis.
+
+\subsection*{A.7 Delegated pointing --- main multi-view prompt (axis)}
+The description and location hint parsed from A.5's response replace the
+base prompt (A.1) entirely, as follows:
+\begin{footnotesize}
+\begin{verbatim}
+Context: the object being shown is described as follows:
+"<description>"
+
+A separate reference view of this SAME object was used to
+estimate where the symmetry axis is located:
+"<axis location hint>"
+
+You are given multiple views of the SAME 3D object.
+
+Your task: for EACH image below, find points that lie ON the
+object's symmetry axis, using the description and the axis
+location above as context. The symmetry axis is the SAME
+across all views -- keep it consistent.
+
+IMPORTANT RULES:
+- Return AT MOST 3 points (fewer is fine if that's all you can
+  confidently identify).
+- Every point MUST be independently reasoned from the object's
+  visible geometry -- do NOT output a sequence of evenly-spaced
+  points forming a line or grid pattern, and do NOT repeat the
+  same (X, Y) coordinate for more than one point.
+- Do NOT invent points beyond what you can actually identify --
+  if you are unsure, return fewer points rather than guessing.
+- Do NOT force a point at the image center.
+- Number the points 1, 2, 3 (at most) within each image -- these
+  numbers do NOT need to refer to the same physical feature
+  across different images, they just enumerate however many
+  points that image has.
+
+Output format (one entry per image, separated by semicolons):
+
+<points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1; 3 1 X1 Y1 2 X2 Y2
+3 X3 Y3">
+
+Where each entry is: image_index obj_id X Y
+
+Return ONLY the <points ...> block.
+\end{verbatim}
+\end{footnotesize}
+
+\subsection*{A.8 Delegated pointing --- main multi-view prompt (plane)}
+Identical to A.7, substituting the plane's description and location hint
+for the axis's, ``symmetry axis'' with ``visible trace of the object's
+symmetry plane (the line/seam dividing it into two mirror halves)'', and
+the location-hint sentence with: \emph{``A separate reference view of this
+SAME object was used to estimate where the symmetry plane is located:
+"<plane location hint>"''}.
+
+\end{document}

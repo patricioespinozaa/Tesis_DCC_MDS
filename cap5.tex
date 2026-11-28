@@ -4,52 +4,66 @@
 \chapter{Discusiones}
 \label{cap:discusiones}
 
-Este capítulo interpreta los resultados del Capítulo~\ref{cap:resultados} a la
-luz de las preguntas de investigación. Primero se discute si los puntos que
-marcan los VLMs contienen información sobre la simetría (PI1 y H1), luego qué
-factores determinan la precisión (PI2), el papel del estimador geométrico, la
-dependencia de los resultados respecto de la pose de los objetos y del modelo
-usado (PI4), y por último las limitaciones del estudio.
+Este capítulo interpreta los resultados del Capítulo~\ref{cap:resultados} respecto
+a las preguntas de investigación. Primero se discute si los puntos que
+marcan los VLMs contienen información sobre la simetría (PI1 y H1) y qué
+factores determinan la precisión (PI2), incluido el estimador geométrico. Luego
+se analiza el costo de prescindir de la malla (PI3 y H2), si los aciertos
+reflejan la estructura de los objetos o sesgos del modelo y del conjunto de
+datos, y si los resultados se repiten en otros VLMs (PI4). Por último se
+discuten las limitaciones del estudio.
 
 % ------------------------------------------------------------
-\section{¿Contienen los puntos información sobre la simetría?}
+\section{¿Contienen los puntos información sobre la simetría? (PI1 y H1)}
 \label{sec:disc-pi1}
 
 \paragraph{Simetría axial.} En eje, la evidencia de que los puntos contienen
 información sobre la simetría es clara. La mejor configuración alcanza un
 AUC$_{45^\circ}$ de entre $0.506$ y $0.590$, cinco a seis veces el del azar
-($0.100$), con un error mediano de $7.4^\circ$ con 6 vistas y estadísticos $z$
-entre $-39.0$ y $-44.4$. Este resultado no se explica por la orientación del
-conjunto de datos: los ejes de referencia están distribuidos uniformemente en la
-esfera, y los predictores que siempre responden la misma dirección cartesiana
-rinden igual que el azar (AUC entre $0.096$ y $0.105$). Por lo tanto, en eje el
-método recupera una dirección que depende del objeto observado, y H1 se cumple.
+($0.100$), con un error mediano de $7.4^\circ$ con 6 vistas. Este resultado no
+se explica por la orientación del conjunto de datos, ya que los ejes de
+referencia están distribuidos uniformemente en la esfera y los predictores que
+siempre responden la misma dirección cartesiana rinden igual que el azar (AUC
+entre $0.096$ y $0.105$). Por lo tanto, en eje el método recupera una dirección
+que depende del objeto observado, y H1 se cumple.
 
-Queda por descartar que parte del acierto provenga de un sesgo de la imagen y
-no del objeto, como la concentración de los puntos en la columna central. Con
-ejes orientados al azar, marcar siempre el centro vertical de la imagen
-llevaría al nivel del azar, por lo que este sesgo no puede explicar el
-resultado completo. Aun así, el diagnóstico de colapso al centro para la versión
-final está pendiente (Sección~\ref{subsec:res-centro}).
+La comparación con los puntos al azar dentro de la silueta matiza este
+resultado. Esa referencia usa las mismas vistas, el mismo estimador y la misma
+cantidad de puntos que el método, y solo cambia dónde se ubican los puntos. Con
+6 y 14 vistas, Molmo2 la supera con claridad (AUC de $0.590$ y $0.581$ frente a
+$0.323$ y $0.397$, con una diferencia de error significativa en las 10
+semillas). Con 26 vistas, en cambio, la silueta llega a un AUC de $0.489$, cerca
+del $0.506$ de Molmo2, y la diferencia por objeto no es significativa en 7 de
+las 10 semillas. La silueta, por lo tanto, ya contiene buena parte de la
+información sobre el eje, en particular en los objetos alargados en su
+dirección, y el estimador la recupera mejor cuantas más vistas recibe. El aporte
+propio del VLM se concentra en las configuraciones con pocas vistas, y con 26
+vistas su ventaja desaparece, en parte porque el envío multiimagen degrada sus
+puntos al aumentar las vistas (Sección~\ref{sec:disc-pi2}).
 
 \paragraph{Simetría planar.} En plano, el método supera al azar por un amplio
-margen (AUC de $0.779$ con 6 vistas frente a $0.118$), pero no supera a un
-predictor que siempre responde el plano de normal $X$: este obtiene un
-$F1_{\text{ref}}$ voraz de $0.783$, frente a $0.645$ de la mejor configuración.
-El experimento de orientación explica por qué. Al rotar los objetos al azar, el
-AUC cae a $0.097$, $0.091$ y $0.102$, es decir, al nivel del azar, y el error
-angular aumenta en promedio entre $35^\circ$ y $46^\circ$ por objeto.
+margen (AUC de $0.779$ con 6 vistas frente a $0.118$) y también a los puntos al
+azar dentro de la silueta, cuyo AUC no pasa de $0.213$. A diferencia del eje, la
+silueta no contiene la orientación del plano, de modo que el desempeño planar
+depende de dónde marca Molmo2 los puntos. Sin embargo, el método no supera a un
+predictor que siempre responde el plano de normal $X$, que obtiene un $F1$ voraz
+de $0.783$ frente a $0.645$ de la mejor configuración. El experimento de
+rotación explica el por qué, ya que al rotar los objetos, tanto de forma uniforme en
+$\mathrm{SO}(3)$ como con las transformaciones de Aguirre y Sipiran, el AUC cae
+a entre $0.091$ y $0.133$, al nivel del azar, y el error angular aumenta en
+promedio entre $34.1^\circ$ y $45.7^\circ$ por objeto.
 
 La interpretación más directa es que, en la pose canónica de ShapeNet, el plano
 de simetría es casi siempre vertical y pasa por el centro del objeto, que a su
 vez coincide con el centro de la imagen, porque todas las cámaras miran al
 origen con el eje $+Y$ como vertical. En esas condiciones, marcar la línea
-vertical central de la silueta basta para recuperar el plano, sin necesidad de
+vertical central de la imagen basta para recuperar el plano, sin necesidad de
 reconocer la simetría del objeto. Cuando la rotación rompe esa coincidencia, el
 método deja de funcionar. Por lo tanto, los resultados planares no permiten
-afirmar que los VLMs detecten la simetría especular: H1 se cumple frente al
+afirmar que los VLMs detecten la simetría especular. H1 se cumple frente al
 azar, pero no frente a los predictores triviales, y el experimento de rotación
-indica que el acierto se debe a la pose.
+indica que el acierto se debe a la pose. La Sección~\ref{sec:disc-sesgo}
+examina este mecanismo con los diagnósticos de sesgo.
 
 Esta asimetría entre eje y plano es el resultado principal del trabajo. El
 conjunto axial, cuyos ejes ya estaban orientados al azar, es el que permite
@@ -57,7 +71,7 @@ evaluar la capacidad del método. El planar, en su forma original, mide sobre
 todo la alineación de los objetos con el sistema de coordenadas.
 
 % ------------------------------------------------------------
-\section{Factores que determinan la precisión}
+\section{Factores que determinan la precisión (PI2)}
 \label{sec:disc-pi2}
 
 \subsection{Formulación del \textit{prompt}}
@@ -68,10 +82,12 @@ y~\ref{sec:sm_plano}), y los resultados confirman que esta compatibilidad es la
 primera condición para que un \textit{prompt} funcione. En ambos tipos, los
 \textit{prompts} directos, que piden puntos sobre el elemento de simetría
 (polos, línea central o costura), superan con amplitud a los bilaterales, que
-piden pares a ambos lados (AUC promedio bajo $0.29$ en eje y bajo $0.08$ en
-plano). Los \textit{prompts} bilaterales no son necesariamente peores para el
-modelo: miden otra cosa. Su punto medio podría aproximar la proyección del eje o
-del plano, y con ese paso adicional se volverían compatibles con la
+piden pares a ambos lados (AUC medio bajo $0.29$ en eje y bajo $0.08$ en
+plano). 
+
+Los \textit{prompts} bilaterales no son necesariamente peores para el
+modelo, sino que miden otra cosa. Su punto medio podría aproximar la proyección
+del eje o del plano, y con ese paso adicional se volverían compatibles con la
 triangulación. Sin embargo, en perspectiva el punto medio de dos puntos
 simétricos no coincide exactamente con la proyección del elemento de simetría,
 por lo que esa extensión requeriría una corrección adicional y queda como
@@ -93,21 +109,41 @@ el centro. Esto refuerza la interpretación de la sección anterior.
 Con envío multiimagen, el AUC axial disminuye al aumentar el número de vistas
 ($0.590$, $0.581$ y $0.506$), aunque la triangulación debería beneficiarse de
 más observaciones. El envío de una vista por llamada muestra la tendencia
-esperada: su AUC aumenta con el número de vistas ($0.496$, $0.520$ y $0.535$) y
-supera al multiimagen con 26 vistas. La degradación, entonces, no proviene de la
-geometría sino de la consulta: cuantas más imágenes recibe el modelo en una
-misma llamada, peor ubica los puntos en cada una. La resolución apunta en la
-misma dirección. En eje, aumentar la resolución empeora los resultados
+esperada, ya que su AUC aumenta con el número de vistas ($0.496$, $0.520$ y
+$0.535$) y supera al multiimagen con 26 vistas. La degradación, entonces, no
+proviene de la geometría sino de la consulta, porque cuantas más imágenes
+recibe el modelo en una misma llamada, peor ubica los puntos en cada una. 
+
+El diagnóstico de puntos repetidos respalda la interpretación previamente mencionada. Con envío
+multiimagen, la fracción de pares de vistas que reciben exactamente los mismos
+puntos crece con el número de vistas (de $0.046$ a $0.160$ con
+\texttt{axis\_v04}), mientras que con una vista por llamada no pasa de $0.003$.
+Al recibir muchas imágenes juntas, el modelo tiende a repetir una misma
+respuesta en lugar de ubicar los puntos en cada vista. 
+
+Los cambios en el tamaño de la resolución apuntan en
+la misma dirección que la anterior. En eje, aumentar la resolución empeora los resultados
 justamente cuando hay más vistas (con 26 vistas, el AUC cae de $0.506$ a
 $0.292$ a 448~px y a $0.188$ a 1136~px), lo que es consistente con un límite en
-la cantidad de información visual que el modelo maneja por consulta.
+la cantidad de información visual que el modelo maneja por consulta debido a el aumento en el
+tamaño de la llamada.
 
-En plano, el patrón es distinto y menos claro. Con envío multiimagen, el
-desempeño cae con 14 vistas y se recupera con 26, mientras que con una vista
-por llamada se mantiene con 14 vistas ($0.831$) y se desploma con 26 ($0.530$).
-Como las cámaras son las mismas en ambos modos, la caída con 14 vistas no puede
-deberse solo a su disposición. El análisis de vistas de canto
-(Sección~\ref{subsec:res-camaras}) debería aclarar estas interacciones.
+Pese a esto, en plano el patrón observado es distinto. Con envío multiimagen, el desempeño cae con 14
+vistas ($0.628$) y se recupera con 26 ($0.773$), mientras que con una vista por
+llamada se mantiene con 14 vistas ($0.831$) y se desploma con 26 ($0.530$). Como
+las cámaras son las mismas en ambos modos, y todos los objetos tienen al menos
+cuatro vistas de canto con 14 y con 26 vistas, estas caídas no se deben a la
+disposición de las cámaras (Sección~\ref{subsec:res-camaras}). 
+
+La repetición de puntos ayuda a entender la recuperación del envío multiimagen con 26 vistas.
+Con \texttt{plane\_v02}, el mayor grupo de vistas idénticas reúne en promedio
+el $84\%$ de las vistas de cada objeto, y como la respuesta repetida está sobre
+todo en la columna central, que en la pose canónica coincide con la traza del
+plano, repetirla no perjudica el resultado. En cambio, la caída del envío
+multiimagen con 14 vistas solo es compatible con la repetición, sin que esta la
+explique por completo, y la del envío de una vista por llamada con 26 vistas,
+que también aparece en Qwen3-VL y en MolmoPoint, no queda explicada por los
+diagnósticos realizados.
 
 \subsection{Iluminación y contexto semántico}
 
@@ -116,99 +152,242 @@ $0.03$), por lo que el método es robusto a cambios fotométricos moderados. El
 contexto semántico tampoco aporta en forma consistente. Agregar una descripción
 del objeto (Flujo~B) deja el eje sin cambios y mejora levemente el plano con 14
 y 26 vistas. Reemplazar el \textit{prompt} por uno construido a partir de la
-descripción (Flujo~C) empeora ambos tipos, y en eje deja sin predicción a la
+descripción (Flujo~C) empeora ambos tipos de inferencia de simetría, y en eje deja sin predicción a la
 mayoría de los objetos. Esto sugiere que la instrucción geométrica explícita del
 \textit{prompt} es más útil para el modelo que el reconocimiento del objeto.
 
 % ------------------------------------------------------------
-\section{El papel del estimador geométrico}
+\section{El papel del estimador geométrico (PI2)}
 \label{sec:disc-estimador}
 
-El cambio que más afectó los resultados no fue el \textit{prompt} ni la
-condición de entrada, sino el criterio con que el estimador de plano elige la
-normal. Con los mismos puntos, reemplazar el puntaje por cámaras por
-$S_{\text{dat}}$ sube el AUC planar de $0.455$ a $0.779$ con 6 vistas, lo
-duplica con 26 (de $0.368$ a $0.773$) y baja el error mediano de entre
-$39.7^\circ$ y $46.6^\circ$ a menos de $5^\circ$. El puntaje
-original, que solo usaba las poses de cámara, elegía mal la normal incluso con
-puntos perfectos. Este resultado muestra que, en métodos que combinan un modelo
-de visión con un paso geométrico, una parte importante del error puede estar en
-el paso geométrico, y que evaluar solo el resultado final puede atribuir al
-modelo errores que no son suyos.
+En la evaluación de la variante del estimador planar que permite predecir más de un plano
+por objeto se observó que no mejora el resultado. Con 6 vistas la búsqueda se
+detiene después del primer plano en casi todos los objetos, y con 14 y 26 vistas
+los planos adicionales casi nunca coinciden con un plano de referencia. El
+recall sube a lo sumo de $0.745$ a $0.789$, mientras que la precisión baja casi a la mitad y
+el $F1$ voraz también disminuye. 
 
-En eje, en cambio, la reponderación iterativa (EXP-E) aporta poco: el AUC sube
-menos de $0.01$ y la diferencia por objeto no es significativa con 14 y 26
-vistas. Que la reponderación no ayude indica que el error axial no proviene de
-unas pocas vistas con puntos atípicos, que es lo que ese tipo de estimador
-corrige, sino de una desviación más general de los puntos. Ambos estimadores
-también difieren en su estructura: el de eje usa todas las vistas, mientras que
-el de plano depende de las pocas vistas que quedan de canto, lo que lo hace más
-sensible a la disposición de las cámaras.
+El SDE de los planos predichos por su parte también aumenta, lo que
+indica que los planos adicionales tampoco son simetrías aproximadas del objeto.
+Esto es consistente con los \textit{prompts} usados, que piden la línea central
+de una sola simetría, de modo que los puntos no contienen información sobre una
+segunda simetría que el estimador pueda recuperar. Un estimador multiplano
+requeriría también \textit{prompts} que pidan explícitamente cada simetría del
+objeto.
+
+Ambos estimadores para cada tipo de simetría también difieren en su estructura. El de eje usa todas las
+vistas, mientras que el de plano depende de las vistas cercanas al plano de
+simetría, en las que el objeto se ve simétrico. Esto podría hacerlo sensible a
+la disposición de las cámaras, pero el análisis de vistas de canto muestra que
+las disposiciones usadas entregan suficientes vistas de este tipo
+(Sección~\ref{subsec:res-camaras}).
 
 % ------------------------------------------------------------
-\section{Generalización a otros VLMs}
+\section{El costo de prescindir de la malla (PI3 y H2)}
+\label{sec:disc-malla}
+
+La retroproyección de los mismos puntos sobre la malla
+(Sección~\ref{sec:res-malla}) permite separar el error de los puntos marcados
+por el VLM del error que introduce la triangulación. H2 suponía que, al conocer
+la superficie, la estimación sería al menos tan precisa como sin ella, y que la
+diferencia mediría el costo de prescindir de la geometría 3D.
+
+En eje, la hipótesis se cumple con 6 y 14 vistas, y el costo en desempeño resulta
+prácticamente nulo. Con el mismo conjunto de puntos, la mejor variante con malla
+no reduce el error de forma significativa, y con 26 vistas incluso lo aumenta
+en $2.0^\circ$. La variante más simple, con un rayo por punto, aumenta el error
+con 6 y con 26 vistas, indicando que la triangulación no es el cuello de
+botella del método axial. 
+
+Si los puntos marcados estuvieran bien ubicados, la
+triangulación los convertiría en un eje tan preciso como el que se obtiene con
+la superficie, y los errores que quedan provienen de dónde marca el VLM. Por lo
+tanto, una mejora en eje tiene que venir de mejores puntos, ya sea por el
+\textit{prompt} o por el modelo, y no de un mejor estimador geométrico. La
+comparación entre VLMs apunta en la misma dirección, ya que con el mismo
+estimador MolmoPoint obtiene el mejor resultado axial
+(Sección~\ref{sec:disc-vlms}).
+
+En plano, el resultado contradice la hipótesis, ya que el método sin malla
+supera con amplitud a la retroproyección sobre la malla. Esto no significa que
+la malla sea perjudicial en sí, sino que los dos métodos usan información
+distinta. En particular, el ajuste sobre la malla solo conoce la posición de los puntos 3D, y
+la retroproyección asigna a cada punto la profundidad de la primera superficie
+visible. 
+
+El análisis de profundidad de estos puntos retroproyectados confirma que un punto de la línea central
+cae sobre el plano de simetría cuando la cámara mira el objeto desde cerca de
+ese plano, con una distancia mediana de entre $0.009$ y $0.013$ de la diagonal
+del objeto, pero en las vistas laterales queda sobre superficies alejadas de él,
+con distancias de entre $0.14$ y $0.20$. Como la proporción de puntos que
+provienen de vistas cercanas al plano baja del $57\%$ con 6 vistas al $35\%$ con
+26, la malla empeora al agregar vistas. 
+
+Por otro lado, la triangulación con el puntaje 
+$S$ no usa la profundidad de los puntos sino desde
+dónde se tomó cada vista, ya que una vista en la que el objeto se ve simétrico
+indica que la cámara está cerca del plano. Esa información de las cámaras no
+está en la malla, y es la que sostiene el resultado planar.
+
+En ambos casos hay que recordar que la comparación usa un único conjunto de
+puntos, el de la configuración base. Con \textit{prompts} que pidieran puntos
+repartidos sobre todo el plano, y no solo sobre su línea central, el ajuste
+sobre la malla podría comportarse de otra manera.
+
+El contraste con Aguirre y Sipiran~\cite{aguirre2026enhanced}, cuyo método
+detecta las simetrías con acceso a la malla, permite medir ese costo frente a un
+método reciente y no solo frente a la retroproyección de los mismos puntos. En
+pose canónica, la mejor configuración planar del trabajo desarrollado obtiene un $F1$ de $0.645$ frente a
+$0.906$, pero esa comparación favorece a este trabajo, porque Aguirre y Sipiran
+evalúan con los objetos transformados. 
+
+Al reallizar las mismas transformaciones de rotación y reflexión, 
+el $F1$ de este
+trabajo cae a $0.019$. Por lo tanto, frente a un método con acceso a la malla,
+el método propuesto no detecta simetrías planares en objetos con orientación
+arbitraria. En eje, la comparación se limita al SDE, y el repositorio de Aguirre y 
+Sipiran no publica su implementación para ejes. 
+El SDE axial de este trabajo aplica la misma convención que la versión planar 
+de ese repositorio, pero con una rotación de $180^\circ$ en torno al eje, 
+por lo que puede no coincidir con la definición usada en su 
+publicación y la comparación no permite concluir en ninguna dirección.
+
+% ------------------------------------------------------------
+\section{¿Estructura o sesgo? (PI4)}
+\label{sec:disc-sesgo}
+
+La PI4 pregunta si los aciertos reflejan información sobre la estructura del
+objeto o si se explican por sesgos del modelo y del conjunto de datos. Los
+diagnósticos de la Sección~\ref{sec:res-sesgo} dan una respuesta distinta para
+cada tipo de simetría.
+
+En plano, los aciertos se explican en gran parte por la combinación de un sesgo
+del modelo y uno del conjunto de datos. La mayoría de los planos de referencia
+tiene una normal horizontal y contiene, por lo tanto, al eje vertical, que se
+proyecta sobre la columna central de la imagen en todas las vistas no
+cenitales. En la pose canónica, la columna central es entonces una respuesta
+correcta para casi cualquier objeto. 
+
+Al analizar los resultados, se observa que los \textit{prompts} que concentran los
+puntos en esa columna son los que obtienen mejor AUC, con una correlación de
+$0.97$ entre ambas medidas sobre los 15 \textit{prompts}, y con 26 vistas el
+envío multiimagen repite los mismos puntos en la mayoría de las vistas sin
+perder desempeño. Cuando la rotación aleja el plano de la vertical, esa respuesta deja
+de ser correcta y el AUC cae al nivel del azar. Esto no excluye que el modelo
+reconozca la línea central del objeto en algunos casos, pero los resultados no
+permiten distinguir ese reconocimiento del atajo de marcar el centro de la
+imagen.
+
+En eje, el patrón es el opuesto. Concentrar los puntos en la columna central se
+asocia con un menor AUC (correlación de $-0.27$), y concentrarlos en el centro
+de la imagen, donde se proyecta el centro del objeto, distingue a los
+\textit{prompts} con peor desempeño (correlación de $-0.51$). Como los ejes de
+referencia están orientados al azar, ningún atajo de la imagen lleva a la
+respuesta correcta, y los aciertos tienen que provenir de la forma de cada
+objeto. 
+
+Por su parte, los resultados por categoría muestran qué aspecto de la forma aprovecha el modelo. El método
+funciona bien en botellas y lámparas, es decir, objetos alargados en la dirección de su
+eje, que alcanzan un AUC medio de $0.778$ y $0.651$ con Molmo2, y falla en los
+cuencos (más anchos que altos), donde no supera al azar con ningún modelo. Esto
+sugiere que el modelo aprovecha sobre todo el alargamiento del objeto, una
+propiedad visible en su silueta, más que una noción de simetría rotacional. Es
+la misma información que aprovechan los puntos al azar dentro de la silueta, que
+con 26 vistas alcanzan un desempeño cercano al de Molmo2
+(Sección~\ref{sec:disc-pi1}).
+
+Por lo tanto, en ninguno de los dos tipos de simetría los resultados muestran
+que el VLM reconozca la simetría como tal. En eje, los aciertos reflejan
+información estructural del objeto, pero esa información está en buena parte en
+su silueta. En plano, reflejan sobre todo la pose del conjunto de datos.
+
+% ------------------------------------------------------------
+\section{Generalización a otros VLMs (PI4)}
 \label{sec:disc-vlms}
 
-En eje, el orden de los modelos es claro. MolmoPoint, especializado en
+En eje, el orden de desempeño de los modelos es claro. MolmoPoint, especializado en
 \textit{pointing}, supera a Molmo2 en todas las configuraciones (AUC de hasta
 $0.672$ frente a $0.535$), y Qwen3-VL, un modelo de propósito general, queda
 muy por debajo ($0.322$ a $0.346$), aunque con un desempeño tres veces mayor que
-el azar. Que el modelo más especializado en señalar puntos sea el mejor, y el
-más general el peor, sugiere que la calidad del \textit{grounding} es el factor
-limitante en la tarea axial. Así, el resultado axial no es exclusivo de Molmo2,
-y el método se beneficia de modelos de \textit{pointing} mejores.
+el azar. MolmoPoint también obtiene el mayor AUC medio en las categorías donde
+el método funciona, botellas ($0.885$) y lámparas ($0.775$). Que el modelo más
+especializado en señalar puntos sea el mejor, y el más general el peor, sugiere
+que la calidad del \textit{grounding} es el factor limitante en la tarea axial.
+Así, el resultado axial no es exclusivo de Molmo2, y el método se beneficia de
+modelos de \textit{pointing} mejores.
 
-En plano, las diferencias entre modelos son menores y menos interpretables:
-Qwen3-VL y Molmo2 rinden casi igual con 6 y 14 vistas. Dado que el acierto
+En plano, las diferencias entre modelos son menores y menos interpretables, ya
+que Qwen3-VL y Molmo2 rinden casi igual con 6 y 14 vistas. Dado que el acierto
 planar se explica por la pose canónica, es esperable que modelos con distinta
-capacidad de \textit{grounding} lleguen a resultados parecidos: basta con que
-marquen la línea central de la silueta. El caso de MolmoPoint muestra además una
-sensibilidad a la longitud del \textit{prompt} que depende del tipo de simetría:
-el texto completo le conviene en eje con 6 y 14 vistas y lo perjudica en plano
-en todas las configuraciones. Hay que considerar
-también que los \textit{prompts} se diseñaron e iteraron sobre las salidas de
-Molmo2, lo que favorece a ese modelo en la comparación.
+capacidad de \textit{grounding} lleguen a resultados parecidos, porque basta con
+que marquen la línea central de la imagen. El diagnóstico de colapso al centro
+apoya esta lectura. Qwen3-VL ubica entre el $64\%$ y el $77\%$ de sus puntos en
+la columna central y alcanza un AUC medio de $0.755$, similar al de Molmo2,
+mientras que MolmoPoint, que los concentra menos (entre el $33\%$ y el $35\%$),
+obtiene $0.441$ con el \textit{prompt} completo. El sesgo hacia la columna
+central se repite, entonces, en Qwen3-VL, y en menor medida en MolmoPoint. La
+repetición de puntos entre vistas, en cambio, no aparece en ninguno de los dos,
+lo que confirma que es propia del envío multiimagen y no de Molmo2.
+
+MolmoPoint muestra además una sensibilidad a la longitud del \textit{prompt} que
+depende del tipo de simetría. El texto completo le conviene en eje con 6 y 14
+vistas y lo perjudica en plano en todas las configuraciones. También es el
+modelo con mayor variación entre categorías planares, con un AUC medio de al
+menos $0.876$ en buses, trenes, patinetas y embarcaciones, y de no más de
+$0.311$ en bancos, gabinetes, parlantes y pianos. 
+
+Cabe destacar y considerr también que
+los \textit{prompts} se diseñaron e iteraron sobre las salidas de Molmo2, y que
+Qwen3-VL y MolmoPoint solo se evaluaron con una vista por llamada, por lo que la
+comparación favorece a Molmo2 y no incluye el envío multiimagen en los otros
+modelos.
 
 % ------------------------------------------------------------
-\section{El costo de prescindir de la malla}
-\label{sec:disc-malla}
-
-\verificar{Pendiente: discutir PI3 y H2 con la retroproyección de los puntos de
-\texttt{axis\_v04} sobre la malla (Sección~\ref{sec:res-malla}). La comparación
-debe separar el error de los puntos marcados por el VLM del error que introduce
-la triangulación.}
-
-% ------------------------------------------------------------
-\section{Limitaciones y amenazas a la validez}
+\section{Limitaciones del trabajo desarrollado}
 \label{sec:disc-limitaciones}
 
 \begin{itemize}
   \item \textbf{Selección sobre el mismo conjunto.} Los \textit{prompts} y las
         configuraciones se eligieron con los mismos 850 objetos con que se
-        reportan los resultados, sin separar un subconjunto de desarrollo. Las
-        cifras de la configuración elegida pueden ser algo optimistas.
+        reportan los resultados, sin separar un subconjunto de desarrollo. Por tanto, las
+        cifras de la configuración elegida pueden ser más favorabbes que las que se obtendrían
+        con un conjunto de desarrollo independiente.
   \item \textbf{Pose canónica del conjunto planar.} Las normales de referencia
-        están alineadas con los ejes cartesianos, lo que limita lo que el conjunto
-        planar original puede medir (Sección~\ref{sec:disc-pi1}). Solo el
-        experimento rotado lo evalúa sin esa ventaja, y con un único
-        \textit{prompt}.
-  \item \textbf{Poblaciones distintas entre métricas.} $F1_{\text{ref}}$ y
-        SDE$_{\text{ref}}$ se calculan solo sobre los objetos con predicción,
-        mientras que las métricas angulares usan los 850. Las comparaciones de
-        $F1_{\text{ref}}$ entre configuraciones con distinta cobertura deben
-        leerse con cuidado.
+        están alineadas con los ejes cartesianos, lo que limita lo que el
+        conjunto planar original puede medir (Sección~\ref{sec:disc-pi1}). Solo
+        los experimentos rotados lo evalúan sin esa ventaja, y con un único
+        \textit{prompt}, las transformaciones de Aguirre y Sipiran también solo se
+        evaluaron con Molmo2 en el envío multiimagen.
+  \item \textbf{Poblaciones distintas entre métricas.} $F1$ y SDE se calculan
+        solo sobre los objetos con predicción dada la naturaleza del modelo y de
+        los criterios de descarte para llevar a cabo la triangulación. Mientras que
+        las métrica angulares usan los 850. Por tanto, al comparar el $F1$ de 
+        configuraciones con distinta cobertura hay que considerar también 
+        cuántos objetos recibieron una predicción.
   \item \textbf{Disposición fija de las cámaras.} Todas las corridas usan las
         mismas cámaras de Fibonacci, con el eje $+Y$ como vertical y cámaras en
-        los polos. Parte de los efectos del número de vistas puede depender de
-        esta disposición.
+        los polos. El análisis de vistas de canto descarta que las caídas
+        observadas se deban a esta disposición, pero no se evaluaron otras
+        disposiciones.
   \item \textbf{Un solo conjunto de datos y categorías desbalanceadas.} Los
         resultados provienen de un subconjunto de ShapeNet en el que cuatro
         categorías reúnen el 95\% de los objetos axiales.
   \item \textbf{Una corrida por configuración.} La inferencia es determinista,
-        por lo que no hay variabilidad entre repeticiones, pero tampoco se midió
-        la sensibilidad a pequeñas variaciones del \textit{prompt} o de las
-        vistas.
-  \item \textbf{Análisis pendientes.} El experimento multiplano, la
-        retroproyección sobre la malla, el colapso al centro, la disposición de
-        las cámaras y los resultados por categoría aún no se han completado.
+        por lo que no hay variabilidad entre repeticiones, pero no se realizaron
+        mediciones de sensibilidad a pequeñas variaciones del \textit{prompt} o de los
+        ángulos de las vistas.
+  \item \textbf{Umbrales fijos.} Los umbrales del estimador (duplicado de
+        $15^\circ$ entre planos, vistas de canto, mínimo de vistas) se fijaron
+        a partir de una exploración en 30 objetos y no se iteraron sobre los
+        850 objetos con la versión final del método.
+  \item \textbf{Comparación entre VLMs en un solo modo de envío.} Qwen3-VL y
+        MolmoPoint se evaluaron solo con una vista por llamada y con
+        \textit{prompts} diseñados sobre las salidas de Molmo2.
+  \item \textbf{Comparación con Aguirre y Sipiran.} Sus valores se toman de la
+        publicación y conservan hasta 10 simetrías por objeto. En eje, su $F1$
+        no puede reproducirse para este trabajo y la definición del SDE axial
+        puede diferir.
+  \item \textbf{Caídas de desempeño.} La caída del envío de una vista por
+        llamada con 26 vistas en plano, que se repite en los tres modelos, no
+        queda explicada por los diagnósticos realizados.
 \end{itemize}

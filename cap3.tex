@@ -8,14 +8,33 @@
 \chapter{Metodología}
 \label{cap:metodologia}
 
-Resumen que describa las secciones de este capitulo.
+Este capítulo describe los datos, el método propuesto y los experimentos con
+que se evalúa, y se organiza en tres secciones.
 
+La Sección~\ref{sec:datos} presenta el conjunto de 1.700 objetos de ShapeNet,
+sus categorías y la orientación de sus simetrías de referencia.
 
-\newpage
+La Sección~\ref{sec:metodos} describe el método, desde el renderizado de las
+vistas y la extracción de puntos con un VLM hasta la estimación del eje o del
+plano por triangulación, junto con las métricas con que se evalúan las
+predicciones.
+
+Por último, la Sección~\ref{sec:diseno_experimental} detalla los experimentos
+que se realizan sobre ese método y las condiciones que varían en cada uno.
+
 \section{Datos}
 \label{sec:datos}
 
+Esta sección describe el conjunto de datos usado en la tesis. Primero se
+presentan los objetos, sus anotaciones de simetría y las categorías a las que
+pertenecen (Sección~\ref{subsec:clases}).
+
+Luego se analiza cómo se orientan en el espacio los ejes y planos de referencia
+(Sección~\ref{sec:orientacion}), un aspecto que condiciona la interpretación de
+los resultados, en particular en la simetría planar.
+
 \subsection{Definición de datos y clases}
+\label{subsec:clases}
 El conjunto de datos utilizado corresponde a un subconjunto proveniente de las mallas de
 ShapeNet~\cite{chang2015shapenet} y las anotaciones de simetría de Aguirre y Sipiran~\cite{aguirre2026enhanced}, compuesto por 1.700 objetos divididos en
 dos categorías de simetría: 850 objetos con simetría axial (\texttt{axis\_sym})
@@ -191,6 +210,7 @@ observar el objeto, acertaría en cerca del 78\,\% de los casos.
 \sloppy
 
 \section{Métodos}
+\label{sec:metodos}
 
 \subsection{Descripción general del enfoque}
 \label{sec:enfoque}
@@ -224,9 +244,7 @@ El proceso se compone de las siguientes etapas, que también se resumen en la Fi
   \item \textbf{Experimentos:} Variaciones de 
         \textit{prompt}, resolución, iluminación, flujo, modo de
         envío, VLM, orientación de los objetos y el número de planos
-        (Sección~\ref{sec:diseno_experimental} y
-        Tabla~\ref{tab:plan_experimental}). Las corridas a escala completa se
-        detallan en la Sección~\ref{sec:experimentos}.
+        (Sección~\ref{sec:diseno_experimental}).
 \end{enumerate}
 
 
@@ -245,7 +263,7 @@ Para cada uno de los objetos se genera un conjunto de 114 vistas mediante
 renderizado multivista basado en muestreo de Fibonacci sobre la superficie de
 una esfera \cite{gonzalez2010measurement} (véase Figura~\ref{fig:camera_sphere}). Este método permite distribuir los puntos
 de vista de manera determinista y aproximadamente uniforme, evitando concentraciones angulares
-y, por tanto, sesgos en la cobertura geometrica del objeto.
+y, por tanto, sesgos en la cobertura geométrica del objeto.
 
 Cada punto de la esfera define la posición de una cámara virtual orientada hacia
 el origen, con un campo de visión de $\text{FoV} = 60^\circ$. El renderizado se
@@ -253,7 +271,7 @@ realiza empleando una cámara de perspectiva, y para cada vista se guarda inform
 
 \begin{itemize}
     \item La matriz de rotación $R \in \mathbb{R}^{3\times 3}$ (convenio
-           de vector-fila: $\mathbf{p}_{\text{cam}} = \mathbf{p}_{\text{world}}\,R + T$),
+           de vector-fila: $\mathbf{p}_{\text{cam}} = \mathbf{p}_{\text{cart}}\,R + T$),
     \item El vector de traslación $T \in \mathbb{R}^{3}$,
     \item La posición de la cámara en el sistema de coordenadas común $\mathbf{C} = -R\,T$,
     \item Los ángulos de azimut y elevación correspondientes.
@@ -281,8 +299,8 @@ Las variables experimentales consideradas en esta etapa son:
     \item \textbf{Resolución de imagen}: 224, 448 y 1136 píxeles, para evaluar
           el efecto sobre la precisión de la retroproyección 2D a 3D. (Realizado para vistas 6, 14 y 26)
     \item \textbf{Iluminación}: tres condiciones de iluminación uniforme
-          (\textit{flat}, valor de gris 0,7; \textit{darker}, 0,3;
-          \textit{brighter}, 0,95), que permiten evaluar la robustez del modelo
+          (con un valor de gris de 0,7 en \textit{flat}, 0,3 en \textit{darker}
+          y 0,95 en \textit{brighter}), que permiten evaluar la robustez del modelo
           ante variaciones en el contraste.
 \end{itemize}
 
@@ -410,34 +428,24 @@ Como tercer flujo se propone mantener la solicitud de una descripción del objet
     \item Se envía esa única imagen a Molmo2 con un prompt que solicita
           describir el objeto e indicar en palabras, sin coordenadas, por dónde
           pasa el eje o el plano de simetría.
-    \item En base a la descripción del objeto y a esa indicación de ubicación, se realiza un envio independiente multivista en donde se pide hacer pointing a cada imagen.
+    \item En base a la descripción del objeto y a esa indicación de ubicación, se realiza un envío independiente multivista en donde se pide hacer pointing a cada imagen.
 \end{enumerate}
 
 \label{sec:sm_prompts}
 
-El detalle de los \textit{prompts} para cada flujo con Molmo2-8B se detalla 
-en la Tabla \ref{tab:prompt-variants} para el Flujo A
-se organizan de la
-siguiente forma. En el Flujo~A, la Tabla~\ref{tab:prompt-variants} del
-Anexo~\ref{app:prompts} resume todas las variantes, el mismo anexo contiene el
-texto completo de todos los \textit{prompts} usados, de los tres flujos y de los tres
-modelos (índice en la Tabla~\ref{tab:prompts_indice}), y
-la Tabla~\ref{tab:sm_prompts_nuevos} detalla la motivación de las iteraciones
-posteriores. El Flujo~B no tiene \textit{prompts} de \textit{pointing} propios:
-antepone la descripción del objeto al \textit{prompt} del Flujo~A del que parte
-(\texttt{axis\_v04}, \texttt{axis\_v05\_1}, \texttt{plane\_v02},
-\texttt{plane\_v04\_1} o \texttt{plane\_v05\_1}), precedida de la indicación de
-usarla como contexto. El Flujo~C, en cambio, reemplaza el \textit{prompt} del
-Flujo~A por uno propio, común a todos los objetos de un mismo tipo de simetría,
-que se completa con la descripción del objeto y con la indicación verbal de
-dónde se ubica el eje o el plano obtenidas en la vista de descripción. Este
-\textit{prompt} pide exactamente dos puntos por vista sobre el elemento de
-simetría e incluye reglas contra respuestas degeneradas, como repetir el mismo
-punto o devolver coordenadas equiespaciadas.
+El detalle de cada \textit{prompt} se encuentra disponible en el Anexo~\ref{app:prompts}. Además, la
+Tabla~\ref{tab:prompt-variants} describe qué pide cada \textit{prompt} y, en las rondas
+posteriores, por qué se diseñó, y la
+Tabla~\ref{tab:prompts_indice} indica en qué sección está el texto completo de
+cada uno. Los \textit{prompts} de los Flujos~B y~C están en la
+Sección~\ref{app:prompts_flujos}, mientras que las
+versiones adaptadas a Qwen3-VL y a
+MolmoPoint están en las Secciones~\ref{app:prompts_qwen} y~\ref{app:prompts_molmopoint}.
 
 
 
-\subsubsection{Selección de la vista de descripción}
+
+\subsubsection{Selección de la vista para la descripción (Flujo B y C)}
 \label{sec:seleccion_vista}
 
 La importancia de la vista de descripción seleccionada radica en que la simetría
@@ -445,11 +453,12 @@ debe ser visible, algo que no se cumple necesariamente para todas las vistas.
 Este es el caso de las vistas de elevación extrema ($|\text{el}| > 70°$), en las
 que la cámara mira el objeto casi desde arriba o desde abajo. 
 
-En un objeto planar cuyo plano de simetría es vertical, como una silla, el plano sigue
+En un objeto con simetría planar, y en particular cuando su plano de simetría es vertical, 
+como una silla, el plano sigue
 apareciendo como una línea que divide la imagen en dos mitades. El problema es
 que la vista muestra poco del objeto, es decir, se ve el asiento o la parte inferior,
 mientras que el respaldo y las patas quedan ocultos o reducidos a un contorno,
-y cuesta reconocer de qué objeto se trata. Por otra parte, en un objeto axial cuyo eje es
+impidiendo reconocer de qué objeto se trata. Por otra parte, en un objeto con simetría axial cuyo eje es
 vertical, la vista se reduce a su sección circular y el eje se proyecta como un
 punto, por lo que se pierde el perfil a lo largo del eje, que es lo que
 caracteriza al objeto (Figura~\ref{fig:vistas_degeneradas}). En ambos casos la
@@ -459,7 +468,7 @@ descripción obtenida sería de mala calidad y contaminaría el \textit{prompt} 
 Como el muestreo de Fibonacci recorre la esfera de polo a polo, las vistas
 extremas son siempre las mismas: 8 de las 114 (7,0\%), correspondientes a los
 índices 0--3 y 110--113, con $\text{el} = \pm 71°$ a $\pm 89°$. Para evitar este problema el muestreo se restringe a las vistas con
-elevación en $(-60°, +60°)$ (98 vistas), de las cuales se selecciona una
+elevación en $(-60°, +60°)$, correspondiente a 98 vistas, de las cuales se selecciona una
 de forma aleatoria con semilla fija derivada del identificador del objeto:
 
 \begin{equation}
@@ -495,14 +504,14 @@ perspectiva.
 \subsection{Retroproyección de puntos a rayos de cámara}
 \label{sec:rayos}
 
-Las coordenadas 2D devueltas por Molmo2 se convierten en rayos en el sistema de
+Las coordenadas 2D devueltas por Molmo2 (u otro VLM en el formato definido) se convierten en rayos en el sistema de
 coordenadas 3D común a todas las vistas ($X, Y, Z$), con
 origen en el centro del objeto y eje $+Y$ vertical, el mismo en que están
 definidas la malla y las anotaciones de simetría. Para ello se usan los
 parámetros conocidos de la cámara de cada vista: $R_i$, $T_i$, el campo de
 visión y la resolución.
 
-\paragraph{Paso 1: Conversión de coordenadas Molmo2 a NDC.}
+\paragraph{Paso 1: Conversión de coordenadas a NDC.}
 
 Las coordenadas $(x, y) \in [0, 1000]\times[0, 1000]$, con origen en la esquina
 superior izquierda de la imagen, se convierten a coordenadas normalizadas de
@@ -525,16 +534,16 @@ $\text{ndc}_y = +1$ al borde superior y $-1$ al inferior.
 
 \paragraph{Paso 2: Construcción del rayo en el espacio 3D.}
 
-Un punto marcado por Molmo2 indica en qué dirección está el punto visto desde la
+Un punto marcado por un VLM indica en qué dirección está el punto visto desde la
 cámara, pero no a qué distancia ya que la imagen no guarda profundidad. Por eso
 cada punto se representa como un rayo que parte del centro de la cámara y pasa
-por el píxel marcado. Para construirlo se necesitan su origen, el centro de la
+por el píxel marcado, para construirlo se necesitan su origen, el centro de la
 cámara $\mathbf{C}_i$, y su dirección $\hat{\mathbf{u}}$, ambos en el sistema de
 coordenadas 3D.
 
 \textit{Origen del rayo.} Cada vista guarda la rotación $R_i$ y la traslación $T_i$ con que
 PyTorch3D lleva un punto 3D del sistema 3D al sistema de la cámara,
-$\mathbf{p}_{\text{cam}} = \mathbf{p}_{\text{world}}\,R_i + T_i$, con los puntos
+$\mathbf{p}_{\text{cam}} = \mathbf{p}_{\text{cart}}\,R_i + T_i$, con los puntos
 como vectores fila. El centro de la cámara es el punto que queda en el origen de
 ese sistema ($\mathbf{p}_{\text{cam}} = \mathbf{0}$). Despejando, y escribiendo
 $T_i$ como vector columna, resulta $\mathbf{C}_i = -R_i\,T_i$.
@@ -572,8 +581,7 @@ Cada punto queda representado por el rayo
 donde $\lambda$ es la distancia desde la cámara a la superficie del objeto, la cual no se conoce. 
 El punto marcado está en algún lugar del rayo, pero una sola vista no permite saber
 dónde. Esta información se recupera al combinar los rayos de varias vistas, como
-se describe a continuación para el eje $y$ para el plano.
-
+se describe a continuación.
 
 \subsection{Estimación del eje para simetría axial}
 \label{sec:sm_eje}
@@ -614,13 +622,18 @@ centro de la cámara al punto es perpendicular a la normal del plano.
 Con puntos reales, que tienen error, los planos no se cortan exactamente en una recta, por
 lo que se busca la recta que mejor satisface todas las ecuaciones a la vez.
 
-Por tanto, apilando las $k\geq 2$ normales en $N\in\mathbb{R}^{k\times 3}$:
+Por tanto, apilando las $k\geq 2$ normales como filas de $N\in\mathbb{R}^{k\times 3}$
+(la fila $i$ es $\hat{\mathbf{n}}_i^\top$):
 \begin{itemize}
   \item La dirección $\hat{\mathbf{d}}$ es el vector singular derecho de $N$
         asociado al menor valor singular, es decir, el vector ``más ortogonal'' a todas
         las normales.
   \item El punto de anclaje $\mathbf{p}$ es la solución de mínimos cuadrados de
-        $N\mathbf{p} = \mathbf{b}$, con $b_i=\hat{\mathbf{n}}_i\cdot\mathbf{C}_i$.
+        $N\mathbf{p} = \mathbf{b}$, con $b_i=\hat{\mathbf{n}}_i\cdot\mathbf{C}_i$, que
+        expresa que $\mathbf{p}$ pertenece a todos los planos de interpretación. Como
+        cualquier punto $\mathbf{p}+t\,\hat{\mathbf{d}}$ de la recta cumple estas
+        ecuaciones, se toma la solución de norma mínima, que corresponde al punto de
+        la recta más cercano al origen.
 \end{itemize}
 
 \paragraph{4. Estimador final de eje: reponderación iterativa.}
@@ -670,43 +683,60 @@ de una misma vista implica que ambas están en el plano de interpretación de di
 modo que la normal resultante sería la de ese plano y no la del plano de
 simetría. 
 
-\paragraph{2. Rectas por par de vistas.} Para cada par de vistas válidas se
-triangula una recta 3D con el procedimiento de la
-sección~\ref{sec:sm_eje} restringido a esas dos vistas.
+\paragraph{2. Rectas por par de vistas.} Para cada par de vistas válidas $(i,j)$
+se triangula una recta 3D $\ell_{ij}$ con el mismo procedimiento de la
+Sección~\ref{sec:sm_eje}, restringido a esas dos vistas:
+\begin{equation*}
+    \ell_{ij}(t) = \mathbf{p}_{ij} + t\,\hat{\mathbf{d}}_{ij}, \qquad t\in\mathbb{R},
+\end{equation*}
+donde $\mathbf{p}_{ij}$ es su punto de anclaje, $\hat{\mathbf{d}}_{ij}$ su
+dirección y $t$ el parámetro que recorre la recta. Si los puntos marcados en
+ambas vistas están sobre la traza del plano, la recta queda contenida en el
+plano de simetría.
 
-\paragraph{3. Normales candidatas.} Para cada par de rectas que no comparten
-vistas, $\hat{\mathbf{n}} = \hat{\mathbf{d}}_a\times\hat{\mathbf{d}}_b$
-normalizado, se procede a descartarlas si $\|\hat{\mathbf{d}}_a\times\hat{\mathbf{d}}_b\|<10^{-6}$.
+\paragraph{3. Normales candidatas.} Si dos rectas están contenidas en el plano de
+simetría, su producto cruz es perpendicular a él. Por eso, para cada par de
+rectas $\ell_{ij}$ y $\ell_{kl}$ que no comparten vistas
+($\{i,j\}\cap\{k,l\}=\emptyset$) se calcula la normal candidata
 
-\paragraph{4. Selección de la normal.} Se llama \textit{vista de canto} a una
-vista cuya cámara está dentro del plano de simetría o muy cerca de él, de modo
-que el plano se ve como una línea y el objeto aparece simétrico de izquierda a
-derecha en la imagen. 
+\begin{equation*}
+    \hat{\mathbf{c}} = \frac{\hat{\mathbf{d}}_{ij}\times\hat{\mathbf{d}}_{kl}}
+                            {\|\hat{\mathbf{d}}_{ij}\times\hat{\mathbf{d}}_{kl}\|},
+\end{equation*}
+y el par se descarta si $\|\hat{\mathbf{d}}_{ij}\times\hat{\mathbf{d}}_{kl}\|<10^{-6}$,
+es decir, si las dos rectas son casi paralelas y no definen un plano.
 
-En una vista de canto, el plano de interpretación de la vista coincide con el plano de
-simetría, y debido a ello, la normal correcta debe ser casi paralela a las normales
-de interpretación $\hat{\mathbf{n}}_i$ (ecuación~\eqref{eq:sm_interp}) de
-las vistas que mejor la explican. 
 
-Para elegir entre las normales candidatas se usa un puntaje $S_{\text{dat}}$,
+\paragraph{4. Selección de la normal.} En una \textit{vista de canto}\footnote{Vista
+cuya cámara está dentro del plano de simetría o muy cerca de él, de modo que el
+plano se ve como una línea y el objeto aparece simétrico de izquierda a derecha
+en la imagen.}, el plano de interpretación de la vista coincide con el plano de
+simetría. Por eso, la normal correcta debe ser casi paralela a las normales de
+interpretación $\hat{\mathbf{n}}_i$ (ecuación~\eqref{eq:sm_interp}) de las vistas
+que mejor la explican.
+
+Para elegir entre las normales candidatas se usa un puntaje $S$,
 calculado a partir de los puntos
 marcados por el VLM. Sean $\hat{\mathbf{n}}_i$
 las normales de interpretación de las $m'$ vistas válidas cuya normal no es
-degenerada (se excluyen las vistas en que los dos puntos están tan cerca que sus
-rayos son casi paralelos). Para cada candidata $\hat{\mathbf{c}}$, el valor
+degenerada, es decir, excluyendo las vistas en que los dos puntos están tan cerca que sus
+rayos son casi paralelos. Para cada normal candidata $\hat{\mathbf{c}}$, el valor
 $1-|\hat{\mathbf{n}}_i\cdot\hat{\mathbf{c}}|$ es 0 si la vista $i$ es
-consistente con ella y 1 si es perpendicular. Como solo las vistas de canto
+consistente con ella y 1 si es perpendicular. 
+
+Dado que solo las vistas de canto
 apoyan a la normal correcta, se promedian únicamente las $k$ vistas con menor
 valor:
 \begin{equation}
-  S_{\text{dat}}(\hat{\mathbf{c}}) = \frac{1}{k}\sum_{i\in\mathcal{V}_k(\hat{\mathbf{c}})}
+  S(\hat{\mathbf{c}}) = \frac{1}{k}\sum_{i\in\mathcal{V}_k(\hat{\mathbf{c}})}
   \Bigl(1-\bigl|\hat{\mathbf{n}}_i\cdot\hat{\mathbf{c}}\bigr|\Bigr),
   \qquad k=\max\bigl(2,\lfloor m'/3\rfloor\bigr),
   \label{eq:sm_sdat}
 \end{equation}
+
 donde $\mathcal{V}_k(\hat{\mathbf{c}})$ son las $k$ vistas con menor valor para
-esa candidata. Se elige la candidata de menor puntaje (en un empate, la primera
-generada). La fracción de un tercio refleja que solo una
+esa candidata, eligiendose la candidata de menor puntaje (en un empate, la primera
+generada). La fracción de un tercio $\lfloor m'/3\rfloor$ refleja que solo una
 minoría de las vistas suele estar de canto, y el mínimo de 2 evita que el
 puntaje dependa de una sola vista.
 
@@ -715,26 +745,27 @@ puntaje dependa de una sola vista.
 \paragraph{5. Reajuste.} La candidata elegida en el paso anterior proviene de
 solo dos rectas, por lo que se refina usando todas las rectas consistentes con
 ella. Con $\hat{\mathbf{f}}_j$ la dirección del eje óptico de la vista $j$, se
-consideran de canto respecto de la normal elegida $\hat{\mathbf{n}}$ las vistas
-con $|\hat{\mathbf{f}}_j\cdot\hat{\mathbf{n}}| < 0.5$, es decir, aquellas cuyo
-eje óptico forma menos de $30^\circ$ con el plano. Si hay al menos dos rectas
+consideran de canto respecto de la normal elegida $\hat{\mathbf{n}}$ aquellas
+vistas
+con $|\hat{\mathbf{f}}_j\cdot\hat{\mathbf{n}}| < 0.5$, es decir, 
+vistas cuyo
+eje óptico forma menos de $30^\circ$ con el plano. 
+
+Si hay al menos dos rectas
 trianguladas solo con estas vistas, la normal se reestima como la dirección más
 ortogonal a todas ellas (SVD), y el origen del plano es el promedio de los puntos
 de esas rectas. En caso contrario, se mantiene la candidata y el origen es el
 promedio de los puntos de todas las rectas.
 
 
-\paragraph{6. Consolidación multiplano.}
-Se retiran del conjunto las vistas
-ya utilizadas del plano inferido y se repite el procedimiento hasta alcanzar
+
+\paragraph{6. Consolidación multiplano.} Para la inferencia de más de un plano, 
+se retiran del conjunto las vistas
+ya utilizadas en el plano inferido y se repite el procedimiento hasta alcanzar
 la cantidad máxima de planos solicitados a inferir, quedar con menos de 4 vistas, fallar el
 ajuste, o encontrar una candidata a menos de $15°$ de un plano ya
 aceptado, lo que se considera duplicado.
 
-En la configuración principal se predice un solo plano por objeto
-, por lo que la consolidación multiplano no se ejecuta. El experimento
-multiplano usa \texttt{max\_planes}$=3$ y umbral de duplicado $15°$. En ambos
-casos el umbral ``de canto'' es $0.5$.
 
 \subsection{Filtros y criterios de descarte}
 \label{sec:sm_filtros}
@@ -745,7 +776,7 @@ siempre son cuatro.
 
 \begin{enumerate}
   \item Se descartan los puntos cuya salida no tiene el
-    formato esperado y las vistas en que el modelo marcó menos de dos puntos.
+    formato esperado, así como también las vistas en que el modelo marcó menos de dos puntos.
   \item Se descartan las vistas cuyos dos rayos son casi paralelos, porque no
     definen un plano de interpretación.
   \item En la simetría planar se descartan las normales candidatas que 
@@ -755,16 +786,16 @@ siempre son cuatro.
     candidata, no recibe predicción para ese $n_v$.
 \end{enumerate}
 
+Los umbrales de estos filtros y del estimador, como el mínimo de vistas, el
+criterio de vista de canto y el umbral de duplicado de $15^\circ$ entre planos,
+se fijaron a partir de una exploración sobre 30 objetos representativos del
+conjunto y se mantienen iguales en todos los experimentos.
+
 Este último filtro es el que explica diferencias de cobertura ($N_{obj}$) 
 ya que aquellos objetos que no tengan predicción no serán incluidos en
 las métricas angulares, sino que cuentan como
 fallos. 
 
-\rev{
-El máximo de planos y el criterio de selección de la normal se variaron en experimentos específicos. El detalle de todos los filtros, con sus
-umbrales y el orden en que se aplican, está en las
-Tablas~\ref{tab:sm_filtros} y~\ref{tab:sm_filtros_exp} del
-Anexo~\ref{app:filtros}.}
 
 \newpage
 \subsection{Evaluación cuantitativa}
@@ -773,19 +804,24 @@ Anexo~\ref{app:filtros}.}
 El desempeño de la inferencia se evalúa comparando las simetrías inferidas con 
 las anotaciones de referencia provenientes de Aguirre y Sipiran \cite{aguirre2026enhanced}
 para cada objeto del subconjunto de Shapenet \cite{chang2015shapenet}. 
-\rev{Además, en esta etapa se utiliza también la malla para evaluar ... .}
+
+En esta etapa se utiliza también la malla para evaluar,
+sus vértices definen la caja delimitadora con la que se
+normaliza el error de traslación, y su superficie permite medir si la simetría
+predicha es coherente con la forma del objeto ($SDE$).
 
 
 \subsubsection{Métricas}
 \label{sec:sm_metricas}
 
-Las métricas a utilizar son categorizadas de acuerdo alo que evalúan: (A) la dirección del eje o de la
+Las métricas a utilizar son categorizadas de acuerdo a lo que evalúan: (A) la dirección del eje o de la
 normal, (B) la posición, (C) la consistencia con la forma del objeto y, en plano,
 (D) la detección del conjunto de planos. 
 
-Las métricas de dirección son las principales ya que se calculan sobre los 850 objetos y se aplican 
+En particular, las principales son las métricas de dirección, ya que se calculan
+sobre los 850 objetos y se aplican 
 por igual a eje y plano.
-Mientras que SDE$_{\text{ref}}$ y $F1_{\text{ref}}$ provienen de trabajos previos y usan otra
+Mientras que $SDE$ y $F1$ provienen de trabajos previos y usan otra
 escala y otro muestreo, por lo que no se comparan directamente con el error
 angular. La siguiente Tabla~\ref{tab:sm_metricas} resume lo enunciado.
 
@@ -794,15 +830,15 @@ angular. La siguiente Tabla~\ref{tab:sm_metricas} resume lo enunciado.
 \small
 \caption{Métricas de evaluación.}
 \label{tab:sm_metricas}
-\begin{tabular}{cllccc}
+\begin{tabular}{cllcc}
 \toprule
-Grupo & Métrica & Evalúa & Tipo & Usa la malla & Objetos \\
+Grupo & Métrica & Evalúa & Tipo & Objetos \\
 \midrule
-A & $\varepsilon_\theta$, P@$\theta$, AUC & Dirección & eje y plano & no & los 850 \\
-B & $t$, $t_n$ & Posición & eje y plano & no & predichos  \\
-C & SDE$_{\text{ref}}$ & Consistencia con la forma & eje y plano & sí & predichos \\
-D & Recall, precisión & Detección de planos & plano (multiplano) & no & predichos \\
-D & $F1_{\text{ref}}$ & Detección de planos & plano & no & predichos  \\
+A & $\varepsilon_\theta$, P@$\theta$, AUC & Dirección & eje y plano & los 850 \\
+B & $t$, $t_n$ & Posición & eje y plano & predichos  \\
+C & SDE & Consistencia con la forma & eje y plano & predichos \\
+D & Recall, precisión & Detección de planos & plano (multiplano) & predichos \\
+D & $F1$ & Detección de planos & plano & predichos  \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -881,17 +917,17 @@ de la caja delimitadora del objeto ($\bar{t}_n$) de tal forma que se puedan comp
 distinto tamaño. 
 
 Es importante notar que dado que todas las simetrías de referencia de cada objeto pasan por el origen, que a su vez coincide con el centro del objeto y con el
-punto al que apuntan todas las cámaras, un ancla cercana al centro
+punto al que apuntan todas las cámaras. Por lo tanto, un ancla cercana al centro
 puede obtener un error bajo aunque la dirección predicha sea incorrecta.
 
-\paragraph{C. SDE$_{\text{ref}}$ (\textit{Symmetry Distance Error}).} Mide si la
+\paragraph{C. SDE (\textit{Symmetry Distance Error}).} Mide si la
 simetría predicha es coherente con la forma real del objeto, sin usar la simetría de
 referencia. Para ello, se toman $K=1.000$ puntos $\mathbf{x}_k$ sobre la superficie de la
 malla, muestreados con probabilidad proporcional al área, y cada punto
 se transforma con la simetría predicha y se mide su distancia a la superficie
 $\mathcal{S}$ del objeto:
 \begin{equation}
-    \text{SDE}_{\text{ref}} = \frac{1}{K}\sum_{k=1}^{K}
+    \text{SDE} = \frac{1}{K}\sum_{k=1}^{K}
         \operatorname{dist}\bigl(T(\mathbf{x}_k),\, \mathcal{S}\bigr)^2 ,
     \label{eq:sde_ref}
 \end{equation}
@@ -912,7 +948,7 @@ cada plano predicho y se promedia.
 Dado que no se tiene una relación uno a uno entre los planos predichos y los de referencia, 
 para cada objeto los planos predichos se recorren en orden y cada uno se empareja
 con el plano de referencia con el que tenga menor error angular. 
-Considerandose como acierto si ese error es
+Considerandose entonces como acierto si ese error es
 menor que $15°$, y quedando marcado como un plano vinculado a una predicción 
 para que no pueda ser emparejado con otra predicción de otro plano de mismo objeto.
 
@@ -927,18 +963,20 @@ El recall mide qué fracción de los planos de simetría del objeto se encontró
 la precisión, qué fracción de los planos predichos es correcta. Ambas se
 promedian sobre los objetos con predicción.
 
-\paragraph{D.2. $F1_{\text{ref}}$.} Compara cada
+\paragraph{D.2. Métrica $F1$.} Compara cada
 plano predicho con los de referencia considerando a la vez su orientación y su
-posición. Cada plano se representa como un vector
+posición. Para ello cada plano, predicho o de referencia, se representa como un vector
 $\boldsymbol{\pi} = [\hat{\mathbf{n}},\, d] \in \mathbb{R}^4$, con
-$d = -\mathbf{o}\cdot\hat{\mathbf{n}}$, y la distancia entre un plano predicho
-$\boldsymbol{\pi}_p$ y uno de referencia $\boldsymbol{\pi}_g$ es
+$d = -\mathbf{o}\cdot\hat{\mathbf{n}}$ la distancia al origen. Luego, la distancia entre un plano predicho
+$\boldsymbol{\pi}_p$ y uno de referencia $\boldsymbol{\pi}_g$ es $\delta$, tal que:
+
 \begin{equation}
     \delta(\boldsymbol{\pi}_p, \boldsymbol{\pi}_g) =
     \min\bigl(\|\boldsymbol{\pi}_p - \boldsymbol{\pi}_g\|,\;
               \|\boldsymbol{\pi}_p + \boldsymbol{\pi}_g\|\bigr),
     \label{eq:dist_planos}
 \end{equation}
+
 donde el mínimo hace que el resultado no dependa del signo con que se exprese
 la normal. Un par cuenta como acierto si $\delta < \tau$, para cada umbral
 $\tau \in \{0.05, 0.10, 0.15, 0.20\}$. 
@@ -953,14 +991,14 @@ datos, no solo por objeto y con ellos se calcula un F1 por umbral $\tau$:
     \qquad R_\tau = \frac{\text{TP}}{\text{TP}+\text{FN}},
     \label{eq:f1_ref}
 \end{equation}
-y $F1_{\text{ref}}$ es el promedio de los cuatro valores.
+y $F1$ es el promedio de $F1_\tau$ para los cuatro umbrales.
 
-El emparejamiento tiene dos variantes, la primera es la voraz que recorre los
+El emparejamiento entre planos predichos y de referencia tiene dos variantes, la primera es la voraz que recorre los
 planos predichos en orden, los compara con todas las referencias aún libres y
 cuenta un falso positivo por cada comparación fallida, por lo que
 penaliza fuertemente la sobrepredicción de planos. La segunda variante
-$F1^{H}_{\text{ref}}$ usa la asignación óptima entre predichos y referencias
-(algoritmo húngaro), con $\text{FP} = P - \text{TP}$ y $\text{FN} = G - \text{TP}$.
+$F1^{H}$ usa la asignación óptima entre predichos y referencias
+, resuelta con el algoritmo húngaro~\cite{kuhn1955}, con $\text{FP} = P - \text{TP}$ y $\text{FN} = G - \text{TP}$.
 
 
 
@@ -973,6 +1011,10 @@ $F1^{H}_{\text{ref}}$ usa la asignación óptima entre predichos y referencias
 \section{Diseño experimental}
 \label{sec:diseno_experimental}
 
+
+
+Considerando lo enunciado previamente, se proponen una serie de experimentos 
+para evaluar el rendimiento del modelo en diferentes condiciones. 
 Todos los experimentos usan los mismos renders, el mismo método de
 retroproyección y las mismas métricas de la Sección~\ref{sec:evaluacion}, sobre
 los 850 objetos de cada tipo. Lo que varía entre ellos es el \textit{prompt}
@@ -980,123 +1022,174 @@ los 850 objetos de cada tipo. Lo que varía entre ellos es el \textit{prompt}
 la forma de consultar al modelo (flujo y modo de envío), el VLM y, en plano, la
 orientación de los objetos y el número de planos que se predicen.
 
-\subsection{Condición de referencia}
+\subsection{Configuración base}
 \label{sec:sm_condiciones}
 
-Todos los resultados a escala completa usan los 850 objetos de cada tipo y
-$n_v\in\{6, 14, 26\}$ ($n_v=1$ no es triangulable). La condición de referencia
-es resolución 224~px, iluminación \textit{flat}, Flujo~A y envío multiimagen,
-con el estimador EXP-E para eje (Sección~\ref{sec:sm_eje}) y $S_{\text{dat}}$
-con un plano por objeto para plano (Sección~\ref{sec:sm_plano}). Cada
-experimento cambia una sola de estas variables respecto de la condición de
-referencia (Tabla~\ref{tab:plan_experimental}). Cada combinación se guarda con
-su propio identificador (\texttt{--experiment-id}), que incluye la resolución y
-la iluminación, de modo que ningún experimento modifica los archivos de otro.
+Todos los resultados usan los 850 objetos de cada tipo y
+cantidades de vistas $n_v\in\{6, 14, 26\}$. La configuración base es
+resolución 224~px, iluminación \textit{flat}, Flujo~A y envío multiimagen,
+con un plano por objeto para objetos con simetría planar. Cada 
+experimento cambia una sola de las variables previamente mencionadas respecto de la configuración
+base. 
 
-\subsection{Comparación de \textit{prompts}}
+
+\subsection{Comparación inicial de \textit{prompts}}
 \label{sec:sm_comparacion_prompts}
 
-Se corren con Flujo~A los 15 \textit{prompts} de cada tipo que tienen texto
+Se corren con Flujo~A los 15 \textit{prompts} de cada tipo de simetría 
+que tienen texto
 propio para Molmo2: \texttt{v00}--\texttt{v05}, sus versiones \texttt{\_1},
 \texttt{v06}, \texttt{v07} y \texttt{v08} (Tabla~\ref{tab:prompt-variants}). Los
 \textit{prompts} se ordenan con el AUC$_{45}$ como criterio principal, y en
-plano se usa además $F1_{\text{ref}}$ para desempatar.
+plano se usa además $F1$ para desempatar.
 
 \subsection{Selección del \textit{prompt} y experimentos posteriores}
 \label{sec:sm_mejor_prompt}
 
-Los tres mejores \textit{prompts} de cada tipo se repiten a 448~px, y el que
-mejor se mantiene al cambiar la resolución pasa a 1136~px y al resto de los
+Los tres mejores \textit{prompts} de cada tipo de simetría 
+se repiten a 448~px, y el que
+presenta métricas más estable se mantiene al cambiar la resolución a 1136~px
+ y al resto de los
 experimentos. Así, todos comparten la misma referencia y sus efectos pueden
-compararse entre sí.
+compararse entre sí contra un solo \textit{prompt} por tipo de simetría.
 
-En eje, los tres mejores fueron \texttt{axis\_v04}, \texttt{axis\_v06} y
-\texttt{axis\_v08}, y se eligió \texttt{axis\_v04}, que obtuvo el mejor AUC
-tanto a 224 como a 448~px, con una caída entre ambas resoluciones similar a la
-de \texttt{axis\_v06} (Tabla~\ref{tab:res_seleccion_eje}). En plano, la selección se hizo dos veces. La
-primera, con el puntaje de selección original, eligió \texttt{plane\_v05\_1}, y
-con él se corrieron los primeros experimentos a 224~px. Al adoptar
-$S_{\text{dat}}$ el orden cambió, por lo que la comparación por resolución se
-repitió con los nuevos tres mejores (\texttt{plane\_v00\_1}, \texttt{plane\_v02}
-y \texttt{plane\_v04}). \texttt{plane\_v02} obtuvo el mejor AUC en las tres
-resoluciones y los experimentos a 224~px se repitieron con él. Se reportan ambas
-series, y \texttt{plane\_v02} es la referencia planar.
-
-Los experimentos posteriores son:
+Los experimentos posteriores son, en el orden en que se presentan:
 \begin{itemize}
   \item \textbf{Resolución}: 448 y 1136~px con iluminación \textit{flat}.
   \item \textbf{Iluminación}: \textit{darker} y \textit{brighter} a 224~px.
   \item \textbf{Flujos}: B (descripción previa) y C (descripción y pista en
-        una vista), Sección~\ref{sec:flujos}.
-  \item \textbf{Modo de envío}: una vista por llamada
-        (Sección~\ref{sec:sm_envio}).
-  \item \textbf{VLMs}: Qwen3-VL-8B y MolmoPoint-8B
-        (Sección~\ref{sec:exp_qwen}).
+        una vista) a 224~px e iluminación \textit{flat} (Sección~\ref{sec:flujos}).
   \item \textbf{Orientación} (solo plano): objetos rotados al azar
         (Sección~\ref{sec:sm_rotacion}).
   \item \textbf{Multiplano} (solo plano): hasta tres planos por objeto
         (Sección~\ref{sec:sm_multiplano}).
+  \item \textbf{Modo de envío}: una vista por llamada
+        (Sección~\ref{sec:sm_envio}).
+  \item \textbf{VLMs}: Qwen3-VL-8B y MolmoPoint-8B
+        (Sección~\ref{sec:exp_qwen}).
 \end{itemize}
-Los Flujos~B y~C se corrieron con los \textit{prompts} mejor ubicados de cada
-tipo: en eje, el Flujo~B con \texttt{axis\_v04} y \texttt{axis\_v05\_1}, y el
-Flujo~C con \texttt{axis\_v05\_1}. En plano, el Flujo~B con
-\texttt{plane\_v04\_1}, \texttt{plane\_v05\_1} y \texttt{plane\_v02}, y el
-Flujo~C con \texttt{plane\_v04\_1} y \texttt{plane\_v02}. En todos los flujos se
-piden exactamente dos puntos por vista (Sección~\ref{sec:sm_prompts}).
+A continuación se realizan análisis y diagnósticos sobre las salidas ya
+obtenidas (Sección~\ref{sec:sm_diagnosticos}) y, por último, una comparación
+con un método con acceso a la malla (Sección~\ref{sec:sm_aguirre}).
+
+
+\subsection{Experimento de orientación}
+\label{sec:sm_rotacion}
+
+Como se observó previamente en la Sección~\ref{sec:orientacion}, las normales de
+ los planos de referencia están alineadas con los ejes cartesianos
+y casi todos los planos son verticales, una
+ventaja que los ejes, orientados al azar, no tienen. 
+
+Para medir cuánto del resultado planar se debe a esa pose canónica, cada objeto
+planar se rota con una rotación aleatoria uniforme en $\mathrm{SO}(3)$,
+es decir, del conjunto de todas las rotaciones posibles del espacio 3D
+(matrices ortogonales $R$ con $\det R = 1$). La rotación se obtiene a partir de
+un cuaternión unitario uniforme~\cite{shoemake1992uniform}, con una semilla
+derivada del identificador del objeto, y se aplica la misma matriz a la malla y
+a sus planos de referencia.
+
+Luego, los objetos rotados se renderizan con las mismas cámaras y se procesan con
+el \textit{prompt} elegido de la configuració base. La comparación con la corrida
+sin rotar, objeto a objeto, indica cuánto depende el método de la orientación
+de los objetos.
+
+
+\subsection{Experimento multiplano}
+\label{sec:sm_multiplano}
+
+La condición de referencia base usada en los experimentos
+ predice un solo plano por objeto. Sin embargo, 158 objetos
+tienen más de un plano de simetría de referencia. Debido a esto, el
+experimento multiplano busca medir
+cuántos de esos planos recupera el método.
+
+Para lograr esto se aplica la consolidación multiplano de
+la Sección~\ref{sec:sm_plano}, con el puntaje $S$ como el criterio de selección
+en cada iteración y un umbral de duplicado de $15°$, para
+\texttt{max\_planes} $\in\{1,2,3\}$.
+
 
 \subsection{Modo de envío: una vista por llamada}
 \label{sec:sm_envio}
 
 En el modo multiimagen, el VLM recibe las $n_v$ vistas en una sola consulta, con
-el \textit{prompt} multivista. En el modo de una vista por llamada, cada vista
+el \textit{prompt} multivista. Por otra parte, en el modo de una vista por llamada,
+cada vista
 se envía por separado con el \textit{prompt} de imagen única, de modo que un
 grupo de $n_v$ vistas requiere $n_v$ llamadas, y las respuestas se reúnen en el
 mismo archivo de salida. Las cámaras, los puntos pedidos y el resto del método
-no cambian. El experimento separa el efecto de la cantidad de imágenes en una
-misma consulta del efecto del contenido de cada vista. Con Molmo2 a 224~px, los
-dos modos tardan lo mismo (unas 12~h para los 850 objetos y los tres valores de
-$n_v$).
+no cambian. Este experimento buscar observar el efecto de la cantidad de imágenes en una
+misma consulta como capacidad de contexto entre vistas.
 
-\subsection{Experimento de orientación}
-\label{sec:sm_rotacion}
 
-Las normales de los planos de referencia están alineadas con los ejes cartesianos
-y casi todos los planos son verticales (Sección~\ref{sec:orientacion}), una
-ventaja que los ejes, orientados al azar, no tienen. Para medir cuánto del
-resultado planar se debe a esa pose canónica, cada objeto planar se rota con una
-rotación uniforme en SO(3), con una semilla derivada de su identificador, y se
-aplica la misma matriz a la malla y a sus planos de referencia. Los objetos
-rotados se renderizan con las mismas cámaras y se procesan con
-\texttt{plane\_v02} en la condición de referencia. La comparación con la corrida
-sin rotar, objeto a objeto, indica cuánto depende el método de la orientación
-de los objetos.
+\subsection{Contraste con Qwen3-VL y MolmoPoint}
+\label{sec:exp_qwen}
 
-\subsection{Experimento multiplano}
-\label{sec:sm_multiplano}
+Se comparan los resultados de Molmo2 con otros VLMs de pesos abiertos
+con \textit{grounding} para determinar si los hallazgos son propios de Molmo2 
+o se repiten en otros modelos tanto a nivel de desempeño como de sesgos.
 
-La condición de referencia predice un solo plano por objeto, aunque 158 objetos
-tienen más de un plano de simetría de referencia. El experimento multiplano mide
-cuántos de esos planos recupera el método: aplica la consolidación multiplano de
-la Sección~\ref{sec:sm_plano}, con $S_{\text{dat}}$ como criterio de selección
-en cada iteración y umbral de duplicado de $15°$, para
-\texttt{max\_planes}$\in\{1,2,3\}$. El caso de un plano se incluye para
-comparar con la misma métrica de conjunto, y su primer plano es idéntico al de
-la condición de referencia. Usa los mismos puntos de \texttt{plane\_v02} a
-224~px e iluminación \textit{flat}, sin nuevas llamadas al VLM, y se evalúa con
-recall, precisión, $F1_{\text{ref}}$ y $F1^{H}_{\text{ref}}$ sobre el conjunto
-completo de planos de referencia, junto con los valores ajustados por cobertura
-$R_{adj}$ y $F1_{adj}$.
+Los VLMs de pesos abiertos considerados para esta etapa consisten en:
 
-\subsection{Comparación con el estimador original}
-\label{sec:sm_estimadores}
+\begin{itemize}
+  \item \textbf{Qwen3-VL-8B-Instruct}~\cite{bai2025qwen3vl}, un VLM de propósito general con
+        \textit{grounding}.
+  \item \textbf{MolmoPoint-8B}~\cite{clark2026molmopoint}, de la misma familia que Molmo2 y
+        especializado en \textit{pointing} y que reporta mejoras en esta área. 
+\end{itemize}
 
-Los estimadores finales (EXP-E en eje y $S_{\text{dat}}$ en plano) reemplazaron
-a los que se usaron al comienzo: el ajuste por SVD sin reponderar en eje y el
-puntaje por cámaras en plano. Para cuantificar el cambio, en cada combinación de
-\textit{prompt}, condición y $n_v$ se recalculan ambos estimadores sobre los
-mismos puntos de Molmo2 y se comparan objeto a objeto: diferencia media del
-error angular con intervalo de confianza bootstrap y número de objetos que
-mejoran y empeoran en más de $1°$.
+La experimentación se planifica a resolución de 224~px,
+iluminación \textit{flat}, número de vistas $n_v\in\{6,14,26\}$ y los 850 objetos de cada tipo,
+con una sola vista para llamada para permitir que la comparación no dependa de como cada modelo
+maneja varias imágenes en una misma consulta.
+
+\newpage
+\medskip
+\textbf{Adaptación del \textit{prompt} y de la salida.}
+\begin{itemize}
+  \item \textbf{Qwen3-VL}: El contenido del \textit{prompt} se mantiene y solo se
+        reemplaza la instrucción de formato de salida por el formato nativo del
+        modelo, un bloque JSON con la clave \texttt{point\_2d}, cuyas
+        coordenadas ya están en la escala relativa $[0, 1000]$.
+  \item \textbf{MolmoPoint}: El modelo solo responde con puntos cuando cada
+        consulta pide un único objetivo, y ante instrucciones largas tiende a
+        responder con texto \cite{clark2026molmopoint}. Por eso cada vista se consulta dos veces, una para
+        el punto superior y otra para el inferior, y las coordenadas en píxeles
+        se reescalan a $[0, 1000]$. Por esto mismo, se evalúan dos versiones del
+        \textit{prompt}, la primera de una de una sola frase de contexto y otra con el texto
+        completo del \textit{prompt} de Molmo2, en la que solo cambia la
+        instrucción final.
+\end{itemize}
+
+En ambos casos, la respuesta se convierte al mismo esquema de modo que la retroproyección de
+rayos, la triangulación y la evaluación se ejecutan sin cambios respecto a Molmo2.
+
+%% \medskip
+%% \textbf{Análisis.}
+%% \begin{itemize}
+%%   \item Métricas idénticas a las del resto del trabajo (Sección~\ref{sec:evaluacion}), incluidas las referencias sin información (azar analítico para eje y predictores triviales para plano, Sección~\ref{subsec:res-azar}).
+%%   \item Comparación pareada por objeto del error angular entre modelos mediante la prueba de rangos con signo de Wilcoxon.
+%%   \item Como diagnóstico del sesgo, la fracción de puntos cercanos a la columna central de la imagen ($|x - 500| < \delta$) en cada modelo.
+%% \end{itemize}
+%% 
+%% \medskip
+%% \textbf{Interpretación prevista.}
+%% \begin{itemize}
+%%   \item Si los tres modelos muestran el mismo patrón, tanto en el desempeño como en el colapso al centro, el resultado se atribuye a los VLMs con \textit{pointing} evaluados y no solo a Molmo2.
+%%   \item Si solo Molmo2 lo muestra, el hallazgo es específico del modelo.
+%%   \item Si Qwen3-VL supera a Molmo2, la supervisión explícita de \textit{pointing} no se transfiere a esta tarea relacional.
+%% \end{itemize}
+%% 
+%% \medskip
+%% \textbf{Amenazas a la validez.}
+%% \begin{itemize}
+%%   \item \textit{Sesgo de selección.} La configuración se eligió con los resultados de Molmo2 y los \textit{prompts} se iteraron sobre sus salidas, lo que favorece a Molmo2. Un empate o una ventaja de otro modelo es, por lo tanto, evidencia fuerte, y una desventaja es parcialmente atribuible a esta selección.
+%%   \item \textit{Comparación no aislada.} Los modelos difieren en el codificador visual, el conector y los datos. El experimento contrasta modelos, no componentes.
+%% \end{itemize}
+%% 
+%%
+
 
 \subsection{Análisis y diagnósticos}
 \label{sec:sm_diagnosticos}
@@ -1109,212 +1202,42 @@ los resultados:
   \item \textbf{Resultados por categoría} de objeto, restringidos a las
         categorías con suficientes instancias.
   \item \textbf{Colapso al centro de la imagen}: fracción de puntos cercanos a
-        la columna central ($|x-500|<\delta$), por modelo y \textit{prompt}.
-  \item \textbf{Retroproyección a la malla}: los puntos de
-        \texttt{axis\_v04} a 224~px se intersecan con la malla y el eje se
-        ajusta sobre los puntos 3D resultantes. No forma parte del método, que
-        no usa la malla, sino que separa el error de los puntos del VLM del
-        error que introduce la triangulación.
-\end{itemize}
-
-\subsection{Resumen del plan experimental}
-
-\begin{table}[htbp]
-\centering
-\caption{Plan experimental del método sin malla. Todas las fases usan los 850
-objetos de cada tipo y $n_v\in\{6,14,26\}$. Salvo que se indique, se usa la
-condición de referencia (Sección~\ref{sec:sm_condiciones}).}
-\label{tab:plan_experimental}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{p{3.8cm}p{4.2cm}p{5.2cm}p{2.6cm}}
-\toprule
-Fase & Qué varía & \textit{Prompts} & Sección \\
-\midrule
-1. Comparación de \textit{prompts} & \textit{prompt} & 15 por tipo (\texttt{v00}--\texttt{v08}) & \ref{sec:sm_comparacion_prompts} \\
-2. Resolución & 448 y 1136~px & eje: \texttt{v04}, \texttt{v06}, \texttt{v08}; plano: \texttt{v00\_1}, \texttt{v02}, \texttt{v04} (y \texttt{v05\_1}, \texttt{v06}) & \ref{sec:sm_mejor_prompt} \\
-3. Iluminación & \textit{darker}, \textit{brighter} & eje: \texttt{v04}; plano: \texttt{v05\_1} y \texttt{v02} & \ref{sec:sm_mejor_prompt} \\
-4. Flujos & Flujos B y C & ver Sección~\ref{sec:sm_mejor_prompt} & \ref{sec:flujos} \\
-5. Modo de envío & una vista por llamada & eje: \texttt{v04}; plano: \texttt{v05\_1} y \texttt{v02} & \ref{sec:sm_envio} \\
-6. Otros VLMs & Qwen3-VL-8B, MolmoPoint-8B & eje: \texttt{v04}; plano: \texttt{v05\_1} y \texttt{v02} & \ref{sec:exp_qwen} \\
-7. Orientación & rotación en SO(3) & plano: \texttt{v02} & \ref{sec:sm_rotacion} \\
-8. Multiplano & \texttt{max\_planes}$\in\{1,2,3\}$ & plano: \texttt{v02} & \ref{sec:sm_multiplano} \\
-\midrule
-9. Estimador original & SVD sin reponderar, puntaje por cámaras & todos los anteriores & \ref{sec:sm_estimadores} \\
-10. Análisis y diagnósticos & -- (salidas existentes) & según el análisis & \ref{sec:sm_diagnosticos} \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-
-\subsection{Contraste con Qwen3-VL y MolmoPoint}
-\label{sec:exp_qwen}
-
-\textbf{Objetivo.} Determinar si los resultados obtenidos con Molmo2 son propios
-de ese modelo o se repiten en otros VLMs de pesos abiertos con
-\textit{grounding}. Esto incluye tanto el nivel de desempeño como los sesgos
-analizados en la Sección~\ref{sec:sm_diagnosticos}: el colapso al centro de la
-imagen y la dependencia de la orientación canónica.
-
-\medskip
-\textbf{Modelos.} Se evaluaron dos VLMs de pesos abiertos de escala equivalente
-a Molmo2-8B:
-\begin{itemize}
-  \item \textbf{Qwen3-VL-8B-Instruct}~\cite{bai2025qwen3vl}
-        (\texttt{Qwen/Qwen3-VL-8B-Instruct}), un VLM de propósito general con
-        \textit{grounding}.
-  \item \textbf{MolmoPoint-8B}~\cite{clark2026molmopoint}
-        (\texttt{allenai/MolmoPoint-8B}), de la misma familia que Molmo2 y
-        especializado en \textit{pointing}. No escribe las coordenadas como
-        texto: cada punto se codifica con tokens especiales que se decodifican a
-        píxeles de la imagen original.
-\end{itemize}
-
-\medskip
-\textbf{Configuración evaluada.} Los tres modelos se corren a 224~px,
-iluminación \textit{flat}, $n_v\in\{6,14,26\}$ y los 850 objetos de cada tipo,
-con \textbf{una vista por llamada}, el mismo modo del experimento de la
-Sección~\ref{sec:sm_envio}, de modo que la comparación no depende de cómo cada
-modelo maneja varias imágenes en una misma consulta. En eje se usa
-\texttt{axis\_v04}. En plano se usan los dos \textit{prompts} de referencia de
-la Sección~\ref{sec:sm_mejor_prompt}, \texttt{plane\_v05\_1} y
-\texttt{plane\_v02}.
-
-\medskip
-\textbf{Adaptación del \textit{prompt} y de la salida.}
-\begin{itemize}
-  \item \textbf{Qwen3-VL}: el contenido del \textit{prompt} se mantiene. Solo se
-        reemplaza la instrucción de formato de salida por el formato nativo del
-        modelo, un bloque JSON con la clave \texttt{point\_2d}, cuyas
-        coordenadas ya están en la escala relativa $[0, 1000]$.
-  \item \textbf{MolmoPoint}: el modelo solo responde con puntos cuando cada
-        consulta pide un único objetivo, y ante instrucciones largas tiende a
-        responder con texto. Por eso cada vista se consulta dos veces, una para
-        el punto superior y otra para el inferior, y las coordenadas en píxeles
-        se reescalan a $[0, 1000]$. Se evaluaron dos versiones del
-        \textit{prompt}: una de una sola frase de contexto y otra con el texto
-        completo del \textit{prompt} de Molmo2, en la que solo cambia la
-        instrucción final.
-  \item En ambos casos, la respuesta se convierte al mismo esquema de
-        \texttt{molmo\_multiview\_<ID>.json}, de modo que la retroproyección de
-        rayos, la triangulación y la evaluación se ejecutan sin cambios.
-  \item Las respuestas que no se pueden interpretar cuentan como objetos sin
-        predicción (imputación de $90°$).
-\end{itemize}
-
-\medskip
-\textbf{Análisis.}
-\begin{itemize}
-  \item Métricas idénticas a las del resto del trabajo (Sección~\ref{sec:evaluacion}), incluidas las referencias sin información (azar analítico para eje y predictores triviales para plano, Sección~\ref{subsec:res-azar}).
-  \item Comparación pareada por objeto del error angular entre modelos mediante la prueba de rangos con signo de Wilcoxon.
-  \item Como diagnóstico del sesgo, la fracción de puntos cercanos a la columna central de la imagen ($|x - 500| < \delta$) en cada modelo.
-\end{itemize}
-
-\medskip
-\textbf{Interpretación prevista.}
-\begin{itemize}
-  \item Si los tres modelos muestran el mismo patrón, tanto en el desempeño como en el colapso al centro, el resultado se atribuye a los VLMs con \textit{pointing} evaluados y no solo a Molmo2.
-  \item Si solo Molmo2 lo muestra, el hallazgo es específico del modelo.
-  \item Si Qwen3-VL supera a Molmo2, la supervisión explícita de \textit{pointing} no se transfiere a esta tarea relacional.
-\end{itemize}
-
-\medskip
-\textbf{Amenazas a la validez.}
-\begin{itemize}
-  \item \textit{Sesgo de selección.} La configuración se eligió con los resultados de Molmo2 y los \textit{prompts} se iteraron sobre sus salidas, lo que favorece a Molmo2. Un empate o una ventaja de otro modelo es, por lo tanto, evidencia fuerte, y una desventaja es parcialmente atribuible a esta selección.
-  \item \textit{Comparación no aislada.} Los modelos difieren en el codificador visual, el conector y los datos. El experimento contrasta modelos, no componentes.
+        la columna central ($|x-500|<\delta$) y fracción de puntos cercanos al
+        centro de la imagen ($|x-500|<\delta$ y $|y-500|<\delta$), por modelo y \textit{prompt}.
+  \item \textbf{Retroproyección a la malla}: los puntos de los prompts elegidos desde
+        la configuración base se retroproyectan sobre la malla y el eje o el
+        plano se ajusta sobre los puntos 3D resultantes. No forma parte del método propuesto sino que permite
+        analizar el error de los puntos del VLM del error que introduce la triangulación.
 \end{itemize}
 
 
-\newpage
-\subsection{Comparación con métodos tradicionales basados en geometría}
+\subsection{Comparación con un método con acceso a la malla}
+\label{sec:sm_aguirre}
 
-Los resultados obtenidos se contrastarán con el método propuesto por Aguirre y
-Sipiran~\cite{aguirre2026enhanced}, que aborda la detección de simetría 3D mediante
-retroproyección de características visuales con acceso directo a la geometría del
-objeto. La comparación se realiza bajo las mismas métricas
-(Sección~\ref{sec:evaluacion}) y sobre el mismo subconjunto de objetos de
-ShapeNet, lo que permite cuantificar el costo, en términos de precisión
-geométrica, de prescindir del acceso a la malla 3D al sustituirla por un VLM que
-opera exclusivamente sobre observaciones 2D.
+Los resultados se contrastan con el método de Aguirre y
+Sipiran~\cite{aguirre2026enhanced}, que retroproyecta características de
+DINOv2 sobre la malla y detecta planos y ejes a partir de ellas, con acceso
+directo a la geometría del objeto. Ese trabajo usa el mismo conjunto de 850
+objetos por tipo de simetría y reporta solo dos métricas, ambas equivalentes a
+las de este trabajo: el $F1$ (métrica D.2), con la misma representación de 4
+componentes, la misma distancia invariante al signo y los mismos umbrales
+$\tau$, y el SDE (métrica C), con 1.000 muestras de superficie por objeto. Por
+lo tanto, la comparación se limita a esas dos métricas, mientras que el error angular y el
+AUC no tienen contraparte en ese trabajo. En eje, ese trabajo también reporta un
+$F1$, pero su repositorio no publica la implementación de las métricas para
+ejes, por lo que ese $F1$ no puede reproducirse para este trabajo y la
+comparación axial se limita al SDE.
 
+También cabe destacar que la comparación no es uno a uno por dos diferencias principales. La primera, es que
+su método de referencia conserva hasta 10 simetrías por objeto con
+confianza mayor o igual a 0{,}95, mientras que este trabajo predice una.
+Y la segunda , es que en ese trabajo los objetos se rotaron arbitrariamente para eliminar
+el sesgo de orientación, por lo que la comparación más equivalente en plano es con
+una corrida en la que los objetos reciben esas mismas transformaciones, estimadas
+a partir de las mallas que publican, junto a la corrida rotada en
+$\mathrm{SO}(3)$ (Sección~\ref{sec:sm_rotacion}).
 
-
-% ------------------------------------------------------------
-\newpage
-\section{Experimentos}
-\label{sec:experimentos}
-
-Los experimentos se ejecutaron en las fases de la
-Tabla~\ref{tab:plan_experimental}. Esta sección indica dónde están los
-resultados de cada fase y qué errores de implementación se detectaron y
-corrigieron en el camino.
-
-\subsection{Corridas a escala completa}
-
-Todos los resultados que se reportan provienen de corridas posteriores a la
-corrección de la conversión a NDC (Sección~\ref{sec:sm_errores}), con los
-estimadores finales. Cada corrida guarda en \texttt{resultados\_finales/} la
-tabla de métricas generada por \texttt{compare\_results\_no\_mesh.py}, la
-comparación pareada contra el estimador original o contra la referencia
-(\texttt{pareado/}) y los registros de ejecución
-(Tabla~\ref{tab:sm_corridas}).
-
-\begin{table}[htbp]
-\centering
-\caption{Corridas a escala completa del método sin malla en
-\texttt{resultados\_finales/}.}
-\label{tab:sm_corridas}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{p{5.4cm}p{8.0cm}p{3.0cm}}
-\toprule
-Carpeta & Contenido & Fase \\
-\midrule
-\texttt{ndcfix\_flujoA}, \texttt{ndcfix\_v08} & 15 \textit{prompts} de cada tipo, condición de referencia & 1 \\
-\texttt{ndcfix\_448}, \texttt{plane\_448px} & 448~px: eje \texttt{v04}, \texttt{v06}, \texttt{v08}; plano \texttt{v02}, \texttt{v05\_1}, \texttt{v06} y \texttt{v00\_1}, \texttt{v02}, \texttt{v04} & 2 \\
-\texttt{ndcfix\_1136}, \texttt{plane\_1136px} & 1136~px: eje \texttt{v04}; plano \texttt{v05\_1}, \texttt{v00\_1}, \texttt{v02} & 2 \\
-\texttt{ndcfix\_224\_darker}, \texttt{ndcfix\_224\_brighter} & Iluminación, eje \texttt{v04} y plano \texttt{v05\_1} & 3 \\
-\texttt{plane\_v02\_224\_darker}, \texttt{plane\_v02\_224\_brighter} & Iluminación, plano \texttt{v02} & 3 \\
-\texttt{ndcfix\_flujoB}, \texttt{ndcfix\_flujoC} & Flujos B y C, eje y plano & 4 \\
-\texttt{plane\_v02\_224\_flujoB}, \texttt{plane\_v02\_224\_flujoC} & Flujos B y C, plano \texttt{v02} & 4 \\
-\texttt{ndcfix\_single\_oct26}, \texttt{plane\_v02\_224\_single} & Una vista por llamada & 5 \\
-\texttt{qwen3vl}, \texttt{molmopoint} & Qwen3-VL y MolmoPoint, eje \texttt{v04} y plano \texttt{v05\_1} & 6 \\
-\texttt{plane\_v02\_224\_qwen3vl}, \texttt{plane\_v02\_224\_molmopoint}, \texttt{plane\_v02\_224\_molmopoint\_frase}, \texttt{axis\_v04\_224\_axis\_molmopoint} & Qwen3-VL y MolmoPoint con \texttt{plane\_v02}, y MolmoPoint con el texto completo de \texttt{axis\_v04} & 6 \\
-\texttt{plane\_v02\_224\_rot\_so3} & Plano \texttt{v02} con objetos rotados & 7 \\
-\texttt{plane\_v02\_224\_multiplano} & \texttt{max\_planes}$\in\{1,2,3\}$ con \texttt{v02} & 8 \\
-\texttt{planar\_sdat} & Reúne todos los resultados planares con $S_{\text{dat}}$ y sus tablas en \LaTeX & -- \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\subsection{Errores detectados y correcciones}
-\label{sec:sm_errores}
-
-\begin{enumerate}
-  \item \textbf{Conversión a NDC.} La coordenada horizontal de Molmo2 se
-        convertía como $\text{ndc}_x = 2x/1000 - 1$, sin invertir el eje, lo que
-        reflejaba horizontalmente cada rayo respecto de la convención de
-        PyTorch3D (ecuación~\eqref{eq:ndc_x}). Se corrigió el 5 de octubre de
-        2026 y se recalcularon todas las corridas, que llevan el sufijo
-        \texttt{ndcfix} en su identificador. Ningún resultado anterior a esa
-        fecha se usa en esta tesis.
-  \item \textbf{Puntaje de selección de la normal.} El puntaje original en
-        plano, basado solo en las poses de cámara, elegía mal la normal incluso
-        con puntos perfectos cuando había muchas vistas. Se reemplazó por
-        $S_{\text{dat}}$ (Sección~\ref{sec:sm_plano}), y por eso la selección del
-        \textit{prompt} planar se repitió (Sección~\ref{sec:sm_mejor_prompt}).
-  \item \textbf{Identificadores compartidos entre condiciones.} Las predicciones
-        se guardan por objeto, en un archivo por identificador. Al principio, un
-        mismo identificador se usaba para varias resoluciones o iluminaciones, y
-        la corrida más reciente reemplazaba las predicciones de las anteriores.
-        Desde entonces, cada identificador incluye la resolución y la
-        iluminación.
-  \item \textbf{Puntos por vista en el Flujo C.} Con la instrucción ``hasta 3
-        puntos'', Molmo2 devolvía un solo punto por vista al recibir varias
-        imágenes, lo que impedía formar un par. Se cambió a ``exactamente 2
-        puntos''.
-  \item \textbf{Respuestas de texto en MolmoPoint.} Al pedirle los dos puntos en
-        una sola consulta, MolmoPoint respondía con texto en lugar de puntos. Se
-        separó cada vista en dos consultas de un solo objetivo
-        (Sección~\ref{sec:exp_qwen}).
-\end{enumerate}
-\endgroup % cierra el \begingroup/\sloppy abierto antes de \section{Métodos}
+Con estas consideraciones, la comparación permite estimar cuánta precisión
+se pierde al reemplazar el acceso a la malla por un VLM que opera solo sobre imágenes 2D.
+Los valores de ambos trabajos se reúnen en la Tabla~\ref{tab:res_aguirre} del
+Capítulo~\ref{cap:resultados}.

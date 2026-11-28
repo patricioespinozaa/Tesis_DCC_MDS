@@ -1,0 +1,40 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/axis_malla_224/experiments_25_11_2026/axis_sym_final_comparison.csv
+%   resultados_finales/axis_malla_224/pareado/axis_v04_s224_flat_ndcfix_mesh_vs_axis_v04_s224_flat_ndcfix_expE_nomesh.csv
+%   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/axis_sym_final_comparison.csv
+\begin{table}[htbp]
+\centering
+\caption{Triangulación sin malla frente a retroproyección sobre la malla en simetría axial.}
+\label{tab:res_malla_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+\multirow{2}{*}{Vistas} & \multirow{2}{*}{Condición} & \multirow{2}{*}{Objetos} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multirow{2}{*}{\begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular}} & \multirow{2}{*}{P@10$^\circ$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
+\cmidrule(lr){7-9}
+ &  &  &  &  &  & Media & IC inf. & IC sup. & & \\
+\midrule
+\multirow{3}{*}{6} & Sin malla & 831 & 0.590 & 7.4 & 0.554 & -- & -- & -- & -- & -- \\
+ & Malla, 1 rayo, SVD & 783 & 0.586 & 6.4 & 0.565 & 3.7 & 2.0 & 5.4 & 370 & 317 \\
+ & Malla, parche 5$\times$5, SVD & 847 & \textbf{0.633} & 4.3 & \textbf{0.613} & 0.0 & -1.4 & 1.5 & 429 & 243 \\
+\midrule
+\multirow{3}{*}{14} & Sin malla & 816 & 0.581 & 8.1 & 0.549 & -- & -- & -- & -- & -- \\
+ & Malla, 1 rayo, SVD & 827 & 0.605 & 5.0 & 0.587 & 1.2 & -0.2 & 2.6 & 451 & 251 \\
+ & Malla, parche 5$\times$5, SVD & \textbf{848} & 0.631 & \textbf{4.0} & 0.611 & -0.9 & -2.3 & 0.5 & 512 & 204 \\
+\midrule
+\multirow{3}{*}{26} & Sin malla & 806 & 0.506 & 14.6 & 0.358 & -- & -- & -- & -- & -- \\
+ & Malla, 1 rayo, SVD & 662 & 0.491 & 12.7 & 0.471 & 8.7 & 6.6 & 10.9 & 431 & 368 \\
+ & Malla, parche 5$\times$5, SVD & 742 & 0.561 & 7.1 & 0.539 & 2.0 & 0.2 & 3.9 & 519 & 283 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Molmo2, \textit{prompt} \texttt{v04} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A).
+\end{minipage}
+\end{table}

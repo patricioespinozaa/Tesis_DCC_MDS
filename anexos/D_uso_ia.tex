@@ -1,0 +1,174 @@
+% ====================================================================
+%  Anexo D: uso de inteligencia artificial (instrucciones representativas)
+% ====================================================================
+\chapter{Uso de inteligencia artificial}
+\label{app:uso_ia}
+
+Este anexo complementa la declaración de uso de inteligencia artificial que
+precede a la Introducción. Reúne ejemplos representativos de las instrucciones
+que se dieron al asistente, Claude Opus~5.5, agrupados según la tarea. Las partes
+entre corchetes se reemplazaban en cada caso por el contenido concreto, y todo
+resultado fue revisado y validado antes de usarse.
+
+% --------------------------------------------------------------------
+\section{Código y ejecución de experimentos}
+
+\promptsec{Revisión del código}
+
+El asistente se usó para revisar el código del repositorio en busca de errores
+y de diferencias entre lo que hace el código y lo que describe la tesis.
+
+\begin{tcolorbox}[promptbox={Revisión del código}]
+Revisa el código del repositorio en busca de errores, fórmulas matemáticas mal
+aplicadas o diferencias entre lo que hace el código y lo que describo en mi
+tesis. Para cada problema que encuentres, indica el archivo y la función,
+explica por qué es un error y propón una corrección. No apliques modificaciones.
+\end{tcolorbox}
+
+\promptsec{Generación de \textit{runners} para los experimentos}
+
+Para cada experimento se pidió un \textit{runner} que recorriera las
+combinaciones de parámetros a evaluar. Todas las corridas se ejecutaron en los
+servidores del departamento.
+
+\begin{tcolorbox}[promptbox={Generación de un runner}]
+Necesito un runner para ejecutar en el servidor el experimento de [nombre del
+experimento]. Debe recorrer las combinaciones de los siguientes parámetros:
+prompts [lista], número de vistas 6, 14 y 26, resolución [lista] e iluminación
+[lista]. Para cada combinación debe saltarse las corridas que ya existen,
+guardar los resultados con un identificador que incluya los parámetros y dejar
+un registro de la ejecución.
+\end{tcolorbox}
+
+\newpage
+\promptsec{Nuevas versiones de los \textit{prompts} del VLM}
+
+A partir de los resultados de cada ronda se pidieron propuestas para nuevas
+versiones de los \textit{prompts} enviados a Molmo2. Cada propuesta se revisó
+por separado. Algunas se aprobaron, otras se corrigieron antes de usarse y
+otras se descartaron.
+
+\begin{tcolorbox}[promptbox={Propuesta de nuevas versiones de prompts}]
+Te paso los prompts base que usé para pedirle a Molmo2 puntos sobre el
+[eje/plano] de simetría, junto con sus resultados por número de vistas. Analiza
+en qué casos fallan y propón nuevas versiones que corrijan esos problemas. Para
+cada propuesta, explica qué cambia respecto del original y qué error busca
+corregir. Yo decidiré cuáles se prueban.
+\end{tcolorbox}
+
+% --------------------------------------------------------------------
+\section{Consulta y verificación de resultados}
+
+\promptsec{Métricas citadas en el texto}
+
+\begin{tcolorbox}[promptbox={Verificación de las métricas del capítulo de resultados}]
+Verifica que cada métrica mencionada en los textos del capítulo de resultados
+esté en una tabla dentro del capítulo. Dime si alguna se menciona en el texto
+principal pero está en una tabla de los anexos, o si directamente no está.
+\end{tcolorbox}
+
+\promptsec{Trazabilidad de los resultados}
+
+Las tablas del Capítulo~\ref{cap:resultados} se generan con un script que
+registra la procedencia de cada celda. Esta instrucción se usó para comprobar
+que esa cadena estuviera completa.
+
+\begin{tcolorbox}[promptbox={Trazabilidad de los resultados}]
+Verifica que todos los resultados presentados en el texto y en las tablas de la
+tesis se puedan rastrear hasta los scripts que generan las tablas y, desde ahí,
+hasta los archivos .csv con los resultados. Indica cualquier cifra que no tenga
+una fuente clara o que no coincida con su fuente.
+\end{tcolorbox}
+
+% --------------------------------------------------------------------
+\section{Tablas, figuras, redacción y revisión del texto}
+
+\promptsec{Tablas de resultados}
+
+\begin{tcolorbox}[promptbox={Generación de una tabla de resultados}]
+A partir del archivo [nombre].csv, genera una tabla en LaTeX con estilo
+académico que compare [configuraciones] según las métricas [lista] para 6, 14 y
+26 vistas. Usa booktabs y no uses líneas verticales. Usa tres decimales para el
+AUC y uno para los errores en grados. Agrega un título breve y una nota que
+explique solo lo necesario para leer la tabla.
+\end{tcolorbox}
+
+\newpage
+\promptsec{Figuras}
+
+\begin{tcolorbox}[promptbox={Generación de una figura}]
+Genera una figura con matplotlib a partir de [archivo] que muestre [contenido de
+la figura]. Usa etiquetas en español, un tamaño adecuado para una página de la
+tesis y expórtala en PDF.
+\end{tcolorbox}
+
+\promptsec{Claridad y coherencia de un párrafo}
+
+\begin{tcolorbox}[promptbox={Mejora de un párrafo}]
+Dame propuestas para mejorar la coherencia y la claridad del siguiente párrafo
+que escribí, separando ideas si es necesario. Mantén mi forma de escribir y el
+contenido, y explícame qué cambiaste.
+
+[párrafo]
+\end{tcolorbox}
+
+\promptsec{Revisión crítica de un capítulo}
+
+Para revisar la estructura y el argumento de cada capítulo se pidió al
+asistente que actuara como evaluador de un comité.
+
+\begin{tcolorbox}[promptbox={Revisión crítica de un capítulo}]
+Actúa como revisor de artículos científicos para una conferencia de alto nivel
+en mi área. Te voy a compartir mi tesis por capítulos. Para cada capítulo quiero
+una revisión crítica, rigurosa y honesta, no un resumen ni una validación. Para
+cada capítulo, sigue esta estructura:
+\begin{enumerate}
+  \item Resumen del capítulo en dos o tres líneas, con tus propias palabras, para
+        comprobar que entendiste el argumento.
+  \item Fortalezas, de forma específica y no genérica.
+  \item Debilidades importantes en la argumentación, en la metodología, en la
+        evidencia y en la claridad o la estructura.
+  \item Entre tres y cinco preguntas difíciles que haría un comité evaluador.
+  \item Sugerencias concretas para corregir cada debilidad.
+  \item Un veredicto: sólido con ajustes menores, aceptable con debilidades
+        importantes, o con necesidad de una revisión sustancial.
+  \item Si el capítulo fortalece o debilita el argumento general de la tesis, y si
+        contradice a capítulos ya revisados.
+\end{enumerate}
+No suavices las críticas por cortesía, pero sé constructivo. Si una afirmación
+no tiene evidencia suficiente o se apoya en supuestos no declarados, dilo. Al
+final, haz un informe que evalúe si el argumento central se sostiene de principio
+a fin.
+\end{tcolorbox}
+
+\newpage
+% --------------------------------------------------------------------
+\section{Investigación y bibliografía}
+
+\promptsec{Búsqueda de trabajos relacionados}
+
+Para la revisión de la literatura se usó la búsqueda web del agente. Cada
+consulta daba en dos líneas el contexto de la tesis y en otras dos el tema
+específico. Los temas incluyeron la triangulación multivista, el estado del arte
+de los VLMs con \textit{pointing}, la inferencia de simetría y los trabajos más
+parecidos a esta tesis. Cada fuente encontrada se revisó antes de citarse.
+
+\begin{tcolorbox}[promptbox={Búsqueda de trabajos relacionados}]
+Contexto: mi tesis evalúa si un modelo de lenguaje y visión con capacidad de
+pointing puede inferir el eje o el plano de simetría de un objeto 3D a partir de
+vistas renderizadas, sin acceso a su malla.
+
+Tema: busca el estado del arte en [tema específico], priorizando trabajos de los
+últimos años. Para cada uno, resume qué datos usa, qué método propone y cómo se
+evalúa, e indica en qué se parece y en qué se diferencia de mi trabajo.
+\end{tcolorbox}
+
+\promptsec{Revisión de las citas}
+
+Para comprobar que cada cita representa con exactitud lo que dice la fuente se
+usó un repositorio propio, disponible en
+\url{https://github.com/patricioespinozaa/thesis-citation-checker}. La
+herramienta usa el LLM definido para leer cada referencia, compararla con las
+afirmaciones hechas en la tesis que la citan e indicar si las afirmaciones son correctas o si
+no son del todo exacta. Cada observación se revisó contra la fuente original
+antes de corregir el texto.

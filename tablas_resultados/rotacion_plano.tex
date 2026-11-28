@@ -1,5 +1,6 @@
 % Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
 % Fuentes:
+%   resultados_finales/plane_v02_224_rot_aguirre/pareado/plane_v02_rot_aguirre_s224_flat_ndcfix_sdat_mp1_nomesh.csv
 %   resultados_finales/plane_v02_224_rot_so3/pareado/plane_v02_rot_so3_s224_flat_ndcfix_sdat_mp1_nomesh.csv
 \begin{table}[htbp]
 \centering
@@ -7,15 +8,23 @@
 \label{tab:res_rotacion_plano}
 \begin{lrbox}{\tablebox}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lrrrrrrrrrrr}
+\begin{tabular}{llrrrrrrrr}
 \toprule
-\multirow{2}{*}{Vistas} & \multicolumn{2}{c}{Objetos} & \multicolumn{2}{c}{AUC$_{45^\circ}$} & \multicolumn{2}{c}{$F1_{\mathrm{ref}}$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
- & Original & Rotado & Original & Rotado & Original & Rotado & Media & IC inf. & IC sup. & & \\
+\multirow{2}{*}{Vistas} & \multirow{2}{*}{Pose} & \multirow{2}{*}{Objetos} & \multirow{2}{*}{AUC$_{45^\circ}$} & \multirow{2}{*}{$F1$} & \multicolumn{3}{c}{Dif.\ de error ($^\circ$)} & \multirow{2}{*}{Mejoran} & \multirow{2}{*}{Empeoran} \\
+\cmidrule(lr){6-8}
+ & & & & & Media & IC inf. & IC sup. & & \\
 \midrule
-6 & 792 & 753 & 0.779 & 0.097 & 0.645 & 0.013 & 45.6 & 43.0 & 48.2 & 114 & 721 \\
-14 & 658 & 670 & 0.628 & 0.091 & 0.542 & 0.010 & 35.5 & 32.5 & 38.5 & 187 & 614 \\
-26 & 828 & 770 & 0.773 & 0.102 & 0.614 & 0.009 & 45.7 & 43.5 & 47.9 & 77 & 762 \\
+\multirow{3}{*}{6} & Original & 792 & 0.779 & 0.645 & -- & -- & -- & -- & -- \\
+ & SO(3) & 753 & 0.097 & 0.013 & 45.6 & 43.0 & 48.2 & 114 & 721 \\
+ & Aguirre y Sipiran & 753 & 0.129 & 0.019 & 44.4 & 41.6 & 47.2 & 109 & 720 \\
+\midrule
+\multirow{3}{*}{14} & Original & 658 & 0.628 & 0.542 & -- & -- & -- & -- & -- \\
+ & SO(3) & 670 & 0.091 & 0.010 & 35.5 & 32.5 & 38.5 & 187 & 614 \\
+ & Aguirre y Sipiran & 654 & 0.120 & 0.018 & 34.1 & 30.9 & 37.2 & 182 & 607 \\
+\midrule
+\multirow{3}{*}{26} & Original & 828 & 0.773 & 0.614 & -- & -- & -- & -- & -- \\
+ & SO(3) & 770 & 0.102 & 0.009 & 45.7 & 43.5 & 47.9 & 77 & 762 \\
+ & Aguirre y Sipiran & 773 & 0.133 & 0.018 & 45.0 & 42.7 & 47.4 & 83 & 759 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -25,6 +34,6 @@
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. \textit{Prompt} \texttt{v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Rotado: cada objeto y sus planos de referencia se rotan con una rotación uniforme en SO(3) antes de renderizar. Dif.\ de error: rotado $-$ original, objeto a objeto, sobre los 850 objetos con $90^\circ$ imputados. IC 95\% \textit{bootstrap} pareado. Mejoran/Empeoran: más de $1^\circ$. AUC$_{45^\circ}$ del azar analítico: 0.100 (Tabla~\ref{tab:res_azar}).
+Nota: \textit{Prompt} \texttt{v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). Dif.\ de error: cuánto aumenta el error angular al rotar, objeto a objeto, sobre los 850 objetos con $90^\circ$ imputados y con IC 95\% \textit{bootstrap} pareado. Mejoran/Empeoran: objetos cuyo error baja/sube más de $1^\circ$ al rotar.
 \end{minipage}
 \end{table}

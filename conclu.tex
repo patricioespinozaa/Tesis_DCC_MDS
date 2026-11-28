@@ -3,117 +3,230 @@
 
 \section{Resumen de la investigación}
 
-Este trabajo evaluó si un VLM con capacidad de \textit{pointing} puede
+Este trabajo investigó si un VLM con capacidad de \textit{pointing} puede
 identificar la simetría estructural de un objeto 3D, eje o plano, a partir solo
-de vistas renderizadas, sin acceso a su geometría. Para ello se construyó un
-método que renderiza cada objeto desde cámaras conocidas, pide al VLM dos
-puntos por vista sobre el elemento de simetría, convierte esos puntos en rayos y
-triangula el eje o el plano sin usar la malla. El método se evaluó sobre 1.700
-objetos de ShapeNet (850 axiales y 850 planares), con Molmo2 como modelo
-principal, frente al azar, a predictores triviales y a otros dos VLMs
-(Qwen3-VL y MolmoPoint), y variando el \textit{prompt}, el número de vistas, la
-resolución, la iluminación, el modo de envío, el flujo de consulta y la
-orientación de los objetos.
+de vistas renderizadas y sin acceso a su geometría. La motivación surge de que
+los métodos de detección de simetría trabajan directamente sobre la geometría
+del objeto o requieren entrenar un modelo dedicado a la tarea, mientras que los
+VLMs actuales pueden señalar puntos en imágenes sin entrenamiento adicional.
+Dentro de la literatura revisada, ningún trabajo previo había usado esta
+capacidad para inferir una propiedad global del objeto como su simetría.
+
+Para ello se propuso un método que renderiza cada objeto desde cámaras
+conocidas, pide al VLM dos puntos por vista sobre el elemento de simetría,
+convierte esos puntos en rayos y triangula el eje o el plano sin usar la malla.
+La contribución principal es doble, pues por una parte, el método traduce los puntos
+2D de un modelo de propósito general en un eje o plano 3D. La segunda, es que el
+protocolo de evaluación compara siempre contra referencias que no usan los
+puntos del VLM, lo que permite separar la información sobre la estructura del
+objeto de los sesgos del modelo y del conjunto de datos.
+
+El método se evaluó sobre 1.700 objetos de ShapeNet (850 axiales y 850
+planares), con Molmo2 como modelo principal, frente al azar, a predictores
+triviales, a puntos al azar dentro de la silueta y a otros dos VLMs (Qwen3-VL y
+MolmoPoint). Se variaron el \textit{prompt}, el número de vistas, la resolución,
+la iluminación, el modo de envío, el flujo de consulta y la orientación de los
+objetos. Además, se compararon los mismos puntos retroproyectados sobre la
+malla, se analizaron los sesgos del modelo y del conjunto de datos, y se
+contrastaron los resultados con un método con acceso a la malla.
 
 \section{Respuestas a las preguntas de investigación}
 
-\paragraph{PI1.} En simetría axial, sí. La mejor configuración obtiene un
-AUC$_{45^\circ}$ de entre $0.506$ y $0.590$, frente a $0.100$ del azar y de los
-predictores triviales, con un error mediano de $7.4^\circ$ con 6 vistas. Como
-los ejes de referencia están orientados al azar, este resultado no se explica
-por la pose de los objetos. En simetría planar, el método supera al azar, pero
-no a un predictor que siempre responde el plano de normal $X$, y al rotar los
-objetos su desempeño cae al nivel del azar. El punto (iii) de PI1, la
-comparación con puntos aleatorios dentro de la silueta, no se evaluó.
+Los resultados del Capítulo~\ref{cap:resultados}, interpretados en el
+Capítulo~\ref{cap:discusiones}, permiten responder las preguntas de
+investigación planteadas en el Capítulo~\ref{cap:introduccion}.
 
-\paragraph{PI2.} La formulación del \textit{prompt} es el factor de diseño más
-importante: los \textit{prompts} que piden puntos sobre el elemento de simetría
+\paragraph{PI1.} \textit{¿Permiten los puntos que los VLMs marcan en vistas renderizadas de un objeto, triangulados a partir de múltiples vistas con parámetros de cámara conocidos y sin acceso a su malla, estimar el eje o plano de simetría con un error significativamente menor que (i) un predictor aleatorio, (ii) predictores triviales que ignoran la imagen y (iii) puntos elegidos al azar dentro de la silueta del objeto y procesados de la misma forma?}
+
+En simetría axial, sí frente al azar y a los predictores
+triviales. La mejor configuración obtiene un AUC$_{45^\circ}$ de entre $0.506$ y
+$0.590$, frente a $0.100$ del azar y de los predictores triviales, con un error
+mediano de $7.4^\circ$ con 6 vistas. Como los ejes de referencia están
+orientados al azar, este resultado no se explica por la pose de los objetos.
+Frente a los puntos al azar dentro de la silueta, el método es claramente mejor
+con 6 y 14 vistas, pero con 26 vistas la diferencia deja de ser significativa.
+
+En simetría planar, sí frente al azar y a los puntos al azar dentro de la silueta, 
+pero no frente a los predictores triviales. La mejor configuración obtiene un 
+AUC$_{45^\circ}$ de entre $0.628$ y $0.779$, frente a $0.118$ del azar y a no 
+más de $0.213$ de la silueta, pero predecir siempre el plano de normal $X$ 
+obtiene un AUC de $0.931$. Además, al rotar los objetos su desempeño cae 
+al nivel del azar, por lo que el resultado planar depende de la pose canónica 
+de los objetos.
+
+\paragraph{PI2.} \textit{¿Cómo varía la precisión según el número de vistas, la formulación del \textit{prompt} y el tipo de simetría?}
+
+La formulación del \textit{prompt} es el factor de diseño más
+importante. Aquellos \textit{prompts} que piden puntos sobre el elemento de simetría
 superan con amplitud a los que piden pares a ambos lados, que son incompatibles
-con la triangulación. El número de vistas interactúa con el modo de envío: al
+con la triangulación. 
+
+De forma similar, el número de vistas interactúa con el modo de envío. Al
 enviar todas las vistas en una consulta, el desempeño axial empeora con más
-vistas y con más resolución, mientras que al enviar una vista por llamada
-mejora con más vistas. La iluminación casi no influye, y agregar una
-descripción del objeto no aporta de forma consistente. El tipo de simetría
-determina sobre todo qué mide el experimento: el eje evalúa la capacidad del
-método y el plano, en su pose original, la alineación de los objetos.
+vistas y con más resolución, y el modelo repite cada vez más los mismos puntos
+entre vistas, mientras que al enviar una vista por llamada mejora con más
+vistas. 
 
-\paragraph{PI3.} \verificar{Pendiente: responder con la retroproyección de los
-puntos sobre la malla.}
+La iluminación por otra parte casi no influye, y agregar una descripción del objeto no
+aporta de forma consistente, al igual que predecir más de un plano por objeto no mejora el
+resultado. 
 
-\paragraph{PI4.} En plano, los aciertos se explican por la pose canónica de
-ShapeNet: con los objetos rotados al azar, el AUC cae de $0.779$ a $0.097$. En
-eje, el resultado se mantiene en los tres VLMs evaluados: MolmoPoint, el más
-especializado en \textit{pointing}, supera a Molmo2, y Qwen3-VL queda por debajo
-pero por encima del azar. Por lo tanto, la capacidad observada en eje no es
-exclusiva de Molmo2. \verificar{Completar con el diagnóstico de colapso al
-centro.}
+\paragraph{PI3.} \textit{¿Qué parte del error se atribuye a la triangulación y qué parte a la calidad de los puntos marcados?}
 
-\paragraph{Hipótesis.} H1 se cumple en simetría axial y solo parcialmente en
-planar, donde el método supera al azar pero no a los predictores triviales.
-\verificar{H2: pendiente de la retroproyección sobre la malla.}
+En eje, casi todo el error se atribuye a los puntos marcados por el VLM y
+prácticamente nada a la triangulación. Al retroproyectar los mismos puntos sobre
+la malla, lo que elimina el error de triangulación, el error no disminuye de
+forma significativa con 6 y 14 vistas, y con 26 incluso aumenta en $2.0^\circ$.
+Por lo tanto, mejorar el resultado axial requiere mejores puntos y no un mejor
+estimador.
 
+En plano, la comparación no permite separar ambas partes como se planteó, porque
+la retroproyección sobre la malla no resultó ser una referencia sin error. Con
+los mismos puntos, el ajuste sobre la malla tiene entre $10.9^\circ$ y
+$49.3^\circ$ más de error por objeto que la triangulación, ya que los puntos
+retroproyectados solo quedan cerca del plano de simetría cuando la cámara está
+cerca de él. Lo que sí muestra es que la triangulación no es la fuente del error
+planar, que proviene de los puntos marcados y de su dependencia de la pose
+canónica.
+
+\paragraph{PI4.} \textit{Los aciertos y errores del método, ¿reflejan información sobre la estructura del objeto o se explican por sesgos del modelo y del conjunto de datos, como la concentración de puntos en el centro de la imagen o la pose canónica de ShapeNet? ¿Se repiten esos sesgos en un segundo VLM (Qwen3-VL) y en un tercero (MolmoPoint)?}
+
+En plano, los aciertos se explican sobre todo por sesgos. La pose canónica de
+ShapeNet hace que la traza del plano coincida con la columna central de la
+imagen, y el modelo tiende a marcar justamente esa columna. La fracción de
+puntos en ella tiene una correlación de $0.97$ con el AUC de los
+\textit{prompts}, y con los objetos rotados el AUC cae al nivel del azar.
+
+En eje, en cambio, los aciertos reflejan información sobre la forma del objeto.
+Concentrar los puntos en el centro de la imagen perjudica el resultado, y el
+desempeño es alto en objetos alargados en la dirección de su eje, como botellas
+y lámparas, y nulo en cuencos. Esto indica que el modelo aprovecha sobre todo
+información visible en la silueta, más que una noción de simetría.
+
+Respecto de la segunda pregunta, los sesgos se repiten en los otros VLMs. Con
+los objetos rotados, Qwen3-VL y MolmoPoint también caen al nivel del azar, y
+Qwen3-VL comparte el sesgo hacia la columna central, que MolmoPoint muestra en
+menor medida. En eje, MolmoPoint supera a Molmo2 y Qwen3-VL queda por debajo
+pero por encima del azar, por lo que la capacidad observada en eje no es
+exclusiva de Molmo2.
+
+\paragraph{H1.} \textit{Un VLM con capacidad de \textit{pointing}, en específico
+Molmo2, identifica en renderizados 2D puntos cuya triangulación multivista
+permite inferir el eje o plano de simetría dominante del objeto con un error
+significativamente menor que el azar y que predictores triviales, sin acceso a
+su geometría tridimensional.}
+
+Se cumple en simetría axial, donde el método supera al azar y a los predictores
+triviales. En simetría planar se cumple solo parcialmente, ya que el método
+supera al azar pero no a los predictores triviales.
+
+\paragraph{H2.} \textit{Al retroproyectar esos mismos puntos directamente sobre la
+malla, eliminando el error de triangulación, la estimación resulta al menos tan
+precisa como en H1, de modo que la diferencia entre ambas condiciones cuantifica
+el costo de prescindir de la geometría tridimensional.}
+
+Se cumple en eje con 6 y 14 vistas, donde la retroproyección sobre la malla es
+tan precisa como la triangulación y el costo de prescindir de la geometría 3D
+es prácticamente nulo, pero no con 26 vistas. En plano no se cumple, ya que el
+método sin malla es más preciso. Frente a un método que sí usa la malla, como
+el de Aguirre y Sipiran, la diferencia es grande. En la misma pose en que ese
+trabajo evalúa, el $F1$ planar de este método es de $0.019$ frente a $0.906$ de
+Aguirre y Sipiran.
+
+\newpage
 \section{Importancia del trabajo realizado}
 
-El trabajo aporta un método completo y reproducible para estimar simetría 3D a
-partir de los puntos de un VLM sin acceso a la geometría, junto con un protocolo
-de evaluación que compara siempre con referencias sin información. Ese
-protocolo fue decisivo: sin los predictores triviales y sin el experimento de
-rotación, el resultado planar, el más alto en términos absolutos, se habría
-interpretado como evidencia de que el modelo detecta la simetría especular.
-Esta experiencia es relevante para cualquier evaluación de modelos de visión
-sobre conjuntos de datos con orientaciones canónicas.
+El trabajo aporta un método completo y reproducible para estimar el eje o plano
+de simetría de un objeto a partir de los puntos de un VLM, sin acceso a su
+geometría y sin entrenamiento adicional. El método solo requiere vistas con
+cámaras conocidas y un modelo de pesos abiertos, y puede usarse con distintos
+VLMs adaptando únicamente el formato de su respuesta.
 
-El trabajo muestra además que, en métodos que combinan un VLM con un paso
-geométrico, el paso geométrico puede dominar el error: el cambio del criterio de
-selección de la normal ($S_{\text{dat}}$) mejoró el plano más que cualquier
-\textit{prompt} o condición de entrada. Por último, el resultado axial indica
-que los VLMs con \textit{pointing} contienen información útil sobre la
-estructura 3D de los objetos, y que esa información mejora con modelos más
-especializados en señalar puntos.
+La segunda contribución es el protocolo de evaluación, que compara siempre
+contra referencias que no usan los puntos del VLM. Este protocolo fue decisivo
+para interpretar los resultados. Sin los predictores triviales y sin el
+experimento de rotación, el resultado planar, el más alto en términos absolutos,
+se habría leído como evidencia de que el modelo detecta la simetría especular.
+Del mismo modo, sin la referencia de puntos al azar dentro de la silueta, que
+pasa por el mismo estimador que el método, no se habría visto que buena parte
+del resultado axial ya está contenida en la silueta del objeto. Esto es
+relevante para cualquier evaluación futura de modelos de visión sobre conjuntos de
+datos con orientaciones canónicas debido a la cantidad de posibles sesgos.
+
+Por último, los resultados aportan conocimiento sobre este tipo de métodos.
+Cuando se combina un VLM con un paso geométrico, el resultado depende de qué
+información usa ese paso. Con los mismos puntos, la triangulación supera a la
+retroproyección sobre la malla en plano, porque usa la información de la posición
+de las cámaras, y no la profundidad de los puntos. Además, el resultado axial indica que
+los VLMs con \textit{pointing} contienen información útil sobre la forma 3D de
+los objetos, y que esa información mejora con modelos más especializados en
+señalar puntos.
 
 \section{Limitaciones}
 
-Los \textit{prompts} y configuraciones se eligieron con los mismos objetos con
-que se reportan los resultados, lo que puede hacer algo optimistas las cifras
-de la configuración elegida. El conjunto planar original no permite evaluar la
-detección de simetría por su pose canónica, y la versión rotada se evaluó con un
-solo \textit{prompt}. Las cámaras siguen siempre la misma disposición, los
-objetos provienen de un único conjunto de datos con categorías desbalanceadas, y
-algunas métricas ($F1_{\text{ref}}$ y SDE$_{\text{ref}}$) solo consideran los
-objetos con predicción. Finalmente, la retroproyección sobre la malla, el
-experimento multiplano y algunos diagnósticos quedaron pendientes al momento de
-escribir este documento (Sección~\ref{sec:disc-limitaciones}).
+Como se presentó en la Sección~\ref{sec:disc-limitaciones} del capítulo de
+Discusiones, las principales limitaciones del trabajo desarrollado son:
+
+\begin{itemize}
+  \item \textbf{Selección sobre el mismo conjunto.} Los \textit{prompts} y las
+        configuraciones se eligieron con los mismos objetos con que se reportan
+        los resultados, lo que puede hacer algo optimistas las cifras de la
+        configuración elegida.
+  \item \textbf{Pose canónica del conjunto planar.} El conjunto planar original
+        no permite evaluar la detección de simetría por su pose canónica, y la
+        versión rotada se evaluó con un solo \textit{prompt}.
+  \item \textbf{Comparación entre VLMs.} Qwen3-VL y MolmoPoint se evaluaron solo
+        con una vista por llamada y con \textit{prompts} diseñados sobre Molmo2.
+  \item \textbf{Disposición fija de las cámaras.} Las cámaras siguen siempre la
+        misma disposición en todos los experimentos.
+  \item \textbf{Un solo conjunto de datos.} Los objetos provienen de un único
+        conjunto de datos, con categorías desbalanceadas.
+  \item \textbf{Poblaciones distintas entre métricas.} $F1$ y SDE solo
+        consideran los objetos con predicción, mientras que las métricas
+        angulares usan los 850.
+  \item \textbf{Un solo conjunto de puntos con malla.} La retroproyección sobre
+        la malla se evaluó con un único conjunto de puntos, el de la
+        configuración base.
+\end{itemize}
 
 \section{Futuras líneas de investigación}
+
+Si bien el método recupera el eje de simetría con un margen amplio sobre el
+azar, quedan varias direcciones para mejorarlo y extenderlo, en particular para
+la simetría planar.
 
 \begin{itemize}
   \item \textbf{Simetría planar sin pose canónica.} Repetir la comparación de
         \textit{prompts} y modelos con los objetos rotados, que es la condición
         en que el plano puede evaluarse de verdad.
-  \item \textbf{Más vistas sin degradar la consulta.} Combinar el envío de una
-        vista por llamada, que mejora con más vistas, con mecanismos que
-        mantengan la coherencia entre vistas.
   \item \textbf{\textit{Prompts} bilaterales con un paso adicional.} Usar el
         punto medio de cada par, con una corrección de perspectiva, para hacer
         compatibles con la triangulación los \textit{prompts} que rodean al
         elemento de simetría.
+  \item \textbf{Varias simetrías por objeto.} Diseñar \textit{prompts} que
+        pidan explícitamente cada simetría del objeto, para que un estimador
+        multiplano tenga mayor información con la cual recuperarlas.
+  \item \textbf{Selección de vistas.} Las cámaras actuales se fijan sin mirar el objeto.
+        Por tanto, elegir las vistas considerando la información del objeto
+        daría una cota superior de cuánto se
+        gana con mejores vistas.
   \item \textbf{Mejores modelos de \textit{pointing}.} El orden observado en
         eje (MolmoPoint, Molmo2, Qwen3-VL) sugiere que el método mejorará con
-        modelos más especializados.
+        modelos más especializados o con un entrenamiento específico para este 
+        tipo de tareas.
   \item \textbf{Validación en otros datos.} Evaluar en objetos reales o en
-        conjuntos sin orientación canónica, separando un subconjunto de
-        desarrollo para elegir la configuración.
+        conjuntos más extensos de Shapenet sin orientación canónica.
 \end{itemize}
 
 \section{Comentarios finales}
 
 La pregunta que motivó este trabajo era si un modelo que solo ve imágenes puede
-inferir la simetría tridimensional de un objeto. La respuesta es afirmativa para
-la simetría axial, con un margen amplio sobre el azar y en tres modelos
-distintos. Para la simetría planar, la respuesta todavía está abierta: los
-resultados absolutos más altos del trabajo resultaron depender de la pose de
-los objetos, una advertencia sobre la importancia de evaluar contra referencias
-que conozcan los sesgos del conjunto de datos.
+inferir la simetría tridimensional de un objeto. Para la simetría axial, el
+método recupera el eje con un margen amplio sobre el azar y en tres modelos
+distintos, aunque buena parte de esa información está en la silueta del objeto
+y no en un reconocimiento de la simetría como tal. Para la simetría planar, la
+respuesta todavía está abierta, ya que los resultados absolutos más altos del
+trabajo resultaron depender de la pose de los objetos. 
 
 % ---------------------------------------------------------------------
 % Preguntas guía (se conservan como referencia; las responden los

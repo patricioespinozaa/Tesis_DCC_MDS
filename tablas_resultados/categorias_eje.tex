@@ -1,0 +1,36 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   derivada
+%   resultados_finales/diagnosticos/categorias_resumen.csv
+\begin{table}[htbp]
+\centering
+\caption{Resultados por categoría de objeto en simetría axial.}
+\label{tab:res_categorias_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.32\textheight}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multirow{2}{*}{Categoría} & \multirow{2}{*}{Objetos} & \multicolumn{2}{c}{Molmo2 multiimagen} & \multicolumn{2}{c}{Qwen3-VL-8B} & \multicolumn{2}{c}{MolmoPoint-8B} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Error \\ medio ($^\circ$)\end{tabular} & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Error \\ medio ($^\circ$)\end{tabular} & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Error \\ medio ($^\circ$)\end{tabular} \\
+\midrule
+lamp & 342 & 0.651 & 21.9 & 0.471 & 31.0 & 0.775 & 13.7 \\
+bottle & 259 & 0.778 & 12.0 & 0.364 & 37.9 & 0.885 & 5.5 \\
+bowl & 122 & 0.070 & 64.6 & 0.066 & 60.0 & 0.063 & 65.2 \\
+pot & 90 & 0.296 & 43.7 & 0.147 & 50.8 & 0.303 & 43.4 \\
+ashcan & 27 & 0.335 & 36.3 & 0.112 & 56.0 & 0.335 & 37.6 \\
+\midrule
+Otras & 10 & 0.667 & 16.3 & 0.297 & 40.5 & 0.597 & 22.4 \\
+Todas & 850 & 0.559 & 27.7 & 0.333 & 40.3 & 0.640 & 22.6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: \textit{Prompt} \texttt{v04} (224~px, iluminación \textit{flat}). Categorías con al menos 20 objetos. Valores promediados sobre 6, 14 y 26 vistas.
+\end{minipage}
+\end{table}

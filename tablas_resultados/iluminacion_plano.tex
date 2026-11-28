@@ -11,7 +11,7 @@
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrrrr}
 \toprule
-Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ húngaro\end{tabular} & SDE \\
 \midrule
 \multirow{3}{*}{6} & \textit{flat} & 792 & 0.779 & 3.0 & 0.829 & \textbf{0.645} & \textbf{0.700} & \textbf{0.0012} \\
  & \textit{darker} & 805 & 0.787 & 3.0 & \textbf{0.835} & 0.633 & 0.688 & 0.0020 \\
@@ -33,6 +33,6 @@ Vistas & Iluminación & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+Nota: Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1$ y SDE usan solo los objetos con predicción.
 \end{minipage}
 \end{table}

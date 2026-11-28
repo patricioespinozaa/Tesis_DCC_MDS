@@ -24,7 +24,7 @@ Por tanto, un plano de simetría queda definido por su normal unitaria $\hat{n}$
 
 Un concepto fundacional en esta área es el descriptor de simetría reflectiva de Kazhdan et al.~\cite{kazhdan2002reflective}, que caracteriza el grado de simetría de un objeto respecto de un plano arbitrario mediante una medida continua. Esta formulación establece una idea que perdura en trabajos posteriores~\cite{podolak2006planar,mitra2013symmetry} en donde la simetría no se trata como una propiedad presente o ausente, sino como un grado de coincidencia entre el objeto y su transformación, que puede optimizarse o muestrearse. 
 
-De esta formulación se desprenden dos factores que comparten los trabajos revisados en este capitulo. El primero es que la simetría se expresa mediante un vector (normal del plano o dirección del eje) y un punto de referencia, y el segundo es que una hipótesis de simetría se valida midiendo el error residual tras aplicar la transformación correspondiente sobre la geometría, lo que constituye un antecedente directo del Error de Distancia de Simetría (SDE) utilizado en la evaluación (Sección~\ref{sec:lit-metricas}).
+De esta formulación se desprenden dos factores que comparten los trabajos revisados en este capítulo. El primero es que la simetría se expresa mediante un vector (normal del plano o dirección del eje) y un punto de referencia, y el segundo es que una hipótesis de simetría se valida midiendo el error residual tras aplicar la transformación correspondiente sobre la geometría, lo que constituye un antecedente directo del Error de Distancia de Simetría (SDE) utilizado en la evaluación (Sección~\ref{sec:lit-metricas}).
 
 
 \subsection{Detección sobre geometría explícita}
@@ -200,7 +200,7 @@ Para poder utilizar la información a partir de vistas es que a continuación se
 las herramientas geométricas que permiten hacerlo cuando la observación disponible 
 es un conjunto de puntos marcados 
 en imágenes con cámaras conocidas.
-Además, en la ultima última subsección (\ref{sec:lit-retro-malla}) se revisa por separado
+Además, en la última subsección (\ref{sec:lit-retro-malla}) se revisa por separado
 la retroproyección sobre la malla, que no forma parte del método propuesto pero permite 
 análisis adicionales sobre la calidad de la información recuperada.
 
@@ -365,7 +365,7 @@ de él a lo largo de su extensión.
 
 
 \paragraph{Propagación del error de localización.} La retroproyección sobre la malla no está 
-libre de error ya que un falllo de localización en la imagen desplaza el punto de contacto según la 
+libre de error ya que un fallo de localización en la imagen desplaza el punto de contacto según la 
 profundidad y el ángulo de incidencia del rayo, por lo que pequeños errores 2D pueden traducirse 
 en desviaciones 3D considerables~\cite{kim2024learning, fooladgar2013geometrical}. El efecto es mayor 
 en las zonas cercanas al borde 
@@ -624,7 +624,7 @@ efectivas para degradar el desempeño de los LVLMs.
 % VERIFICAR: venue final de VLM-RobustBench; estado de Usama et al. y autores de B-AVIBench.
 
 A partir de esta evidencia, las condiciones de tono de este trabajo se interpretan como una 
-prueba de robustez fotométrica. Paraa ello, cada condición aplica una variación uniforme del tono de gris 
+prueba de robustez fotométrica. Para ello, cada condición aplica una variación uniforme del tono de gris 
 de la malla en el renderizador, antes de rasterizar, mientras la iluminación y el 
 sombreado se mantienen fijos. La perturbación cambia, por tanto, cuán claro u oscuro se ve 
 el objeto, pero no la dirección ni el tipo de la luz, por lo que no evalúa si el sombreado 

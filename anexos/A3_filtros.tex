@@ -1,0 +1,57 @@
+% ============================================================
+%  Anexo: Filtros y criterios de descarte (movido desde cap3.tex)
+% ============================================================
+\newpage
+\section{Filtros y criterios de descarte}
+\label{app:filtros}
+
+La Tabla~\ref{tab:sm_filtros} reúne los filtros que se aplican siempre, con
+valores fijos, en la línea base y en la evaluación, en el orden en que se aplican.
+
+% Tabla larga (longtable): se corta entre páginas con encabezado repetido y aviso de
+% continuación, igual que las tablas del anexo de prompts.
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+% Líneas grises finas entre filas; encabezados de sección con fondo gris y
+% una línea gruesa separando Estimación de Evaluación.
+\newcommand{\filasep}{\arrayrulecolor{gray!40}\specialrule{0.3pt}{0pt}{0pt}\arrayrulecolor{black}}
+\newcommand{\seccion}[1]{\rowcolor{gray!15}\multicolumn{3}{@{}l}{\rule{0pt}{2.6ex}\textbf{#1}} \\ \specialrule{0.6pt}{0pt}{0pt}}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\caption{Filtros y criterios de descarte que se aplican siempre (línea base y
+evaluación), en el orden en que se aplican.}\label{tab:sm_filtros}\\
+\toprule
+\textbf{Etapa} & \textbf{Criterio} & \textbf{Efecto} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\textbf{Etapa} & \textbf{Criterio} & \textbf{Efecto} \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{3}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\seccion{Estimación}
+Lectura de la salida del VLM & Respuesta que no cumple el formato de salida del modelo (bloque \texttt{<points>} en Molmo2, JSON con \texttt{point\_2d} en Qwen3-VL) o con índice de imagen fuera de rango & Punto descartado \\ \filasep
+Selección de par de puntos a usar (eje) & Vista con menos de 2 puntos & Vista descartada \\ \filasep
+Selección de par de puntos a usar (plano) & Vista sin \texttt{obj\_id} 1 o sin \texttt{obj\_id} 2 & Vista descartada \\ \filasep
+Plano de interpretación & $\|\hat{\mathbf{u}}_a\times\hat{\mathbf{u}}_b\|<10^{-9}$ (rayos casi paralelos) & Vista descartada \\ \filasep
+Mínimo de vistas & Eje: $\geq 2$ vistas válidas. Plano: $\geq 4$, también para buscar cada plano adicional & Objeto sin predicción en ese $n_v$, o fin de la búsqueda de planos \\ \filasep
+Candidatas de normal (plano) & Rectas que comparten vista, o producto cruz $<10^{-6}$ & Candidata descartada \\ \filasep
+Rectas y candidatas (plano) & Menos de 2 rectas trianguladas, o ninguna candidata válida & Objeto sin predicción en ese $n_v$ \\ \filasep
+Selección con el puntaje $S$ (plano) & Menos de 2 normales de interpretación no degeneradas & Objeto sin predicción en ese $n_v$ \\ \filasep
+Vistas ``de canto'' (plano) & $|\hat{\mathbf{f}}\cdot\hat{\mathbf{n}}|<0.5$ para el reajuste & Vista excluida del reajuste \\ \filasep
+Duplicados (plano, solo multiplano) & Candidata a menos de $15°$ de un plano ya aceptado & Detiene la búsqueda \\ \filasep
+Máximo de planos (plano) & Se alcanzó \texttt{max\_planes} (1 en la configuración principal, y 2 o 3 en el experimento multiplano) & Detiene la búsqueda \\
+\specialrule{1.2pt}{0pt}{0pt}
+\seccion{Evaluación}
+Emparejamiento (plano, solo multiplano) & Par predicción--referencia con error angular $<15°$ & Define recall y precisión \\ \filasep
+Objetos sin predicción & Ninguna predicción para ese $n_v$ & Eje y plano: $90°$ imputado en las métricas angulares y excluido de $F1$, SDE y traslación. Multiplano: excluido además de recall y precisión \\
+\end{longtable}
+\endgroup

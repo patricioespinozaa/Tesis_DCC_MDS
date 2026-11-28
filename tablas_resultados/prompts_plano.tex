@@ -9,29 +9,29 @@
 \label{tab:res_prompts_plano}
 \begin{lrbox}{\tablebox}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrrrrrr}
 \toprule
-\multirow{2}{*}{\textit{Prompt}} & \multicolumn{4}{c}{AUC$_{45^\circ}$} & \multicolumn{3}{c}{$F1_{\mathrm{ref}}$ voraz} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-8}
- & $n_v{=}6$ & 14 & 26 & Prom. & $n_v{=}6$ & 14 & 26 \\
+\multirow{2}{*}{\textit{Prompt}} & \multicolumn{4}{c}{AUC$_{45^\circ}$} & \multicolumn{3}{c}{$F1$ voraz} & \multicolumn{3}{c}{Objetos} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ & $n_v{=}6$ & 14 & 26 & Prom. & $n_v{=}6$ & 14 & 26 & $n_v{=}6$ & 14 & 26 \\
 \midrule
-\texttt{v00} & 0.663 & 0.567 & 0.666 & 0.632 & 0.465 & 0.386 & 0.475 \\
-\texttt{v01} & 0.155 & 0.025 & 0.019 & 0.067 & 0.104 & 0.011 & 0.011 \\
-\texttt{v02} & \textbf{0.779} & 0.628 & 0.773 & \textbf{0.727} & 0.645 & 0.542 & 0.614 \\
-\texttt{v03} & 0.171 & 0.036 & 0.020 & 0.075 & 0.119 & 0.021 & 0.011 \\
-\texttt{v04} & 0.669 & \textbf{0.630} & 0.736 & 0.678 & \textbf{0.707} & 0.580 & 0.670 \\
-\texttt{v05} & 0.232 & 0.104 & 0.102 & 0.146 & 0.138 & 0.061 & 0.063 \\
+\texttt{v00} & 0.663 & 0.567 & 0.666 & 0.632 & 0.465 & 0.386 & 0.475 & 833 & 777 & 810 \\
+\texttt{v01} & 0.155 & 0.025 & 0.019 & 0.067 & 0.104 & 0.011 & 0.011 & 846 & 846 & 840 \\
+\texttt{v02} & \textbf{0.779} & 0.628 & 0.773 & \textbf{0.727} & 0.645 & 0.542 & 0.614 & 792 & 658 & 828 \\
+\texttt{v03} & 0.171 & 0.036 & 0.020 & 0.075 & 0.119 & 0.021 & 0.011 & 843 & 840 & 823 \\
+\texttt{v04} & 0.669 & \textbf{0.630} & 0.736 & 0.678 & \textbf{0.707} & 0.580 & 0.670 & 648 & 641 & 756 \\
+\texttt{v05} & 0.232 & 0.104 & 0.102 & 0.146 & 0.138 & 0.061 & 0.063 & 839 & 812 & 848 \\
 \midrule
-\texttt{v00\_1} & 0.740 & 0.554 & \textbf{0.794} & 0.696 & 0.663 & 0.546 & 0.634 \\
-\texttt{v01\_1} & 0.153 & 0.028 & 0.017 & 0.066 & 0.105 & 0.012 & 0.011 \\
-\texttt{v02\_1} & 0.709 & 0.512 & 0.727 & 0.649 & 0.651 & 0.532 & 0.628 \\
-\texttt{v03\_1} & 0.159 & 0.037 & 0.020 & 0.072 & 0.116 & 0.019 & 0.010 \\
-\texttt{v04\_1} & 0.717 & 0.544 & 0.671 & 0.644 & 0.686 & 0.580 & 0.709 \\
-\texttt{v05\_1} & 0.631 & 0.540 & 0.603 & 0.591 & 0.490 & 0.442 & 0.403 \\
+\texttt{v00\_1} & 0.740 & 0.554 & \textbf{0.794} & 0.696 & 0.663 & 0.546 & 0.634 & 737 & 582 & 837 \\
+\texttt{v01\_1} & 0.153 & 0.028 & 0.017 & 0.066 & 0.105 & 0.012 & 0.011 & 847 & 847 & 844 \\
+\texttt{v02\_1} & 0.709 & 0.512 & 0.727 & 0.649 & 0.651 & 0.532 & 0.628 & 717 & 544 & 779 \\
+\texttt{v03\_1} & 0.159 & 0.037 & 0.020 & 0.072 & 0.116 & 0.019 & 0.010 & 838 & 841 & 826 \\
+\texttt{v04\_1} & 0.717 & 0.544 & 0.671 & 0.644 & 0.686 & 0.580 & 0.709 & 707 & 553 & 687 \\
+\texttt{v05\_1} & 0.631 & 0.540 & 0.603 & 0.591 & 0.490 & 0.442 & 0.403 & 796 & 684 & 827 \\
 \midrule
-\texttt{v06} & 0.726 & 0.510 & 0.762 & 0.666 & 0.655 & 0.547 & 0.629 \\
-\texttt{v07} & 0.658 & 0.490 & 0.710 & 0.620 & 0.678 & \textbf{0.584} & \textbf{0.725} \\
-\texttt{v08} & 0.199 & 0.097 & 0.099 & 0.132 & 0.122 & 0.046 & 0.052 \\
+\texttt{v06} & 0.726 & 0.510 & 0.762 & 0.666 & 0.655 & 0.547 & 0.629 & 730 & 531 & 822 \\
+\texttt{v07} & 0.658 & 0.490 & 0.710 & 0.620 & 0.678 & \textbf{0.584} & \textbf{0.725} & 652 & 501 & 709 \\
+\texttt{v08} & 0.199 & 0.097 & 0.099 & 0.132 & 0.122 & 0.046 & 0.052 & 841 & 844 & 844 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -41,6 +41,6 @@
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Prom.: media de los tres valores de $n_v$. Base: \texttt{v00}--\texttt{v05}; variantes: \texttt{\_1}; rondas posteriores: \texttt{v06}--\texttt{v08} (Tabla~\ref{tab:prompt-variants}). Negrita: mejor valor de la columna.
+Nota: Se predice un plano por objeto. $F1$ y SDE usan solo los objetos con predicción. Prom.: media de los tres valores de $n_v$. Objetos: objetos con predicción. Base: \texttt{v00}--\texttt{v05}. Variantes: \texttt{\_1}. Rondas posteriores: \texttt{v06}--\texttt{v08}.
 \end{minipage}
 \end{table}

@@ -1,25 +1,30 @@
 % Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
 % Fuentes:
 %   RandomBaseline/outputs/random_baseline_reference.csv
+%   derivada
 %   resultados_finales/logs/triviales.log
 %   resultados_finales/ndcfix_flujoA/experiments_05_11_2026/plane_sym_final_comparison.csv
 \begin{table}[htbp]
 \centering
-\caption{Mejor configuración planar frente al azar y a los predictores triviales.}
+\caption{Mejor configuración planar frente a las líneas base.}
 \label{tab:res_mejor_plano}
 \begin{lrbox}{\tablebox}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lrrrr}
 \toprule
-Predictor & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} \\
+Predictor & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}$F1$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ húngaro\end{tabular} \\
 \midrule
 \texttt{plane\_v02}, $n_v{=}6$ & 792 & 0.779 & 0.645 & 0.700 \\
 \texttt{plane\_v02}, $n_v{=}14$ & 658 & 0.628 & 0.542 & 0.587 \\
 \texttt{plane\_v02}, $n_v{=}26$ & 828 & 0.773 & 0.614 & 0.669 \\
 \midrule
-Azar (simulación) & -- & 0.118 & 0.009 & 0.010 \\
-Siempre $\{X\}$ & -- & -- & 0.783 & 0.852 \\
-Siempre $\{X,Z\}$ & -- & -- & 0.887 & 0.726 \\
+Silueta, $n_v{=}6$ & 850 & 0.213 & 0.053 & 0.055 \\
+Silueta, $n_v{=}14$ & 850 & 0.188 & 0.052 & 0.056 \\
+Silueta, $n_v{=}26$ & 850 & 0.172 & 0.042 & 0.046 \\
+\midrule
+Azar (simulación) & 850 & 0.118 & 0.009 & 0.010 \\
+Siempre $\{X\}$ & 850 & 0.931 & 0.783 & 0.852 \\
+Siempre $\{X,Z\}$ & 850 & 0.986$^{*}$ & 0.887 & 0.726 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -29,6 +34,6 @@ Siempre $\{X,Z\}$ & -- & -- & 0.887 & 0.726 \\
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. 224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Los predictores triviales se evalúan sobre los 850 objetos. --: métrica no calculada para ese predictor.
+Nota: \textit{Prompt} \texttt{plane\_v02} (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). $^{*}$: el predictor propone dos planos y el AUC$_{45^\circ}$ toma el mejor de ellos frente a la referencia, por lo que no es comparable con el de un solo plano.
 \end{minipage}
 \end{table}

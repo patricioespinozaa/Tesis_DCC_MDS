@@ -1,0 +1,28 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   derivada
+\begin{table}[htbp]
+\centering
+\caption{Puntos al azar dentro de la silueta en simetría axial.}
+\label{tab:res_silueta_eje}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Vistas & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Desv. \\ AUC\end{tabular} & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ \\
+\midrule
+6 & 850 & 0.323 & 0.008 & 37.3 & 0.166 \\
+14 & 850 & 0.397 & 0.007 & 28.5 & 0.261 \\
+26 & 850 & 0.489 & 0.008 & 16.7 & 0.382 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: Renders de 224~px, iluminación \textit{flat} y las mismas $n_v$ vistas que recibe Molmo2. Media sobre 10 semillas. Desv.\ AUC: desviación estándar del AUC$_{45^\circ}$ entre semillas.
+\end{minipage}
+\end{table}

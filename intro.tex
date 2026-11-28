@@ -1,5 +1,6 @@
     \chapter{Introducción}
-    
+    \label{cap:introduccion}
+
     \section{Motivación y Definición del Problema}
     La simetría es una propiedad estructural geométrica relevante en los objetos tridimensionales, con aplicaciones en la segmentación de mallas en partes \cite{simari2006folding, podolak2006planar}, la alineación y clasificación de formas 3D \cite{kazhdan2002reflective, podolak2006planar} y la reconstrucción de objetos de patrimonio cultural \cite{gregor2014towards, papaioannou2017reassembly}, entre otras (véase la revisión de \cite{mitra2013symmetry}). En el caso de la reconstrucción, el eje o plano de simetría de un objeto actúa como prior geométrico tal que las partes faltantes pueden obtenerse replicando aquellas ya existentes mediante reflexión o rotación \cite{mavridis2015object, xu2022object}. Por otra parte, en tareas de análisis de formas la simetría provee además un sistema de referencia que permite alinear objetos de una misma clase con mayor robustez que con respecto a los ejes principales \cite{kazhdan2002reflective}.
 
@@ -16,7 +17,7 @@
     
     \item Pertenece a la familia de modelos entrenados con supervisión explícita de \textit{pointing}, que en evaluaciones independientes superan de forma consistente a los modelos sin dicha supervisión e incluso igualan o superan a modelos propietarios de mayor escala \cite{tsanglosing2025pointarena}. Estos últimos, pese a su desempeño superior en tareas generales de visión-lenguaje, exhiben limitaciones cuantificables en localización fina \cite{zhang2024good}. Dentro de este grupo, Molmo2 se ubica entre los modelos de pesos abiertos con mejor desempeño reportado en \textit{pointing} sobre imagen y multi-imagen \cite{clark2026molmo2}.
     
-    \item Publica tanto sus pesos como sus datos de entrenamiento, construidos sin destilación de modelos propietarios, sin embargo, cabe mencionar que Molmo-8B pertenece a la familia Qwen3 \cite{clark2026molmo2}. 
+    \item Publica tanto sus pesos como sus datos de entrenamiento, construidos sin destilación de modelos propietarios, sin embargo, cabe mencionar que el modelo de lenguaje de Molmo2-8B pertenece a la familia Qwen3 \cite{clark2026molmo2}.
     
     \item Puede ejecutarse localmente en servidores disponibles, lo que permite llevar a cabo un estudio más exhaustivo considerando 1.700 objetos, decenas de vistas y múltiples \textit{prompts}.
     \end{itemize}
@@ -37,38 +38,36 @@
 
 
     \begin{description}
-        \item[PI1.] ¿Permiten los puntos que los VLMs marcan en vistas renderizadas de un objeto, triangulados a partir de múltiples vistas con parámetros de cámara conocidos y sin acceso a su malla, estimar el eje o plano de simetría con un error significativamente menor que (i) un predictor aleatorio, (ii) predictores triviales que ignoran la imagen y (iii) puntos elegidos al azar dentro de la silueta del objeto y procesados de la misma forma? La malla se utiliza exclusivamente para obtener la simetría de referencia y validar las estimaciones.
-        \item[PI2.] ¿Cómo varía la precisión según el número de vistas, la formulación del \textit{prompt} y el tipo de simetría?
-        \item[PI3.] ¿Qué parte del error se atribuye a la triangulación y qué parte a la calidad de los puntos marcados? Para aislar ambos factores, se porpone que los mismos puntos entregados por el modelo se retroproyecten directamente sobre la malla como condición de referencia.
-        \item[PI4.] Los aciertos y errores del método, ¿reflejan información sobre la estructura del objeto o se explican por sesgos del modelo y del conjunto de datos, como la concentración de puntos en el centro de la imagen o la pose canónica de ShapeNet? ¿Se repiten esos sesgos en un segundo VLM (Qwen3-VL) y en un tercero (MolmoPoint)?
+        \item[PI1.] \phantomsection\label{pi:1}¿Permiten los puntos que los VLMs marcan en vistas renderizadas de un objeto, triangulados a partir de múltiples vistas con parámetros de cámara conocidos y sin acceso a su malla, estimar el eje o plano de simetría con un error significativamente menor que (i) un predictor aleatorio, (ii) predictores triviales que ignoran la imagen y (iii) puntos elegidos al azar dentro de la silueta del objeto y procesados de la misma forma? La malla se utiliza exclusivamente para obtener la simetría de referencia y validar las estimaciones.
+        \item[PI2.] \phantomsection\label{pi:2}¿Cómo varía la precisión según el número de vistas, la formulación del \textit{prompt} y el tipo de simetría?
+        \item[PI3.] \phantomsection\label{pi:3}¿Qué parte del error se atribuye a la triangulación y qué parte a la calidad de los puntos marcados? Para aislar ambos factores, se propone que los mismos puntos entregados por el modelo se retroproyecten directamente sobre la malla como condición de referencia.
+        \item[PI4.] \phantomsection\label{pi:4}Los aciertos y errores del método, ¿reflejan información sobre la estructura del objeto o se explican por sesgos del modelo y del conjunto de datos, como la concentración de puntos en el centro de la imagen o la pose canónica de ShapeNet? ¿Se repiten esos sesgos en un segundo VLM (Qwen3-VL) y en un tercero (MolmoPoint)?
     \end{description}
   
     \section{Hipótesis}
 
     A partir de estos precedentes, se postula como hipótesis que un VLM con capacidad de \textit{pointing}, en específico Molmo2:
 
-    \textbf{H1}. Identifica en renderizados 2D puntos cuya triangulación multivista permite inferir el eje o plano de simetría dominante del objeto con un error significativamente menor que el azar y que predictores triviales, sin acceso a su geometría tridimensional.
+    \phantomsection\label{hip:1}\textbf{H1}. Identifica en renderizados 2D puntos cuya triangulación multivista permite inferir el eje o plano de simetría dominante del objeto con un error significativamente menor que el azar y que predictores triviales, sin acceso a su geometría tridimensional.
 
-    \textbf{H2}. Al retroproyectar esos mismos puntos directamente sobre la malla, eliminando el error de triangulación, la estimación resulta al menos tan precisa como en H1, de modo que la diferencia entre ambas condiciones cuantifica el costo de prescindir de la geometría tridimensional.
+    \phantomsection\label{hip:2}\textbf{H2}. Al retroproyectar esos mismos puntos directamente sobre la malla, eliminando el error de triangulación, la estimación resulta al menos tan precisa como en H1, de modo que la diferencia entre ambas condiciones cuantifica el costo de prescindir de la geometría tridimensional.
 
     \section{Objetivos}
 
     \subsection{Objetivo General}
 
-    El objetivo general de este estudio es evaluar dicha capacidad, lo que se traduce en \rev{seis} objetivos específicos:
+    El objetivo general de este estudio es evaluar dicha capacidad, lo que se traduce en seis objetivos específicos:
 
     \subsection{Objetivos Específicos}
 
     \begin{itemize}
         \item Diseñar un procedimiento de renderizado multivista que represente visualmente las geometrías 3D en imágenes 2D.
         \item Aplicar Molmo2 para identificar puntos de simetría relevantes en cada vista mediante prompts diseñados para tal fin.
-        \item Desarrollar un método de integración que consolide las detecciones en un sistema de referencia común, obteniendo un conjunto de puntos 3D consistente sobre la malla original.
-        \item Diseñar un algoritmo que, a partir de dicho conjunto consolidado, infiera el eje o plano de simetría correspondiente.
-        \item Validar el desempeño del sistema completo frente a objetos con simetrías conocidas, mediante métricas cuantitativas de precisión geométrica.
-        \item \rev{Contrastar la mejor configuración obtenida con Molmo2 frente a Qwen3-VL, bajo las mismas vistas, \textit{prompts}, post-procesamiento y métricas, para determinar si los resultados y sesgos observados son específicos de Molmo2 o compartidos por otro VLM de pesos abiertos.} 
+        \item Desarrollar un método de integración que consolide las detecciones en un sistema de referencia común, convirtiendo cada punto 2D en un rayo 3D a partir de los parámetros de su cámara, sin usar la malla del objeto.
+        \item Diseñar un algoritmo que, a partir de esos rayos, infiera el eje o plano de simetría correspondiente.
+        \item Validar el desempeño del sistema completo frente a objetos con simetrías conocidas, mediante métricas cuantitativas de precisión geométrica y frente a referencias que no usan los puntos del VLM.
+        \item Contrastar la mejor configuración obtenida con Molmo2 frente a Qwen3-VL y MolmoPoint, bajo las mismas vistas, \textit{prompts}, post-procesamiento y métricas, para determinar si los resultados y sesgos observados son específicos de Molmo2 o compartidos por otros VLMs de pesos abiertos.
     \end{itemize}
-
-    Nota: Originalmente son 5, sin la comparación con otros VLMs.
     
     \section{Alcance y Limitaciones}
 
@@ -89,7 +88,7 @@
 
     La transferencia a fotografías reales queda, por tanto, fuera del alcance de esta tesis y se plantea como trabajo futuro.
 
-    El alcance del trabajo se define a un subconjunto de 1.700 objetos del dataset ShapeNet, donde 850 tienen simetría axial y 850 simetría planar, normalizados en un cubo unitario centrado en el origen. Sobre este conjunto se evaluará el efecto de tres variables experimentales: el número de vistas utilizadas (en conjuntos de 6, 14 y 26 vistas) a partir de un set de 114 imágenes  de cada objeto, la resolución de renderizado (224, 448 y 1136 píxeles) y la condición de iluminación (flat, brighter y darker). Cada objeto con simetría axial posee una única simetría, mientras que aquellos con simetría planar pueden poseer uno, dos o tres planos (692 objetos con un plano, 152 con dos y 6 con tres).
+    El alcance del trabajo se define a un subconjunto de 1.700 objetos del dataset ShapeNet, donde 850 tienen simetría axial y 850 simetría planar, normalizados en un cubo unitario centrado en el origen. Sobre este conjunto se evaluará el efecto de la formulación del \textit{prompt}, el flujo de consulta, el modo de envío de las vistas (todas en una consulta o una por llamada), el número de vistas utilizadas (en conjuntos de 6, 14 y 26 vistas) a partir de un set de 114 imágenes de cada objeto, la resolución de renderizado (224, 448 y 1136 píxeles) y la condición de iluminación (flat, brighter y darker). Cada objeto con simetría axial posee una única simetría, mientras que aquellos con simetría planar pueden poseer uno, dos o tres planos (692 objetos con un plano, 152 con dos y 6 con tres).
 
     Dentro de los límites del alcance se asume que la simetría a detectar es exacta tal como está definida en las anotaciones de referencia de ShapeNet, y no se contempla el caso de simetrías aproximadas, donde la malla no presenta una correspondencia perfecta bajo la transformación de reflexión o rotación.
 
@@ -106,7 +105,7 @@
 
         \item En la cuarta, el eje o el plano se estiman triangulando los rayos de varias vistas, sin usar la malla del objeto.
 
-        \item Finalmente, las predicciones se comparan con la simetría de referencia de ShapeNet, con predictores que no observan la imagen y con la retroproyección de los mismos puntos sobre la malla, y se analizan los sesgos que pueden explicar los aciertos.
+        \item Finalmente, las predicciones se comparan con la simetría de referencia de ShapeNet, con referencias que no usan los puntos del VLM (un predictor aleatorio, predictores triviales y puntos al azar dentro de la silueta) y con la retroproyección de los mismos puntos sobre la malla, y se analizan los sesgos que pueden explicar los aciertos.
     \end{itemize}
 
 
@@ -118,15 +117,15 @@
     \begin{itemize}
         \item \textbf{Detección de simetría 3D mediante \textit{pointing} de VLMs sin acceso a la malla:} un método \textit{zero-shot} que estima el eje o los planos de simetría de un objeto solo a partir de los puntos que un VLM marca en sus vistas y de los parámetros de cámara. Hasta donde llega la literatura revisada, es el primer trabajo que usa el \textit{pointing} de un VLM para inferir una propiedad global como la simetría.
 
-        \item \textbf{Estimadores por triangulación sin correspondencias entre vistas:} dos estimadores, uno para el eje y otro para hasta tres planos, que llevan los puntos 2D a 3D sin necesitar que un mismo punto se identifique en distintas vistas.
+        \item \textbf{Estimadores por triangulación sin correspondencias entre vistas:} dos estimadores, uno para el eje y otro para el plano, que llevan los puntos 2D a 3D sin necesitar que un mismo punto se identifique en distintas vistas.
 
-        \item \textbf{Estudio sistemático del diseño de \textit{prompts}:} una comparación de estrategias de \textit{prompt} y flujos de consulta para \textit{pointing} de simetría sobre 1.700 objetos de ShapeNet, variando el número de vistas, la resolución y la iluminación.
+        \item \textbf{Estudio sistemático del diseño de \textit{prompts}:} una comparación de estrategias de \textit{prompt} y flujos de consulta para \textit{pointing} de simetría sobre 1.700 objetos de ShapeNet, variando el número de vistas, el modo de envío de las vistas, la resolución y la iluminación.
 
-        % \item \textbf{Diagnóstico de sesgos del modelo y del conjunto de datos:} se identifican dos sesgos que producen aciertos aparentes: la concentración de los puntos en el centro de la imagen y la alineación de las simetrías planares de ShapeNet con los ejes cartesianos.
+        \item \textbf{Diagnóstico de sesgos del modelo y del conjunto de datos:} se identifica que los aciertos planares se explican por la pose canónica de ShapeNet y por la tendencia de los modelos a marcar la columna central de la imagen, que el envío multiimagen hace que el modelo repita los mismos puntos entre vistas, y que en eje el desempeño depende de la forma del objeto.
 
         \item \textbf{Descomposición del error:} al retroproyectar los mismos puntos sobre la malla, se separa el error de la triangulación del error de los puntos marcados por el VLM.
 
-        \item \textbf{Comparación entre VLMs con \textit{pointing}:} la mejor configuración de Molmo2-8B se repite con Qwen3-VL-8B y MolmoPoint-8B bajo las mismas condiciones.
+        \item \textbf{Comparación entre VLMs con \textit{pointing}:} la mejor configuración de Molmo2-8B se repite con Qwen3-VL-8B y MolmoPoint-8B bajo las mismas condiciones, incluida la rotación de los objetos planares.
     \end{itemize}
 
     
@@ -157,15 +156,15 @@
     \begin{itemize}
         \item \textbf{Capítulo~\ref{cap:literatura}: Revisión de la literatura} define la simetría en objetos tridimensionales y revisa los métodos que la detectan sobre geometría explícita, mediante aprendizaje y desde imágenes. Presenta además la geometría multivista que permite llevar puntos 2D a elementos 3D, los VLMs con capacidad de \textit{pointing} y sus limitaciones espaciales, y los datos, métricas y sesgos con que se evalúa la detección de simetría, para cerrar con la brecha que aborda este trabajo.
 
-        \item \textbf{Capítulo~\ref{cap:metodologia}: Metodología} describe el conjunto de datos, el renderizado multivista, la extracción de puntos con VLMs y las estrategias de \textit{prompt}, la retroproyección de los puntos a rayos de cámara y los estimadores por triangulación del eje y del plano. Define también las métricas, las referencias baseline, el diseño experimental y las fases en que se ejecutaron los experimentos.
+        \item \textbf{Capítulo~\ref{cap:metodologia}: Metodología} describe el conjunto de datos, el renderizado multivista, la extracción de puntos con VLMs y las estrategias de \textit{prompt}, la retroproyección de los puntos a rayos de cámara y los estimadores por triangulación del eje y del plano. Define también las métricas, las referencias baseline y el diseño experimental.
 
-        \item \textbf{Capítulo~\ref{cap:resultados}: Resultados:} reporta, para la simetría axial y para la planar, el desempeño de cada estrategia de \textit{prompt} y de cada flujo, el efecto del número de vistas, la resolución, la iluminación y el modo de envío de las vistas, y su comparación con las referencias baseline. Incluye los diagnósticos de condicionamiento de la triangulación, de colapso al centro de la imagen y de orientación de las referencias, la retroproyección directa sobre la malla y la comparación entre Molmo2, Qwen3-VL y MolmoPoint.
+        \item \textbf{Capítulo~\ref{cap:resultados}: Resultados} reporta, para la simetría axial y para la planar, el efecto del \textit{prompt} y de las condiciones de entrada, y compara la mejor configuración con las referencias baseline. Incluye además la retroproyección sobre la malla, la comparación entre VLMs y los diagnósticos de sesgo.
 
         \item \textbf{Capítulo~\ref{cap:discusiones}: Discusiones} interpreta los resultados respecto a las preguntas de investigación y analiza qué parte de los aciertos refleja información sobre la estructura del objeto y qué parte se explica por sesgos del modelo o del conjunto de datos.
 
         \item \textbf{Capítulo~\ref{cap:conclusiones}: Conclusiones} resume la investigación, responde las preguntas de investigación, discute la importancia y las limitaciones del trabajo y propone líneas de investigación futuras.
 
-        \item \textbf{Anexo~\ref{app:prompts}: Prompts} contiene el texto completo de los \textit{prompts} de detección de simetría utilizados en los experimentos. 
+        \item \textbf{Anexos:} el Anexo~\ref{app:metodologia} complementa la metodología con las categorías del conjunto de datos, el flujo completo del método y los filtros de descarte. El Anexo~\ref{anx:tablas-completas} reúne las tablas completas de resultados, el Anexo~\ref{app:prompts} contiene el texto completo de los \textit{prompts} utilizados en los experimentos y el Anexo~\ref{app:uso_ia} presenta ejemplos del uso de inteligencia artificial en la elaboración de la tesis.
     \end{itemize}
     
     

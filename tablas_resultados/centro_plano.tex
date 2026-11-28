@@ -1,0 +1,48 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   derivada
+%   resultados_finales/diagnosticos/centro_plano_resumen.csv
+\begin{table}[htbp]
+\centering
+\caption{Puntos en la columna central y en el centro de la imagen en simetría planar.}
+\label{tab:res_centro_plano}
+\begin{lrbox}{\tablebox}
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.32\textheight}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multirow{2}{*}{Configuración} & \multicolumn{3}{c}{Columna central} & \multicolumn{3}{c}{Centro de la imagen} & \multirow{2}{*}{\begin{tabular}[b]{@{}c@{}}AUC$_{45^\circ}$ \\ medio\end{tabular}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & 6 vistas & 14 vistas & 26 vistas & 6 vistas & 14 vistas & 26 vistas & \\
+\midrule
+\texttt{v00} & 0.410 & 0.562 & 0.603 & 0.034 & 0.086 & 0.170 & 0.632 \\
+\texttt{v01} & 0.054 & 0.064 & 0.037 & 0.020 & 0.017 & 0.019 & 0.067 \\
+\texttt{v02}$^{\dagger}$ & 0.893 & 0.906 & 0.939 & 0.173 & 0.239 & 0.428 & 0.727 \\
+\texttt{v03} & 0.095 & 0.105 & 0.074 & 0.024 & 0.030 & 0.030 & 0.075 \\
+\texttt{v04} & 0.942 & 0.936 & 0.980 & 0.132 & 0.216 & 0.591 & 0.678 \\
+\texttt{v05} & 0.045 & 0.059 & 0.040 & 0.001 & 0.003 & 0.005 & 0.146 \\
+\texttt{v00\_1} & 0.914 & 0.910 & 0.930 & 0.406 & 0.494 & 0.612 & 0.696 \\
+\texttt{v01\_1} & 0.056 & 0.071 & 0.037 & 0.021 & 0.027 & 0.019 & 0.066 \\
+\texttt{v02\_1} & 0.870 & 0.845 & 0.888 & 0.298 & 0.382 & 0.534 & 0.649 \\
+\texttt{v03\_1} & 0.096 & 0.106 & 0.069 & 0.027 & 0.033 & 0.029 & 0.072 \\
+\texttt{v04\_1} & 0.957 & 0.965 & 0.993 & 0.305 & 0.422 & 0.665 & 0.644 \\
+\texttt{v05\_1} & 0.619 & 0.724 & 0.732 & 0.066 & 0.141 & 0.131 & 0.591 \\
+\texttt{v06} & 0.898 & 0.880 & 0.925 & 0.285 & 0.391 & 0.522 & 0.666 \\
+\texttt{v07} & 0.964 & 0.950 & 0.973 & 0.467 & 0.590 & 0.878 & 0.620 \\
+\texttt{v08} & 0.048 & 0.063 & 0.041 & 0.001 & 0.005 & 0.005 & 0.132 \\
+\midrule
+Flujo~B (\texttt{v02}) & 0.859 & 0.890 & 0.935 & 0.129 & 0.222 & 0.400 & 0.750 \\
+Flujo~C (\texttt{v02}) & 0.298 & 0.414 & 0.430 & 0.077 & 0.232 & 0.293 & 0.282 \\
+Qwen3-VL-8B & 0.643 & 0.767 & 0.677 & 0.043 & 0.053 & 0.050 & 0.755 \\
+MolmoPoint-8B & 0.339 & 0.348 & 0.328 & 0.035 & 0.042 & 0.037 & 0.441 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{lrbox}
+\usebox{\tablebox}
+
+\vspace{1.5ex}
+\begin{minipage}{\wd\tablebox}
+\footnotesize
+Nota: $^{\dagger}$: \textit{prompt} de referencia. Qwen3-VL-8B y MolmoPoint-8B: una imagen por llamada. Correlación con el AUC$_{45^\circ}$ medio de los 15 \textit{prompts}: $0.97$ (columna central) y $0.79$ (centro de la imagen).
+\end{minipage}
+\end{table}

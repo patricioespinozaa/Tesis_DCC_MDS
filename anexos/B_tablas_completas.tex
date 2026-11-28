@@ -1,0 +1,47 @@
+% ====================================================================
+%  Anexo B: tablas completas de resultados
+% ====================================================================
+
+\chapter{Tablas completas de resultados}
+\label{anx:tablas-completas}
+
+Este anexo reúne las métricas completas de la Sección~\ref{sec:sm_metricas} para
+las corridas que el Capítulo~\ref{cap:resultados} presenta en forma resumida. Salvo
+que se indique otra cosa, todas usan Molmo2-8B con renders de 224~px,
+iluminación \textit{flat}, envío multiimagen y Flujo~A, y se reportan para
+$n_v\in\{6,14,26\}$.
+
+Las Tablas~\ref{tab:res_completa_prompts_eje} y~\ref{tab:res_completa_prompts_plano}
+corresponden a la comparación de los 15 \textit{prompts} de cada tipo de simetría
+(Sección~\ref{sec:sm_comparacion_prompts}), resumida en las
+Tablas~\ref{tab:res_prompts_eje} y~\ref{tab:res_prompts_plano}.
+
+Las Tablas~\ref{tab:res_completa_seleccion_eje} y~\ref{tab:res_completa_seleccion_plano}
+corresponden a la selección de los \textit{prompts} de referencia
+(Sección~\ref{sec:sm_mejor_prompt}). En ellas, solo los tres mejores
+\textit{prompts} de cada tipo de simetría se repitieron a 448~px
+(\texttt{v04}, \texttt{v06} y \texttt{v08} en eje, y \texttt{v00\_1},
+\texttt{v02} y \texttt{v04} en plano), y solo los mejores también a 1136~px
+(\texttt{v04} en eje, y \texttt{v00\_1} y \texttt{v02} en plano).
+
+Las Tablas~\ref{tab:res_completa_malla_eje} y~\ref{tab:res_completa_malla_plano}
+reúnen las 14 variantes de retroproyección sobre la malla, todas con los puntos
+de los \textit{prompts} de referencia \texttt{axis\_v04} y \texttt{plane\_v02}
+(Sección~\ref{sec:res-malla}).
+
+Por último, las Tablas~\ref{tab:res_completa_repetidos_eje}
+y~\ref{tab:res_completa_repetidos_plano} reportan los puntos repetidos entre
+vistas para los 15 \textit{prompts}, el envío de una vista por llamada, los
+Flujos~B y~C, Qwen3-VL-8B y MolmoPoint-8B (Sección~\ref{subsec:res-repetidos}).
+
+% Tablas largas (longtable): cada una empieza donde termina la anterior y sigue en la
+% página siguiente con el encabezado repetido.
+\input{tablas_resultados/completa_prompts_eje}
+\input{tablas_resultados/completa_prompts_plano}
+\input{tablas_resultados/completa_seleccion_eje}
+\input{tablas_resultados/completa_seleccion_plano}
+\input{tablas_resultados/completa_malla_eje}
+\input{tablas_resultados/completa_malla_plano}
+\input{tablas_resultados/completa_repetidos_eje}
+\input{tablas_resultados/completa_repetidos_plano}
+\clearpage

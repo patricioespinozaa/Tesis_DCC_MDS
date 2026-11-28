@@ -1,0 +1,423 @@
+% !TEX program = xelatex
+% Gemini theme
+% https://github.com/anishathalye/gemini
+%
+% We try to keep this Overleaf template in sync with the canonical source on
+% GitHub, but it's recommended that you obtain the template directly from
+% GitHub to ensure that you are using the latest version.
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[size=custom,width=84.1,height=118.9,scale=1.0]{beamerposter}
+\usetheme{gemini}
+\usecolortheme{gemini}
+
+% Override the theme's default blue header/footer with a red.
+\definecolor{posterred}{RGB}{165, 28, 32}
+\definecolor{posterreddark}{RGB}{110, 15, 18}
+\setbeamercolor{headline}{fg=lightgray,bg=posterred}
+\setbeamercolor{headline rule}{bg=posterreddark}
+
+% Block (section) titles in red instead of the theme's default blue.
+\definecolor{lightred}{RGB}{253, 231, 231}
+\setbeamercolor{block title}{fg=posterred,bg=white}
+\setbeamercolor{block alerted title}{fg=posterred,bg=lightred}
+\setbeamercolor{block alerted body}{fg=black,bg=lightred}
+\definecolor{barelyred}{RGB}{253, 246, 246}
+\setbeamercolor{block example title}{fg=posterred,bg=barelyred}
+\setbeamercolor{block example body}{fg=black,bg=barelyred}
+
+% \heading{...} subheadings (e.g. "Axial symmetry") in red instead of black.
+\setbeamercolor{heading}{fg=posterred}
+
+% Tamaños de letra sugeridos: título 55 pt, cuerpo mínimo 25 pt.
+\renewcommand*{\Huge}{\fontsize{55}{66}\selectfont}
+\renewcommand*{\normalsize}{\fontsize{35}{42}\selectfont}
+\setbeamerfont{headline institute}{size={\fontsize{25}{26}\selectfont}}
+\setbeamerfont{block title}{family=\Raleway,size={\fontsize{40}{48}\selectfont},series=\bfseries}
+\setbeamerfont{caption}{size={\fontsize{25}{30}\selectfont}}
+\renewcommand{\tablename}{Table}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\pgfplotsset{compat=1.14}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\newlength{\gapdist}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.4625\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Title
+% ====================
+
+\title{Prompted Geometry: Multi-View VLM Pointing
+for Zero-Shot 3D Symmetry Detection}
+
+\author{\underline{Patricio Espinoza A.} \inst{1, 2} \and Iván Sipirán M. \inst{1, 2}}
+
+\institute[DCC]{\inst{1} Department of Computer Science, Universidad de Chile\\\inst{2} Centro Nacional de Inteligencia Artificial, Chile}
+
+% ====================
+% Footer (optional)
+% ====================
+
+\footercontent{{\fontsize{18}{21}\selectfont patricio.espinoza.a@ug.uchile.cl \\ isipiran@dcc.uchile.cl}}
+% (can be left out to remove footer)
+
+% Lower footer (less vertical padding than the theme default).
+\setbeamertemplate{footline}{
+  \ifdefined\insertfootercontent
+  \begin{beamercolorbox}[vmode]{headline}
+    \ifbeamercolorempty[bg]{headline rule}{}{
+      \begin{beamercolorbox}[wd=\paperwidth,colsep=0.25ex]{headline rule}\end{beamercolorbox}
+    }
+    \vspace{0.3ex}
+    \usebeamerfont{footline}
+    \centering
+    \insertfootercontent\par
+    \vspace{0.3ex}
+  \end{beamercolorbox}
+  \else\fi
+}
+
+% ====================
+% Logo (optional)
+% ====================
+
+% use this to include logos on the left and/or right side of the header:
+% \logoright{\includegraphics[height=7cm]{logo1.pdf}}
+% \logoleft{\includegraphics[height=7cm]{logo2.pdf}}
+
+% White strip with institutional logos, above the title header.
+\setbeamercolor{logostrip}{bg=white,fg=black}
+
+% Subject area: new line under authors/institute, centered in the right
+% half of the title box (rest of the header stays unchanged).
+\newcommand{\areatematica}{Computer Science, Data Science and Artificial Intelligence}
+\setbeamertemplate{headline}
+{
+  \begin{beamercolorbox}{headline}
+    \begin{columns}
+      \begin{column}{\maxlogowidth}
+        \vskip5ex
+        \ifdefined\insertlogoleft
+        \vspace*{\fill}
+        \hspace{10ex}
+        \raggedright
+        \insertlogoleft
+        \vspace*{\fill}
+        \else\fi
+      \end{column}
+      \begin{column}{\dimexpr\paperwidth-\maxlogowidth-\maxlogowidth}
+        \usebeamerfont{headline}
+        \vskip3ex
+        \centering
+        \ifx \inserttitle \empty \else
+        {\usebeamerfont{headline title}\usebeamercolor[fg]{headline title}\inserttitle\\[0.5ex]}
+        \fi
+        \ifx \beamer@shortauthor \empty \else
+        {\usebeamerfont{headline author}\usebeamercolor[fg]{headline author}\insertauthor\\[1ex]}
+        \fi
+        \ifx \insertinstitute \empty \else
+        {\usebeamerfont{headline institute}\usebeamercolor[fg]{headline institute}\insertinstitute\\[1ex]}
+        \fi
+        \par
+        \hfill\begin{minipage}{0.35\linewidth}
+          \centering
+          \usebeamerfont{headline institute}\usebeamercolor[fg]{headline institute}%
+          \areatematica
+        \end{minipage}%
+      \end{column}
+      \begin{column}{\maxlogowidth}
+        \vskip5ex
+        \ifdefined\insertlogoright
+        \vspace*{\fill}
+        \raggedleft
+        \insertlogoright
+        \hspace{10ex}
+        \vspace*{\fill}
+        \else\fi
+      \end{column}
+    \end{columns}
+    \vspace{5ex}
+    \ifbeamercolorempty[bg]{headline rule}{}{
+      \begin{beamercolorbox}[wd=\paperwidth,colsep=0.5ex]{headline rule}\end{beamercolorbox}
+    }
+  \end{beamercolorbox}
+}
+\addtobeamertemplate{headline}{%
+  \vspace{1cm}
+  \begin{beamercolorbox}[wd=\paperwidth,colsep=2ex]{logostrip}
+    \vspace{1cm}
+    \raggedright
+    \hspace{2cm}%
+    \includegraphics[height=6cm]{imgs/uchile_logo.jpg}%
+    \hspace{2cm}%
+    \includegraphics[height=5cm]{imgs/mds_logo.png}%
+    \hspace{2cm}%
+    \includegraphics[height=6cm]{imgs/dcc_logo.jpg}%
+    \hspace{2cm}%
+    \includegraphics[height=6cm]{imgs/shape_logo.png}%
+    \hspace{2cm}%
+    \includegraphics[height=5cm]{imgs/cenia logo.jpg}%
+  \end{beamercolorbox}
+}{}
+
+% ====================
+% Body
+% ====================
+
+\begin{document}
+
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+% ============================================================
+% COLUMN 1: Introduction and Method
+% ============================================================
+\begin{column}{\colwidth}
+
+  \begin{block}{Introduction}
+
+    Detecting a 3D object’s \textbf{axis or plane of symmetry} classically requires an explicit 3D representation (mesh, point cloud, voxel grid) to decide which points are structurally relevant to the symmetry \cite{aguirre2026enhanced}.
+
+    \textbf{Pointing-capable Visual-Language Models (VLMs)}, such as Molmo2 \cite{clark2026molmo2}, localize 2D coordinates from natural language without task‐specific training. We evaluate whether Molmo2 can perform that point‐selection directly from 2D pixels, without task specific training or seeing the mesh at all.
+
+  \end{block}
+
+  \begin{alertblock}{Hypothesis}
+
+    From multiple 2D images of an object and a VLM capable of pointing to points of interest in images, it is possible to infer its dominant axis or plane of symmetry \textbf{without direct access to the 3D geometry}.
+
+  \end{alertblock}
+
+  \begin{block}{Related Work}
+
+    \begin{itemize}
+      \item \textbf{Classical geometric methods} fit an axis/plane by SVD/RANSAC on a mesh or point cloud, validated by a residual error after applying the candidate transformation \cite{kazhdan2002reflective}.
+      \item \textbf{Learning-based regressors} predict symmetry parameters directly from a single RGB(-D) image with a trained, task-specific network \cite{shi2020symmetrynet}.
+      \item \textbf{Closest to our setting:} back-projecting DINOv2 features into 3D symmetry parameters while keeping full mesh access \cite{aguirre2026enhanced}, and combining Molmo pointing with back-projection for zero-shot 3D \textit{keypoint} detection \cite{gong2025zerokey}.
+    \end{itemize}
+
+  \end{block}
+
+  \begin{block}{Method}
+    From ShapeNet \cite{chang2015shapenet}, we curate \textbf{850 axially} and \textbf{850 planarly} symmetric meshes, rendered at $224\times224$~px under flat lighting with $N\in\{1,6,14,26\}$ views sampled via Fibonacci sampling \cite{gonzalez2010measurement}.
+
+    \vspace{0.4cm}
+
+    The \textbf{entire point-selection step} is delegated to a VLM operating only on these 2D renders and the mesh is used only downstream, for back-projection. Molmo2 returns 2D coordinates, which we back-project to consolidate points and estimate the symmetry axis or plane.
+
+    \vspace{0.4cm}
+
+    We compare \textbf{three prompting strategies}: \textit{direct} (explicit rules), \textit{description-augmented} and \textit{delegated}.
+
+    \vspace{1.5cm}
+
+    \begin{figure}
+      \begin{minipage}{\linewidth}
+      \setlength{\gapdist}{0.9cm}
+      \pgfmathsetlengthmacro{\boxwidth}{(\linewidth-2\gapdist-6*6pt)/3}
+      \begin{tikzpicture}[
+          node distance=\gapdist,
+          box/.style={draw=posterreddark, rounded corners, fill=lightred, inner sep=6pt,
+            text width=\boxwidth, align=center, minimum height=1.2cm, font=\fontsize{26}{31}\selectfont},
+          arr/.style={-{Stealth[length=5mm]}, thick, draw=posterreddark}
+        ]
+        \node[box, anchor=west] (a) at (0,0) {\textbf{1. Multi-view rendering}\\ 2D views};
+        \node[box, right=of a] (b) {\textbf{2. Pointing with Molmo2}\\ Points to the axis/plane};
+        \node[box, right=of b] (c) {\textbf{3. 2D $\to$ 3D mapping}\\ Back-projection to the mesh};
+        \node[box, below=0.9cm of c] (d) {\textbf{4. Consolidation}\\ Groups redundant points};
+        \node[box, left=of d] (e) {\textbf{5. Validation}\\ Estimates axis/plane};
+        \draw[arr] (a) -- (b);
+        \draw[arr] (b) -- (c);
+        \draw[arr] (c) -- (d);
+        \draw[arr] (d) -- (e);
+      \end{tikzpicture}
+      \end{minipage}
+      \begin{center}
+      {\fontsize{25}{30}\selectfont Figure 1. Pipeline from 2D images to the estimation of the 3D symmetry axis or plane.}
+      \end{center}
+    \end{figure}
+
+    \vspace{1.5cm}
+
+    \begin{center}
+      \begin{minipage}[c]{0.46\linewidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{imgs/camera_sphere_copy.png}
+      \end{minipage}%
+      \hfill
+      \begin{minipage}[c]{0.46\linewidth}
+        \centering
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view1.png}\hfill
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view3.png}\hfill
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view2.png}\\[1.2ex]
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view4.png}\hfill
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view5.png}\hfill
+        \includegraphics[width=0.30\linewidth]{imgs/multiview/view6.png}
+      \end{minipage}\\[0.6ex]
+      {\fontsize{25}{30}\selectfont Figure 2. Left: position of multiple cameras around the object.\\Right: 6 views rendered from different angles.}
+    \end{center}
+
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+
+% ============================================================
+% COLUMN 2: Results and Conclusions
+% ============================================================
+\begin{column}{\colwidth}
+
+  \begin{block}{Evaluation}
+    \begin{itemize}
+      \item \textbf{Angular AUC}: area under the precision-vs-threshold curve, where precision@$\theta$ is the fraction of objects with angular error $<\theta$, integrated over $\theta\in[0^\circ,45^\circ]$ and normalized to $[0,1]$ (errors $\geq$45\textdegree{} count as full failures). Reported with \textbf{coverage} $N_{obj}$/850 and \textbf{median angular error} $\tilde{\varepsilon}$.
+      \item \textbf{SDE} (planar only): vertex-to-reflection distance normalized by the \textit{bounding box} diagonal.
+    \end{itemize}
+
+  \end{block}
+
+  \begin{block}{Results}
+
+    \selectfont Point consolidation combines a \textbf{patch size} (none, 3, or 5)
+    with a \textbf{clustering rule} (none, greedy, or HDBSCAN at 3 sensitivities).
+
+    % Same explicit font size on both tabulars (no scalebox/resizebox): this
+    % guarantees identical row height and top alignment between the two tables,
+    % which scalebox could not (it centers each scaled box on its own reference
+    % point, so boxes of different natural size end up misaligned at the top).
+    \newcommand{\resultstablefont}{\fontsize{22}{24}\selectfont\renewcommand{\arraystretch}{1.5}}
+
+    \begin{minipage}[t]{0.48\linewidth}
+      %\heading{Axial symmetry}
+
+      \begin{center}
+        {\fontsize{25}{30}\selectfont \textbf{Table 1:} Angular AUC - Axial symmetry}
+      \end{center}
+      \begin{center}
+        \resultstablefont
+        \begin{tabular}{llcccc}
+          \toprule
+          \textbf{Strategy} & \textbf{Config} & \textbf{$n_v$} & \textbf{AUC} & \textbf{$N_{obj}$} & $\tilde{\varepsilon}$ \\
+          \midrule
+          Direct                 & default    & 26 & 0.373 & 738 & 36.9\textdegree \\
+          Direct                 & BO15 & 26 & 0.402 & 769 & 27.8\textdegree \\
+          Augmented & default     & 26 & 0.358 & 730 & 43.6\textdegree \\
+          Augmented & BO15  & 26 & 0.404 & 769 & 24.6\textdegree \\
+          Delegated              & default     & 26 & 0.390 & 816 & 30.1\textdegree \\
+          Delegated              & BO15  & 26 & 0.437 & 835 & 21.0\textdegree \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[t]{0.48\linewidth}
+      %\heading{Planar symmetry}
+
+      \begin{center}
+        {\fontsize{25}{30}\selectfont \textbf{Table 2:} Angular AUC - Planar symmetry}
+      \end{center}
+      \begin{center}
+        \resultstablefont
+        \begin{tabular}{llcccccc}
+          \toprule
+          \textbf{Strategy} & \textbf{Config} & \textbf{$n_v$} & \textbf{AUC} & \textbf{$N_{obj}$} & $\tilde{\varepsilon}$ & \textbf{SDE} \\
+          \midrule
+          Direct                 & default    & 1 & 0.573 & 641 & 6.2\textdegree  & 0.377 \\
+          Direct                 & BO15 & 1 & 0.573 & 641 & 6.2\textdegree  & 0.377 \\
+          Augmented & default     & 1 & 0.579 & 644 & 5.7\textdegree  & 0.374 \\
+          Augmented & BO15  & 1 & 0.579 & 644 & 5.7\textdegree  & 0.374 \\
+          Delegated              & default    & 1 & 0.219 & 712 & 86.1\textdegree & 0.281 \\
+          Delegated              & BO15 & 6 & 0.256 & 839 & 50.2\textdegree & 0.247 \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+    \end{minipage}
+
+    \begin{center}
+      {\fontsize{22}{26}\selectfont \textbf{Default}: Without patch size or clustering.\\
+      \textbf{Best-of-15} (BO15): The highest-AUC combination out of all 15.}
+    \end{center}
+
+    \begin{center}
+      \heading{Prediction examples: Axial symmetry}
+    \end{center}
+
+    \begin{center}
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular}{@{}ccc@{}}
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowA_good_v2.jpg} &
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowB_good_v2.jpg} &
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowC_good.jpg} \\
+        {\fontsize{20}{24}\selectfont (a) Direct} & {\fontsize{20}{24}\selectfont (b) Description Augmented} & {\fontsize{20}{24}\selectfont (c) Delegated} \\[0.6ex]
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowA_bad.jpg} &
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowB_bad.jpg} &
+        \includegraphics[width=0.28\linewidth]{predictions/axis_v05_1_flowC_bad.jpg} \\
+        {\fontsize{20}{24}\selectfont (d) Direct} & {\fontsize{20}{24}\selectfont (e) Description Augmented} & {\fontsize{20}{24}\selectfont (f) Delegated} \\
+      \end{tabular}\\[0.6ex]
+      {\fontsize{25}{30}\selectfont Figure 3. Top: correctly recovered symmetry axes. Bottom: representative failures.}
+    \end{center}
+
+  \end{block}
+
+  \begin{exampleblock}{Conclusions}
+
+    \setlength{\itemsep}{0pt}
+    \setlength{\parsep}{0pt}
+    \setlength{\parskip}{0pt}
+    \begin{itemize}
+      \item On best-of-15 comparison, delegated pointing \textbf{matches/exceeds} direct for \textbf{axial} symmetry.
+      \item For \textbf{planar} symmetry delegated pointing collapses regardless of the configuration.
+      \item Even zero-shot and without seeing the mesh, Molmo2's 2D point selections carry enough 3D-symmetry signal for both axial and planar objects.
+      \item VLM scaffolding needs are \textbf{structure-dependent}, as axial symmetry tolerates delegating point placement to the model, whereas planar symmetry does not.
+    \end{itemize}
+
+  \end{exampleblock}
+
+  \begin{block}{References}
+    \vspace{-0.2ex}
+    {\fontsize{22}{25}\selectfont
+    \setlength{\itemsep}{1pt}
+    \setlength{\parsep}{0pt}
+    \setlength{\parskip}{0pt}
+    \begin{thebibliography}{8}
+      \bibitem{aguirre2026enhanced} I. Aguirre and I. Sipiran. Enhanced back-projection of vision features for 3D symmetry detection. WACV, 2026.
+      \bibitem{chang2015shapenet} A. X. Chang et al. ShapeNet: an information-rich 3D model repository. arXiv:1512.03012, 2015.
+      \bibitem{clark2026molmo2} C. Clark et al. Molmo2: open weights and data for VLMs with video understanding and grounding. CVPR, 2026.
+      \bibitem{gong2025zerokey} B. Gong et al. ZeroKey: point-level reasoning and zero-shot 3D keypoint detection from LLMs. ICCV, 2025.
+      \bibitem{gonzalez2010measurement} \'A. Gonz\'alez. Measurement of areas on a sphere using Fibonacci and lat.-long. lattices. Math. Geosciences, 2010.
+      \bibitem{kazhdan2002reflective} M. Kazhdan et al. A reflective symmetry descriptor. ECCV, 2002.
+      \bibitem{shi2020symmetrynet} Y. Shi et al. SymmetryNet: reflectional/rotational symmetry from single-view RGB-D. ACM TOG, 2020.
+      \bibitem{sipiran2014approximate} I. Sipiran, R. Gregor, and T. Schreck. Approximate symmetry detection in partial 3D meshes. CGF, 2014.
+    \end{thebibliography}}
+  \end{block}
+
+\end{column}
+
+\separatorcolumn
+\end{columns}
+\end{frame}
+
+\end{document}

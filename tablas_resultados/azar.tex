@@ -6,17 +6,17 @@
 \caption{Línea base aleatoria en eje y plano.}
 \label{tab:res_azar}
 \begin{lrbox}{\tablebox}
-\begin{tabular}{lrrr}
+\begin{tabular}{lrr}
 \toprule
-Métrica & \begin{tabular}[b]{@{}c@{}}Eje \\ (forma cerrada)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Eje \\ (simulación)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Plano \\ (simulación)\end{tabular} \\
+Métrica & Eje & Plano \\
 \midrule
-Error angular medio ($^\circ$) & 57.3 & 57.3 & 54.6 \\
-Error angular mediano ($^\circ$) & 60.0 & 60.0 & 56.0 \\
-AUC$_{45^\circ}$ & 0.100 & 0.100 & 0.118 \\
-P@5$^\circ$ & 0.004 & 0.004 & 0.004 \\
-P@10$^\circ$ & 0.015 & 0.015 & 0.018 \\
-P@15$^\circ$ & 0.034 & 0.034 & 0.040 \\
-$F1_{\mathrm{ref}}$ voraz & -- & -- & 0.009 \\
+Error angular medio ($^\circ$) & 57.3 & 54.6 \\
+Error angular mediano ($^\circ$) & 60.0 & 56.0 \\
+AUC$_{45^\circ}$ & 0.100 & 0.118 \\
+P@5$^\circ$ & 0.004 & 0.004 \\
+P@10$^\circ$ & 0.015 & 0.018 \\
+P@15$^\circ$ & 0.034 & 0.040 \\
+$F1$ voraz & -- & 0.009 \\
 \bottomrule
 \end{tabular}
 \end{lrbox}
@@ -25,6 +25,6 @@ $F1_{\mathrm{ref}}$ voraz & -- & -- & 0.009 \\
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: Predictor que elige la dirección del eje o la normal del plano uniformemente en la esfera, sin mirar las imágenes, evaluado con las mismas funciones de \texttt{evaluate.py} sobre los 850 objetos de cada tipo (cobertura 100\%). La simulación promedia las repeticiones del módulo \texttt{RandomBaseline}. En plano, el error se mide contra el plano de referencia más cercano, por eso es menor que en eje.
+Nota: Predictor de la dirección del eje o la normal del plano uniforme en la esfera, sin mirar las imágenes.
 \end{minipage}
 \end{table}

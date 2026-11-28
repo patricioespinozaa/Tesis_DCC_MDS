@@ -12,7 +12,7 @@
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrrrr}
 \toprule
-Vistas & Modelo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1_{\mathrm{ref}}$ \\ húngaro\end{tabular} & SDE$_{\mathrm{ref}}$ \\
+Vistas & Modelo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Mediana \\ ($^\circ$)\end{tabular} & P@10$^\circ$ & \begin{tabular}[b]{@{}c@{}}$F1$ \\ voraz\end{tabular} & \begin{tabular}[b]{@{}c@{}}$F1$ \\ húngaro\end{tabular} & SDE \\
 \midrule
 \multirow{4}{*}{6} & Molmo2-8B & \textbf{850} & 0.831 & \textbf{2.8} & 0.867 & 0.625 & 0.680 & 0.0014 \\
  & MolmoPoint-8B (frase) & 814 & 0.685 & 7.9 & 0.561 & 0.384 & 0.417 & 0.0038 \\
@@ -37,6 +37,6 @@ Vistas & Modelo & Objetos & AUC$_{45^\circ}$ & \begin{tabular}[b]{@{}c@{}}Median
 \vspace{1.5ex}
 \begin{minipage}{\wd\tablebox}
 \footnotesize
-Nota: La normal se elige con $S_{\mathrm{dat}}$ y se predice un plano por objeto. Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción. $F1_{\mathrm{ref}}$ y SDE$_{\mathrm{ref}}$ usan solo los objetos con predicción. Negrita: mejor valor de la columna.
+Nota: Las métricas angulares usan los 850 objetos e imputan $90^\circ$ a los objetos sin predicción.
 \end{minipage}
 \end{table}

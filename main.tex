@@ -36,9 +36,11 @@ múltiples vistas}
 
 %\cotutela{Nombre Institución} % incluir en caso de cotutela
 
-\comision{Nombre Completo Uno,Nombre Completo Dos,Nombre Completo Tres}
+\comision{POR DEFINIR}
 
-%\auspicio{Nombre Institución} % incluir en caso de recibir financiamiento
+% La clase escribe "Este trabajo ha sido parcialmente financiado por " antes del argumento;
+% \unskip quita ese espacio para que quede "por:" y el proyecto en la línea siguiente.
+\auspicio{\unskip:\\ ANID FONDECYT grant 1251263}
 
 % tiene que ser el año en que se da el examen de título/grado (defensa)
 %\anho{2021} % incluir solo para reemplazar el año actual
@@ -93,6 +95,35 @@ múltiples vistas}
 \newcommand{\rev}[1]{\textcolor{revcolor}{#1}}
 \newcommand{\verificar}[1]{\textcolor{red}{\textbf{[VERIFICAR: #1]}}}
 
+% Enlaces a las preguntas de investigación e hipótesis de la Introducción (intro.tex):
+% \refPI{2} escribe "PI2" y \refH{1} escribe "H1", sin texto adicional.
+\newcommand{\refPI}[1]{\hyperref[pi:#1]{PI#1}}
+\newcommand{\refH}[1]{\hyperref[hip:#1]{H#1}}
+
+% Página de resumen con el formato del DCC: cuadro arriba a la derecha con los datos de la
+% tesis, luego el encabezado "Resumen" centrado y el texto (reemplaza el encabezado
+% "Resumen" de umemoria.cls).
+\renewenvironment{resumen}{%
+  \clearpage\thispagestyle{plain}%
+  \null\vspace{-2\baselineskip}%
+  \begin{flushright}
+  \begin{minipage}{0.56\textwidth}
+    \setlength{\parindent}{0pt}\hyphenpenalty=10000\exhyphenpenalty=10000\sloppy
+    RESUMEN DE LA TESIS PARA OPTAR AL TÍTULO DE INGENIERO CIVIL EN COMPUTACIÓN
+    Y MAGÍSTER EN CIENCIA DE DATOS\\
+    POR: PATRICIO BASTIÁN ESPINOZA ACUÑA\\
+    FECHA: 2026\\
+    PROF. GUÍA: IVÁN ANSELMO SIPIRÁN MENDOZA
+  \end{minipage}
+  \end{flushright}
+  \vspace{0.5\baselineskip}
+  \begin{center}
+    {\bfseries DETECCIÓN DE SIMETRÍAS EN OBJETOS TRIDIMENSIONALES MEDIANTE
+    MODELOS DE LENGUAJE-VISIÓN MULTIMODALES A PARTIR DE MÚLTIPLES VISTAS\par}
+  \end{center}
+  \vspace{0.3\baselineskip}%
+}{\vfill\null}
+
 \usepackage{lipsum}
 
 % Numera también las \subsubsection (p. ej. 3.3.1), para que \ref a ese nivel muestre su propio número
@@ -102,7 +133,7 @@ múltiples vistas}
 
 % babel-spanish activa " < > como atajos tipograficos (comillas/guillemets).
 % Esta tesis usa esos caracteres literalmente (p.ej. <points coords="...">
-% en los prompts de anexoA.tex y cap3.tex), asi que se desactivan globalmente.
+% en los prompts de anexos/ y cap3.tex), asi que se desactivan globalmente.
 \shorthandoff{"<>}
 
 \frontmatter
@@ -113,10 +144,31 @@ múltiples vistas}
 
 \begin{resumen}
 
-Notas: Es una descripción breve del trabajo que recoge información de la 
-justificación, los objetivos, el método y los hallazgos.
+La detección de simetrías en objetos tridimensionales es útil para reconstruir
+objetos incompletos y analizar formas, pero los métodos existentes requieren la
+geometría del objeto o un modelo entrenado para la tarea. Los modelos de
+lenguaje y visión (VLM) con capacidad de \textit{pointing}, en cambio, pueden
+señalar puntos en imágenes sin entrenamiento adicional, y hasta ahora no se
+ha estudiado si esta capacidad permite inferir la simetría de un objeto.
 
+Esta tesis evalúa si un VLM con \textit{pointing}, principalmente Molmo2-8B,
+puede inferir el eje o el plano de simetría de un objeto a partir solo de vistas
+renderizadas. Para ello se propone un método que pide al modelo puntos sobre el
+elemento de simetría en varias vistas y los triangula en 3D sin usar la malla.
+El método se evaluó sobre 1.700 objetos de ShapeNet frente a referencias que no
+usan los puntos del modelo, variando la consulta y las condiciones de entrada, y
+se comparó con otros dos VLMs, y además con la retroproyección sobre la malla.
 
+En simetría axial, el método supera claramente al azar y a los predictores
+triviales, y su error proviene de los puntos marcados más que de la
+triangulación. En simetría planar, en cambio, los aciertos se explican por la
+pose canónica de los objetos y por la tendencia de los modelos a marcar el centro
+de la imagen, ya que al rotar los objetos el desempeño cae al nivel del azar.
+
+Estos resultados indican que los VLMs con \textit{pointing} capturan cierta
+información útil sobre la forma 3D de los objetos, y que mejora con modelos más
+especializados en señalar puntos, aunque los análisis y experimentos no permiten afirmar que reconozcan la
+simetría como tal.
 
 \end{resumen}
 
@@ -128,7 +180,7 @@ justificación, los objetivos, el método y los hallazgos.
 %\end{abstract}
 
 \begin{dedicatoria}
-Dedico este trabajo a mi compañera de vida Karmina por estar conmigo y apoyarme cuando más lo necesite, a mi padre y madre, Patricio y Silvia por su confianza en mi, y a mi gato Roku por las noches de compañia.
+Dedico este trabajo a mi compañera de vida Karmina por estar conmigo y apoyarme cuando más lo necesito, a mi padre y madre, Patricio y Silvia por su confianza en mí, a nuestro Haabu por sus locas caminatas y a nuestro Roku por las incontables noches de compañia.
 \end{dedicatoria}
 
 \begin{thanks}
@@ -142,6 +194,8 @@ Asimismo, agradecemos al Centro Nacional de Inteligencia Artificial (CENIA), fin
 \tableofcontents
 \listoftables % opcional
 \listoffigures % opcional
+
+\input{declaracion_ia.tex}
 
 \mainmatter
 
@@ -166,6 +220,6 @@ Asimismo, agradecemos al Centro Nacional de Inteligencia Artificial (CENIA), fin
 
 % opcional ...
 \begin{appendices}
-\input{anexoA.tex}
+\input{anexos/anexos}   % A: metodología, B: tablas completas, C: prompts
 \end{appendices}
 \end{document}

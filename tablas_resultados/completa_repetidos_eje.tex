@@ -1,0 +1,53 @@
+% Generado por utils/generar_tablas_resultados_cap4.py. No editar a mano.
+% Fuentes:
+%   resultados_finales/diagnosticos/repetidos_resumen.csv
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+\begin{longtable}{lrrrrrr}
+\caption{Puntos repetidos entre vistas en simetría axial, todas las configuraciones.}\label{tab:res_completa_repetidos_eje}\\
+\toprule
+\multirow{2}{*}{Configuración} & \multicolumn{3}{c}{Pares de vistas idénticas} & \multicolumn{3}{c}{Mayor grupo de vistas idénticas} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & 6 vistas & 14 vistas & 26 vistas & 6 vistas & 14 vistas & 26 vistas \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\multirow{2}{*}{Configuración} & \multicolumn{3}{c}{Pares de vistas idénticas} & \multicolumn{3}{c}{Mayor grupo de vistas idénticas} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & 6 vistas & 14 vistas & 26 vistas & 6 vistas & 14 vistas & 26 vistas \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{7}{r}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{v00} & 0.144 & 0.237 & 0.264 & 0.318 & 0.353 & 0.353 \\
+\texttt{v01} & 0.082 & 0.189 & 0.355 & 0.262 & 0.319 & 0.469 \\
+\texttt{v02} & 0.049 & 0.121 & 0.252 & 0.225 & 0.235 & 0.357 \\
+\texttt{v03} & 0.077 & 0.184 & 0.387 & 0.253 & 0.305 & 0.487 \\
+\texttt{v04}$^{\dagger}$ & 0.046 & 0.084 & 0.160 & 0.222 & 0.186 & 0.241 \\
+\texttt{v05} & 0.230 & 0.413 & 0.585 & 0.411 & 0.522 & 0.663 \\
+\texttt{v00\_1} & 0.378 & 0.578 & 0.681 & 0.544 & 0.670 & 0.743 \\
+\texttt{v01\_1} & 0.085 & 0.219 & 0.365 & 0.267 & 0.345 & 0.474 \\
+\texttt{v02\_1} & 0.214 & 0.401 & 0.595 & 0.397 & 0.500 & 0.654 \\
+\texttt{v03\_1} & 0.070 & 0.206 & 0.419 & 0.249 & 0.330 & 0.515 \\
+\texttt{v04\_1} & 0.089 & 0.149 & 0.213 & 0.263 & 0.250 & 0.295 \\
+\texttt{v05\_1} & 0.408 & 0.640 & 0.833 & 0.571 & 0.726 & 0.870 \\
+\texttt{v06} & 0.077 & 0.131 & 0.183 & 0.250 & 0.234 & 0.263 \\
+\texttt{v07} & 0.370 & 0.512 & 0.684 & 0.523 & 0.593 & 0.727 \\
+\texttt{v08} & 0.035 & 0.080 & 0.156 & 0.205 & 0.175 & 0.242 \\
+\midrule
+Flujo~B (\texttt{v04}) & 0.033 & 0.088 & 0.187 & 0.207 & 0.188 & 0.267 \\
+Flujo~C (\texttt{v05\_1}) & 0.136 & 0.330 & 0.578 & 0.326 & 0.439 & 0.651 \\
+Una vista (\texttt{v04}) & 0.003 & 0.003 & 0.003 & 0.172 & 0.084 & 0.055 \\
+Qwen3-VL-8B & 0.019 & 0.024 & 0.024 & 0.205 & 0.143 & 0.121 \\
+MolmoPoint-8B & 0.001 & 0.003 & 0.003 & 0.170 & 0.081 & 0.053 \\
+\end{longtable}
+\vspace{-1ex}
+{\footnotesize Nota: Dos vistas son idénticas si reciben exactamente las mismas coordenadas. Pares: fracción de los pares de vistas de un objeto que son idénticas. Mayor grupo: fracción de las vistas del objeto en el mayor grupo de vistas idénticas, media sobre objetos (sin repeticiones vale $1/n_v$). Filas de \textit{prompts}: Molmo2 (224~px, iluminación \textit{flat}, envío multiimagen y Flujo~A). $^{\dagger}$: \textit{prompt} de referencia. Una vista, Qwen3-VL-8B y MolmoPoint-8B: una imagen por llamada.\par}
+\endgroup

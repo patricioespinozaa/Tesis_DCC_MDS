@@ -1,0 +1,125 @@
+% ====================================================================
+%  Anexo C: prompts (descripción, índice y texto completo)
+% ====================================================================
+
+% ============================================================
+%  Anexo final: prompts (al final porque es documentación de consulta)
+% ============================================================
+\chapter{Prompts}
+\label{app:prompts}
+
+
+
+
+\section{Descripción de los \textit{prompts}}
+\label{app:prompts_descripcion}
+
+Este anexo documenta todos los \textit{prompts} usados en las corridas a escala
+completa, es decir, los de los Flujos A, B y C con Molmo2-8B y sus adaptaciones a
+Qwen3-VL-8B y MolmoPoint-8B.
+
+Se organiza en dos tablas y el texto completo de cada \textit{prompt}:
+
+\begin{itemize}
+  \item La Tabla~\ref{tab:prompt-variants} describe qué pide cada \textit{prompt}
+        y, en las rondas posteriores, por qué se diseñó.
+  \item La Tabla~\ref{tab:prompts_indice} indica en qué sección está el texto
+        completo de cada uno.
+\end{itemize}
+
+Cada \textit{prompt} tiene dos versiones posibles. La versión de múltiples vistas
+(\textit{multi}) se usa cuando las $n_v$ vistas se envían en una sola consulta, y
+es la que se documenta para los \textit{prompts} de Molmo2. La versión de vista
+única (\textit{single}) se usa cuando cada vista se envía por separado, y se
+documenta solo para \texttt{axis\_v04} y \texttt{plane\_v02}, los únicos de
+Molmo2 que se usaron también de esa forma, y para Qwen3-VL-8B y MolmoPoint-8B,
+que solo se evaluaron así.
+
+En la Tabla~\ref{tab:prompt-variants}, la columna Ronda indica cuándo se
+introdujo cada \textit{prompt}. La ronda 0 corresponde a los \textit{prompts}
+originales, y la ronda 1, a sus versiones \texttt{\_1}, que agregan a cada
+original las reglas de los mejores \textit{prompts} de la ronda 0. Los de la
+ronda 2 se diseñaron a partir del ranking de las rondas 0 y 1, y los de la ronda
+3, contra el colapso de los puntos al centro de la imagen. Las filas VLM son
+adaptaciones a Qwen3-VL y MolmoPoint, que conservan el texto de Molmo2 y solo
+cambian el formato de salida, salvo las versiones de una frase.
+
+Los \textit{prompts} bilaterales piden un par de puntos a ambos lados del
+elemento de simetría, por lo que no son totalmentecompatibles con la triangulación sin
+malla implementada. Solo podrían usarse retroproyectando sobre la malla el punto medio de
+cada par.
+
+
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=normalsize}
+% Líneas grises finas entre filas y bandas grises por tipo de simetría (estilo de la Tabla A.4)
+\newcommand{\filasep}{\arrayrulecolor{gray!40}\specialrule{0.3pt}{0pt}{0pt}\arrayrulecolor{black}}
+\newcommand{\seccion}[1]{\rowcolor{gray!15}\multicolumn{5}{@{}l}{\rule{0pt}{2.6ex}\textbf{#1}} \\ \specialrule{0.4pt}{0pt}{0pt}}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\centering\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}@{}}
+\caption{Variantes de \textit{prompt} por tipo de simetría.}\label{tab:prompt-variants}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Qué busca} & \textbf{Puntos} \newline \textbf{recaen} & \textbf{Compatible} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\tablename~\thetable{} (continuación)}\\
+\toprule
+\textbf{Variante} & \textbf{Ronda} & \textbf{Qué busca} & \textbf{Puntos} \newline \textbf{recaen} & \textbf{Compatible} \\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{5}{r@{}}{\textit{Continúa en la página siguiente}}\\
+\endfoot
+\bottomrule
+\addlinespace[1ex]
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize Nota: Compatible: los dos puntos de cada vista caen sobre el eje o la traza del plano, como supone la triangulación sin malla.}\\
+\endlastfoot
+\seccion{Simetría axial}
+\texttt{axis\_v00} & 0 & Extremos de la proyección del eje & sobre el eje & sí \\ \filasep
+\texttt{axis\_v01} & 0 & Pares bilaterales simétricos & a ambos lados & no \\ \filasep
+\texttt{axis\_v02} & 0 & Bordes izquierdo y derecho de la silueta en su corte más ancho & a ambos lados & no \\ \filasep
+\texttt{axis\_v03} & 0 & Pares de características estructurales (asas, agujeros, salientes) & a ambos lados & no \\ \filasep
+\texttt{axis\_v04} & 0 & Polos del eje, donde el eje sale del objeto & sobre el eje & sí \\ \filasep
+\texttt{axis\_v05} & 0 & Línea central, un punto en la mitad superior y otro en la inferior & sobre el eje & sí \\ \filasep
+\texttt{axis\_v00\_1} & 1 & \texttt{v00} con división superior e inferior forzada, definición de línea central y prohibición de bordes de silueta & sobre el eje & sí \\ \filasep
+\texttt{axis\_v01\_1} & 1 & \texttt{v01} con verificación de que el punto medio cae en la línea central y alturas distintas entre vistas & a ambos lados & no \\ \filasep
+\texttt{axis\_v02\_1} & 1 & Rediseño de \texttt{v02}: centro de la línea central en el corte más ancho y cerca de un polo & sobre el eje & sí \\ \filasep
+\texttt{axis\_v03\_1} & 1 & \texttt{v03} con verificación del punto medio y respaldo en el corte más ancho & a ambos lados & no \\ \filasep
+\texttt{axis\_v04\_1} & 1 & \texttt{v04} con verificación del centro horizontal y respaldo para superficies planas & sobre el eje & sí \\ \filasep
+\texttt{axis\_v05\_1} & 1 & \texttt{v05} con un paso previo de identificación global del eje y chequeo de consistencia entre vistas & sobre el eje & sí \\ \filasep
+\texttt{axis\_v06} & 2 & Polos de \texttt{v04\_1} con una regla de centro de curvatura para tapas redondeadas, que no tienen un punto de salida del eje bien definido & sobre el eje & sí \\ \filasep
+\texttt{axis\_v07} & 2 & Corte más angosto (cuello o cintura), como contraste controlado que invierte el ancla ``más ancha'' de \texttt{v02} & sobre el eje & sí \\ \filasep
+\texttt{axis\_v08} & 3 & Polos con un paso de geometría global, un paso por vista y una verificación contra el colapso a $x\approx 500$, en respuesta a ese diagnóstico (Sección~\ref{subsec:res-centro}) & sobre el eje & sí \\ \filasep
+\texttt{axis\_v04\_qwen3vl} & VLM & Texto de \texttt{v04} con salida JSON \texttt{point\_2d} en escala 0--1000 & sobre el eje & sí \\ \filasep
+\texttt{axis\_v04\_molmopoint} & VLM & Una frase de contexto y una consulta por polo (superior e inferior), porque MolmoPoint tiende a responder con texto ante instrucciones largas & sobre el eje & sí \\ \filasep
+\texttt{axis\_v04\_molmopoint\allowbreak\_completo} & VLM & Texto completo de \texttt{v04} y una consulta por polo & sobre el eje & sí \\
+\specialrule{0.8pt}{0pt}{0pt}
+\seccion{Simetría planar}
+\texttt{plane\_v00} & 0 & Traza del plano, un punto arriba y otro abajo & sobre el plano & sí \\ \filasep
+\texttt{plane\_v01} & 0 & Pares bilaterales respecto al plano & a ambos lados & no \\ \filasep
+\texttt{plane\_v02} & 0 & Costura o espina visible entre las dos mitades, arriba y abajo & sobre el plano & sí \\ \filasep
+\texttt{plane\_v03} & 0 & Pares de elementos estructurales (patas, ruedas, brazos) & a ambos lados & no \\ \filasep
+\texttt{plane\_v04} & 0 & Centro horizontal del ancho del objeto cerca de arriba y cerca de abajo & sobre el plano & sí \\ \filasep
+\texttt{plane\_v05} & 0 & Los dos puntos más distantes de la traza visible & sobre el plano & sí \\ \filasep
+\texttt{plane\_v00\_1} & 1 & \texttt{v00} con división superior e inferior explícita y guía de centro horizontal & sobre el plano & sí \\ \filasep
+\texttt{plane\_v01\_1} & 1 & \texttt{v01} con alturas distintas entre vistas y verificación del punto medio & a ambos lados & no \\ \filasep
+\texttt{plane\_v02\_1} & 1 & \texttt{v02} con paso global, consistencia de la costura entre vistas y arriba y abajo forzados & sobre el plano & sí \\ \filasep
+\texttt{plane\_v03\_1} & 1 & \texttt{v03} con verificación del punto medio y respaldo en el corte más ancho & a ambos lados & no \\ \filasep
+\texttt{plane\_v04\_1} & 1 & \texttt{v04} con paso global, fórmula $X_{\text{medio}}=(X_{\text{izq}}+X_{\text{der}})/2$ y consistencia entre vistas & sobre el plano & sí \\ \filasep
+\texttt{plane\_v05\_1} & 1 & \texttt{v05} reformulado para maximizar la distancia vertical, con guía de centro horizontal & sobre el plano & sí \\ \filasep
+\texttt{plane\_v06} & 2 & Costura de \texttt{v02} con restricción de no bilateralidad, para evitar que el modelo devuelva pares bilaterales, y respaldo tipo \texttt{v04} & sobre el plano & sí \\ \filasep
+\texttt{plane\_v07} & 2 & Punto medio de \texttt{v04\_1} anclado a la orientación del plano, para no suponer que el plano se ve vertical en la imagen & sobre el plano & sí \\ \filasep
+\texttt{plane\_v08} & 3 & Costura con la verificación contra el colapso análoga a \texttt{axis\_v08} & sobre el plano & sí \\ \filasep
+\texttt{plane\_v02\_qwen3vl} & VLM & Texto de \texttt{v02} con salida JSON \texttt{point\_2d} & sobre el plano & sí \\ \filasep
+\texttt{plane\_v02\_molmopoint} & VLM & Texto completo de \texttt{v02} y una consulta por extremo de la costura & sobre el plano & sí \\ \filasep
+\texttt{plane\_v02\_molmopoint\allowbreak\_frase} & VLM & Una frase de contexto y una consulta por extremo de la costura, como \texttt{axis\_v04\_molmopoint} & sobre el plano & sí \\
+\end{longtable}
+\endgroup
+
+\input{anexos/C1_prompts_indice}       % generado por utils/generar_anexo_prompts.py
+\input{anexos/C2_prompts_originales}   % v00-v05 y v00_1-v05_1, escritos a mano
+\input{anexos/C3_prompts_posteriores}  % generado por utils/generar_anexo_prompts.py

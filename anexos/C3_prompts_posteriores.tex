@@ -1,0 +1,697 @@
+% Generado por utils/generar_anexo_prompts.py desde los archivos de prompts. No editar a mano.
+
+\section{Simetría axial: rondas posteriores del Flujo A (v06 a v08)}
+\label{app:prompts_axis_posteriores}
+
+\promptsec{\texttt{axis\_v06} — Polos con centro de curvatura}
+
+\textit{Estrategia}: pide los polos del eje como \texttt{v04\_1} y agrega una regla para las tapas redondeadas, que no tienen un punto de salida del eje bien definido, ubicando el polo en el centro de curvatura de la tapa.
+
+% Fuente: MolmoPointing/prompts/axis/v06_multi.txt
+\begin{tcolorbox}[promptbox={axis\_v06 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+The object has ONE dominant axis of rotational symmetry.
+
+\smallskip
+For each image, identify the TOP and BOTTOM poles of the global rotation axis — the points where the axis exits the object's surface at the very top and very bottom.
+
+\smallskip
+For each image: \\
+1. Locate where the global axis exits at the top and bottom of the object. \\
+2. Return: \\
+   - obj\_id 1: the TOP pole (topmost point on the axis, at the horizontal center of the topmost surface), \\
+   - obj\_id 2: the BOTTOM pole (bottommost point on the axis, at the horizontal center of the bottommost surface).
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST be ON the rotation axis — at the horizontal center of the object at that height, NOT on the lateral silhouette. \\
+- Use the SAME global axis consistently across all views. \\
+- obj\_id 1 MUST be above obj\_id 2 in each image. \\
+- For flat surfaces (e.g., flat-topped objects), place the pole at the geometric center of the top or bottom face. \\
+- For ROUNDED or CURVED tops/bottoms (no single flat face — e.g. a dome, a sphere cap, a rounded knob), place the pole at the center of curvature of that rounded region: the point equidistant from the left and right silhouette edges at that region's topmost/bottommost extent. \\
+- Infer the global axis from ALL views jointly before answering. \\
+- Verify consistency: the TOP pole should correspond to the same geometric point on the object across all views, whether the surface there is flat or curved. \\
+- Do NOT place points on the lateral silhouette edges.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; 3 1 Xtop Ytop 2 Xbottom Ybottom"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y \\
+- obj\_id 1 = TOP pole of the rotation axis \\
+- obj\_id 2 = BOTTOM pole of the rotation axis
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{axis\_v07} — Corte más angosto}
+
+\textit{Estrategia}: pide un punto de la línea central en el corte más angosto del objeto (cuello o cintura) y otro cerca del extremo superior o inferior. Es un contraste controlado que invierte el ancla del corte más ancho de \texttt{v02}.
+
+% Fuente: MolmoPointing/prompts/axis/v07_multi.txt
+\begin{tcolorbox}[promptbox={axis\_v07 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+The object has ONE dominant axis of rotational symmetry.
+
+\smallskip
+For each image, identify the NARROWEST visible cross-section of the object — the "neck" or "waist" where the object's width, measured perpendicular to the axis, is smallest — using the object's global 3D geometry (inferred jointly from all views), not just what looks narrow in a single view.
+
+\smallskip
+For each image: \\
+1. Locate the height of the global narrowest cross-section (the neck/waist) as it appears in THIS view, plus the TOP or BOTTOM of the object (whichever gives greater vertical separation). \\
+2. Return: \\
+   - obj\_id 1: a point on the axis centerline at the neck/waist height, \\
+   - obj\_id 2: a point on the axis centerline at the TOP or BOTTOM (whichever is farther from obj\_id 1).
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST be on the axis centerline (horizontal center of the object at that height), NOT on the lateral silhouette. \\
+- The neck/waist is a FIXED physical feature of the object — use the SAME neck/waist height consistently across all views, not whatever looks narrowest from each individual angle. \\
+- If the object has no clear neck/waist (e.g. a uniform cylinder or a sphere), use the midpoint of the object's visible vertical extent instead for obj\_id 1, consistently across views. \\
+- Infer the global axis and the global neck/waist location from ALL views jointly before answering. \\
+- obj\_id 1 and obj\_id 2 MUST be at different heights in each image. \\
+- Do NOT place points on the silhouette boundary.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 Xneck Yneck 2 Xend Yend; 2 1 Xneck Yneck 2 Xend Yend; 3 1 Xneck Yneck 2 Xend Yend"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y \\
+- obj\_id 1 = point on the axis centerline at the neck/waist (narrowest cross-section) \\
+- obj\_id 2 = point on the axis centerline at the farther of the TOP/BOTTOM
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{axis\_v08} — Polos con verificación contra el colapso}
+
+\textit{Estrategia}: pide los polos con un paso de geometría global y un paso por vista, y agrega una verificación que evita que los puntos colapsen en la columna central de la imagen ($x\approx 500$).
+
+% Fuente: MolmoPointing/prompts/axis/v08_multi.txt
+\begin{tcolorbox}[promptbox={axis\_v08 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object rendered from different camera angles. The object has ONE dominant rotational symmetry axis passing through its interior.
+
+\smallskip
+STEP 1: Understand the axis geometry from ALL views together: \\
+The rotation axis exits the object surface at exactly two points: the two "poles". These poles are fixed 3D points on the object. In each image they appear at DIFFERENT pixel positions depending on the camera angle. They are NOT always at the center of the image.
+
+\smallskip
+STEP 2: For each image independently: \\
+a) Look at how the object is oriented in THIS specific image. The object may appear tilted or rotated. \\
+b) Find the two surface points where the rotation axis exits the object. To locate them: identify the tip of the object's rotational end-caps (top and bottom of a cylinder, apex of a cone, etc.). These are the points of maximum rotational convergence, where all the rotational symmetry lines of the surface meet. \\
+c) Place the two points as far apart as possible on the visible surface. Both must be ON the object, never on the background.
+
+\smallskip
+CRITICAL RULES: \\
+- The axis projected into the image is a LINE, not necessarily vertical. It can be diagonal or even nearly horizontal depending on camera angle. \\
+- obj\_id 1 and obj\_id 2 must be the SAME two geometric poles across all images. Their pixel positions will differ per image, this is expected and correct. \\
+- Do NOT default to the middle of the image. The poles will rarely be centered horizontally unless the camera faces the object directly front-on. \\
+- If a pole is not visible (hidden by the object body), place it at the nearest visible point on the axis projection (the surface point closest to where the axis would exit). \\
+- Both points must lie on the object surface, not on the background.
+
+\smallskip
+SELF-CHECK before outputting: In each image, draw an imaginary line through your two points. Does that line roughly align with the object's axis of rotational symmetry as seen from that camera angle? If both points are at X\ensuremath{\approx}500, reconsider, the camera is likely not directly facing the axis.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; 3 1 X1 Y1 2 X2 Y2"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\section{Simetría planar: rondas posteriores del Flujo A (v06 a v08)}
+\label{app:prompts_plane_posteriores}
+
+\promptsec{\texttt{plane\_v06} — Costura sin pares bilaterales}
+
+\textit{Estrategia}: pide la costura de \texttt{v02} con una restricción que impide devolver pares bilaterales, y usa el centro horizontal del objeto, como \texttt{v04}, cuando la costura no es visible.
+
+% Fuente: MolmoPointing/prompts/plane/v06_multi.txt
+\begin{tcolorbox}[promptbox={plane\_v06 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+The object has ONE dominant plane of reflective symmetry.
+
+\smallskip
+Step 1: Identify the global symmetry plane orientation from ALL views together. \\
+Step 2: For each image, locate the global plane's surface trace (the visible seam/spine) and mark one point near the TOP and one near the BOTTOM.
+
+\smallskip
+For each image: \\
+1. Project the global symmetry plane's trace into that view. \\
+2. Return: \\
+   - obj\_id 1: a point on the trace near the TOP (upper half of visible object), \\
+   - obj\_id 2: a point on the trace near the BOTTOM (lower half of visible object).
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry plane's visible surface trace. \\
+- Do NOT place points on the lateral sides, and do NOT use any left/right feature pair — only the single central seam itself counts. \\
+- Use the SAME global symmetry plane consistently across all views. \\
+- The seam position should be consistent: it should appear at approximately the same relative position on the object across all views where it is visible. \\
+- Maximize vertical distance between the two points in each image. \\
+- Both points MUST lie on the visible object surface. \\
+- FALLBACK: if no visible seam/spine exists at a given height in a given view (e.g. a smooth, featureless region), use the horizontal midpoint between the left and right silhouette edges at that height instead — still consistent with the global plane inferred in Step 1. \\
+- Infer the global plane from ALL views jointly before answering.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; 3 1 Xtop Ytop 2 Xbottom Ybottom"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y \\
+- obj\_id 1 = TOP point on the symmetry plane surface trace \\
+- obj\_id 2 = BOTTOM point on the symmetry plane surface trace
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{plane\_v07} — Punto medio anclado al plano}
+
+\textit{Estrategia}: pide los puntos medios de \texttt{v04\_1}, pero anclados a la orientación del plano y no a la vertical de la imagen, para no suponer que el plano se ve vertical.
+
+% Fuente: MolmoPointing/prompts/plane/v07_multi.txt
+\begin{tcolorbox}[promptbox={plane\_v07 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+The object has ONE dominant plane of reflective symmetry.
+
+\smallskip
+Step 1: Identify the global symmetry plane orientation from ALL views jointly (it is not necessarily aligned with any single image's vertical axis). \\
+Step 2: For each image, using THAT global orientation, compute the horizontal midpoint of the object's left-right extent at two different heights: one near the TOP and one near the BOTTOM.
+
+\smallskip
+These midpoints lie on the symmetry plane's projected trace.
+
+\smallskip
+For each image: \\
+1. Project the global symmetry plane's orientation into that view. \\
+2. Return: \\
+   - obj\_id 1: the midpoint of the left-right extent near the TOP, computed relative to the global plane's orientation, \\
+   - obj\_id 2: the midpoint of the left-right extent near the BOTTOM, computed the same way.
+
+\smallskip
+The horizontal midpoint at height Y = (X\_left\_edge + X\_right\_edge) / 2 at that height, where "left/right" is defined relative to the global symmetry plane's orientation, not necessarily the image's vertical axis.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie on the symmetry plane trace (the center of the object's bilateral extent at that height). \\
+- Use the SAME global symmetry plane consistently across all views. \\
+- obj\_id 1 MUST be in the upper half of the object's visible extent in each image; obj\_id 2 in the lower half. \\
+- Both points MUST lie on or within the visible object. \\
+- Do NOT place points on the silhouette edges — place them at the computed midpoint between the edges. \\
+- Do NOT collapse both points to the same height. \\
+- Infer the global plane from ALL views jointly before answering, and verify that the midpoints chosen in every image are consistent with that SAME global plane.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 Xtop Ytop 2 Xbottom Ybottom; 2 1 Xtop Ytop 2 Xbottom Ybottom; 3 1 Xtop Ytop 2 Xbottom Ybottom"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y \\
+- obj\_id 1 = TOP midpoint of the left-right extent (on the symmetry plane trace) \\
+- obj\_id 2 = BOTTOM midpoint of the left-right extent (on the symmetry plane trace)
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{plane\_v08} — Costura con verificación contra el colapso}
+
+\textit{Estrategia}: pide la costura con una verificación contra el colapso en la columna central análoga a la de \texttt{axis\_v08}.
+
+% Fuente: MolmoPointing/prompts/plane/v08_multi.txt
+\begin{tcolorbox}[promptbox={plane\_v08 — múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+You are given multiple views of the SAME 3D object rendered from different camera angles. The object can have multiple dominant planes of reflective symmetry dividing it into two mirror halves.
+
+\smallskip
+STEP 1: Understand the plane geometry from ALL views together: \\
+The symmetry plane intersects the object surface along a "seam" or "spine", a curve or line on the surface that lies exactly on the plane and divides the two mirror halves. This seam is a fixed 3D feature of the object. In each image the seam projects as a LINE at a DIFFERENT orientation and position depending on the camera angle.
+
+\smallskip
+STEP 2: For each image independently: \\
+a) Look at how the object is oriented in THIS specific image. The seam may appear as a diagonal, vertical, or even nearly horizontal line. \\
+b) Find two points on the visible seam that are as FAR APART as possible. Good candidates are: corners where the seam meets the object boundary, the topmost and bottommost visible points of the seam, or any two clearly identifiable surface landmarks that lie exactly on the symmetry plane. \\
+c) Both points must be ON the object surface and ON the seam, not on either mirror half, not on the background.
+
+\smallskip
+CRITICAL RULES: \\
+- The seam projected into the image is a LINE with orientation that changes per camera view. It is NOT always vertical. \\
+- obj\_id 1 and obj\_id 2 must correspond to the SAME two 3D surface points across all images. Their pixel positions will differ per image, this is correct. \\
+- Do NOT default to the middle of the image. The seam will rarely be centered horizontally unless the camera faces the symmetry plane directly. \\
+- Maximize the distance between the two points in each image to make the projected line as long as possible. \\
+- If the seam is not visible from a given camera angle (the camera looks directly along the plane), place the two points at the two surface locations closest to where the seam would emerge. \\
+- Both points must lie on the object, not on the background.
+
+\smallskip
+SELF-CHECK before outputting: In each image, draw an imaginary line through your two points. Does that line follow the visible seam dividing the two mirror halves of the object? If both points are at X\ensuremath{\approx}500, reconsider, the camera is likely not looking straight at the symmetry plane.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; 3 1 X1 Y1 2 X2 Y2"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\section{Flujos B y C}
+\label{app:prompts_flujos}
+
+\promptsec{Flujo B: descripción del objeto}
+Se envía con una vista del objeto (Sección~\ref{sec:seleccion_vista}). La respuesta se antepone al \textit{prompt} del Flujo~A con el encabezado de la segunda caja, generado por \texttt{augment\_prompt\_with\_description}.
+
+% Fuente: MolmoPointing/prompts/description/describe.txt
+\begin{tcolorbox}[promptbox={Flujo B — prompt de descripción}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+Describe briefly what object this is and its main geometric structure (overall shape, and any parts, limbs, or features relevant to its structure).
+
+\smallskip
+IMPORTANT RULES: \\
+- Output 1-3 sentences of plain description only. \\
+- Do NOT output any points, coordinates, or a \textless{}points ...\textgreater{} tag. \\
+- Do NOT mention symmetry, axes, or planes -{}- just describe the object itself.
+}
+\end{tcolorbox}
+
+% Fuente: molmo_multiview_runner.py::augment_prompt_with_description
+\begin{tcolorbox}[promptbox={Flujo B — encabezado antepuesto al prompt del Flujo A}]
+{\small\raggedright\sloppy
+Context: the object being shown is described as follows: \\
+"\textless{}descripción generada por el modelo\textgreater{}"
+
+\smallskip
+Use this context to inform where the structurally relevant points are.
+
+\smallskip
+\textless{}prompt del Flujo A\textgreater{}
+}
+\end{tcolorbox}
+
+\promptsec{Flujo C: descripción y ubicación, y prompt de pointing}
+La primera caja de cada tipo se envía con una vista del objeto y pide una descripción y una indicación verbal, sin coordenadas, de dónde pasa el eje o el plano. La otra es el \textit{prompt} de \textit{pointing}, generado por \texttt{build\_flow\_c\_prompts} con esas dos respuestas.
+
+% Fuente: MolmoPointing/prompts/description/describe_and_point_axis.txt
+\begin{tcolorbox}[promptbox={Flujo C (axis) — descripción y ubicación}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+This object may have one or more rotational symmetry axes. Focus on the single most visually dominant one for everything below.
+
+\smallskip
+First, briefly describe what this object is and its main geometric structure (1-2 sentences).
+
+\smallskip
+Then, briefly describe where the symmetry axis is located and how it runs through the object -{}- e.g. which visible part it passes through at the top, and which at the bottom (1-2 sentences). Use your own visual and geometric reasoning. Do NOT provide pixel coordinates.
+
+\smallskip
+Output format (in this exact order):
+
+\smallskip
+\textless{}1-2 sentence description\textgreater{} \\
+Axis location: \textless{}1-2 sentence description of where the axis runs\textgreater{}
+}
+\end{tcolorbox}
+
+% Fuente: molmo_multiview_runner.py::build_flow_c_prompts
+\begin{tcolorbox}[promptbox={Flujo C (axis) — pointing, múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+Context: the object being shown is described as follows: \\
+"\textless{}descripción generada por el modelo\textgreater{}"
+
+\smallskip
+A separate reference view of this SAME object was used to estimate where the symmetry axis is located: "\textless{}ubicación generada por el modelo\textgreater{}"
+
+\smallskip
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+Your task: for EACH image below, find TWO points that lie ON the object's symmetry axis, using the description and the axis location above as context. The symmetry axis is the SAME across all views -{}- keep it consistent.
+
+\smallskip
+IMPORTANT RULES: \\
+- Return EXACTLY 2 points -{}- not fewer, not more -{}- even if you are not fully confident; give your best two independent estimates. \\
+- The two points MUST be different from each other and as far apart as possible along the axis -{}- do NOT repeat the same (X, Y) coordinate for both. \\
+- Each point MUST be independently reasoned from the object's visible geometry -{}- do NOT output evenly-spaced or grid-like coordinates. \\
+- Do NOT force a point at the image center. \\
+- Number the two points 1 and 2 within each image -{}- these numbers do NOT need to refer to the same physical feature across different images, they just tell the two points of that image apart.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; 3 1 X1 Y1 2 X2 Y2"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+% Fuente: MolmoPointing/prompts/description/describe_and_point_plane.txt
+\begin{tcolorbox}[promptbox={Flujo C (plane) — descripción y ubicación}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+This object may have one or more planes of reflective symmetry. Focus on the single most visually dominant one for everything below.
+
+\smallskip
+First, briefly describe what this object is and its main geometric structure (1-2 sentences).
+
+\smallskip
+Then, briefly describe where the symmetry plane is located and how its trace runs across the object's visible surface -{}- e.g. which visible part it passes through at the top, and which at the bottom (1-2 sentences). Use your own visual and geometric reasoning. Do NOT provide pixel coordinates.
+
+\smallskip
+Output format (in this exact order):
+
+\smallskip
+\textless{}1-2 sentence description\textgreater{} \\
+Plane location: \textless{}1-2 sentence description of where the plane runs\textgreater{}
+}
+\end{tcolorbox}
+
+% Fuente: molmo_multiview_runner.py::build_flow_c_prompts
+\begin{tcolorbox}[promptbox={Flujo C (plane) — pointing, múltiples vistas (multi)}]
+{\small\raggedright\sloppy
+Context: the object being shown is described as follows: \\
+"\textless{}descripción generada por el modelo\textgreater{}"
+
+\smallskip
+A separate reference view of this SAME object was used to estimate where the symmetry plane is located: "\textless{}ubicación generada por el modelo\textgreater{}"
+
+\smallskip
+You are given multiple views of the SAME 3D object.
+
+\smallskip
+Your task: for EACH image below, find TWO points that lie ON the visible trace of the object's symmetry plane (the line/seam dividing it into two mirror halves), using the description and the plane location above as context. The symmetry plane is the SAME across all views -{}- keep it consistent.
+
+\smallskip
+IMPORTANT RULES: \\
+- Return EXACTLY 2 points -{}- not fewer, not more -{}- even if you are not fully confident; give your best two independent estimates. \\
+- The two points MUST be different from each other and as far apart as possible along the plane -{}- do NOT repeat the same (X, Y) coordinate for both. \\
+- Each point MUST be independently reasoned from the object's visible geometry -{}- do NOT output evenly-spaced or grid-like coordinates. \\
+- Do NOT force a point at the image center. \\
+- Number the two points 1 and 2 within each image -{}- these numbers do NOT need to refer to the same physical feature across different images, they just tell the two points of that image apart.
+
+\smallskip
+Output format (one entry per image, separated by semicolons):
+
+\smallskip
+\textless{}points coords="1 1 X1 Y1 2 X2 Y2; 2 1 X1 Y1 2 X2 Y2; 3 1 X1 Y1 2 X2 Y2"\textgreater{}
+
+\smallskip
+Where each entry is: image\_index obj\_id X Y
+
+\smallskip
+Return ONLY the \textless{}points ...\textgreater{} block.
+}
+\end{tcolorbox}
+
+\section{Adaptaciones a Qwen3-VL-8B}
+\label{app:prompts_qwen}
+
+\promptsec{\texttt{axis\_v04\_qwen3vl} — Adaptación de \texttt{axis\_v04}}
+
+\textit{Estrategia}: conserva el texto de \texttt{axis\_v04} y solo reemplaza el formato de salida por el JSON nativo de Qwen3-VL, con la clave \texttt{point\_2d} en escala $[0, 1000]$.
+
+% Fuente: QwenPointing/prompts/axis/v04_qwen3vl_single.txt
+\begin{tcolorbox}[promptbox={axis\_v04\_qwen3vl — vista única (single)}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant axis of rotational symmetry.
+
+\smallskip
+Your task is to identify the two poles of the rotation axis: the topmost and bottommost points of the object where the symmetry axis exits the surface.
+
+\smallskip
+Identify: \\
+- the TOP POLE: the topmost visible surface point of the object, where the axis exits at the TOP. \\
+- the BOTTOM POLE: the bottommost visible surface point of the object, where the axis exits at the BOTTOM.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry axis (at the center of the object's cross-section, not on the side silhouette). \\
+- The TOP POLE MUST have a smaller Y value than the BOTTOM POLE. \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral silhouette edges — they must be at the top and bottom centers. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Coordinates are relative to the image's own width/height, on a 0-1000 scale with (0, 0) at the top-left corner.
+
+\smallskip
+Output ONLY a JSON list with exactly two entries, in this exact format:
+
+\smallskip
+[ \\
+  \{"label": "top", "point\_2d": [x, y]\}, \\
+  \{"label": "bottom", "point\_2d": [x, y]\} \\
+]
+
+\smallskip
+Do not include any text before or after the JSON list.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{plane\_v02\_qwen3vl} — Adaptación de \texttt{plane\_v02}}
+
+\textit{Estrategia}: conserva el texto de \texttt{plane\_v02} y solo reemplaza el formato de salida por el JSON nativo de Qwen3-VL, con la clave \texttt{point\_2d} en escala $[0, 1000]$.
+
+% Fuente: QwenPointing/prompts/plane/v02_qwen3vl_single.txt
+\begin{tcolorbox}[promptbox={plane\_v02\_qwen3vl — vista única (single)}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant plane of reflective symmetry.
+
+\smallskip
+Your task is to identify two points that lie DIRECTLY ON the symmetry plane, where the plane intersects the object's visible surface. Look for the visible "seam" or "spine" that divides the two mirror halves.
+
+\smallskip
+Identify: \\
+- a point on the symmetry plane's surface trace near the TOP of the object. \\
+- a point on the symmetry plane's surface trace near the BOTTOM of the object.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry plane (on the visible dividing boundary between the two mirror halves). \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral sides — they must be on the central dividing seam. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Coordinates are relative to the image's own width/height, on a 0-1000 scale with (0, 0) at the top-left corner.
+
+\smallskip
+Output ONLY a JSON list with exactly two entries, in this exact format:
+
+\smallskip
+[ \\
+  \{"label": "top", "point\_2d": [x, y]\}, \\
+  \{"label": "bottom", "point\_2d": [x, y]\} \\
+]
+
+\smallskip
+Do not include any text before or after the JSON list.
+}
+\end{tcolorbox}
+
+\section{Adaptaciones a MolmoPoint-8B}
+\label{app:prompts_molmopoint}
+
+MolmoPoint recibe una consulta por punto: una para el punto superior (\textit{top}) y otra para el inferior (\textit{bottom}).
+
+\promptsec{\texttt{axis\_v04\_molmopoint} — Una frase}
+
+\textit{Estrategia}: usa una sola frase de contexto y una consulta por polo, superior (\textit{top}) e inferior (\textit{bottom}), porque MolmoPoint tiende a responder con texto ante instrucciones largas.
+
+% Fuente: MolmoPointPointing/prompts/axis/v04_molmopoint_single_top.txt
+\begin{tcolorbox}[promptbox={axis\_v04\_molmopoint — vista única, top}]
+{\small\raggedright\sloppy
+The object has one dominant rotational symmetry axis. Point to the top pole.
+}
+\end{tcolorbox}
+
+% Fuente: MolmoPointPointing/prompts/axis/v04_molmopoint_single_bottom.txt
+\begin{tcolorbox}[promptbox={axis\_v04\_molmopoint — vista única, bottom}]
+{\small\raggedright\sloppy
+The object has one dominant rotational symmetry axis. Point to the bottom pole.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{axis\_v04\_molmopoint\_completo} — Texto completo}
+
+\textit{Estrategia}: usa el texto completo de \texttt{axis\_v04} con una consulta por polo, en la que solo cambia la instrucción final.
+
+% Fuente: MolmoPointPointing/prompts/axis/v04_molmopoint_completo_single_top.txt
+\begin{tcolorbox}[promptbox={axis\_v04\_molmopoint\_completo — vista única, top}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant rotational symmetry axis.
+
+\smallskip
+Your task is to identify the two poles of the rotation axis: the topmost and bottommost points of the object where the symmetry axis exits the surface.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry axis (at the center of the object's cross-section, not on the side silhouette). \\
+- The top pole MUST be higher than the bottom pole. \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral silhouette edges — they must be at the top and bottom centers. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Point to the top pole.
+}
+\end{tcolorbox}
+
+% Fuente: MolmoPointPointing/prompts/axis/v04_molmopoint_completo_single_bottom.txt
+\begin{tcolorbox}[promptbox={axis\_v04\_molmopoint\_completo — vista única, bottom}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant rotational symmetry axis.
+
+\smallskip
+Your task is to identify the two poles of the rotation axis: the topmost and bottommost points of the object where the symmetry axis exits the surface.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry axis (at the center of the object's cross-section, not on the side silhouette). \\
+- The top pole MUST be higher than the bottom pole. \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral silhouette edges — they must be at the top and bottom centers. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Point to the bottom pole.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{plane\_v02\_molmopoint} — Texto completo}
+
+\textit{Estrategia}: usa el texto completo de \texttt{plane\_v02} con una consulta por extremo de la costura, en la que solo cambia la instrucción final.
+
+% Fuente: MolmoPointPointing/prompts/plane/v02_molmopoint_single_top.txt
+\begin{tcolorbox}[promptbox={plane\_v02\_molmopoint — vista única, top}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant plane of reflective symmetry.
+
+\smallskip
+Your task is to identify two points that lie DIRECTLY ON the symmetry plane, where the plane intersects the object's visible surface. Look for the visible "seam" or "spine" that divides the two mirror halves.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry plane (on the visible dividing boundary between the two mirror halves). \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral sides — they must be on the central dividing seam. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Point to the top of the seam.
+}
+\end{tcolorbox}
+
+% Fuente: MolmoPointPointing/prompts/plane/v02_molmopoint_single_bottom.txt
+\begin{tcolorbox}[promptbox={plane\_v02\_molmopoint — vista única, bottom}]
+{\small\raggedright\sloppy
+You are given ONE image of a 3D object.
+
+\smallskip
+The object has ONE dominant plane of reflective symmetry.
+
+\smallskip
+Your task is to identify two points that lie DIRECTLY ON the symmetry plane, where the plane intersects the object's visible surface. Look for the visible "seam" or "spine" that divides the two mirror halves.
+
+\smallskip
+IMPORTANT RULES: \\
+- Both points MUST lie ON the symmetry plane (on the visible dividing boundary between the two mirror halves). \\
+- The two points MUST be as far apart vertically as possible. \\
+- Both points MUST lie on the visible object surface. \\
+- Do NOT place points on the lateral sides — they must be on the central dividing seam. \\
+- Do NOT collapse both points to the same location.
+
+\smallskip
+Point to the bottom of the seam.
+}
+\end{tcolorbox}
+
+\promptsec{\texttt{plane\_v02\_molmopoint\_frase} — Una frase}
+
+\textit{Estrategia}: usa una sola frase de contexto y una consulta por extremo de la costura, igual que \texttt{axis\_v04\_molmopoint}.
+
+% Fuente: MolmoPointPointing/prompts/plane/v02_molmopoint_frase_single_top.txt
+\begin{tcolorbox}[promptbox={plane\_v02\_molmopoint\_frase — vista única, top}]
+{\small\raggedright\sloppy
+The object has one dominant plane of reflective symmetry. Point to the top of the seam.
+}
+\end{tcolorbox}
+
+% Fuente: MolmoPointPointing/prompts/plane/v02_molmopoint_frase_single_bottom.txt
+\begin{tcolorbox}[promptbox={plane\_v02\_molmopoint\_frase — vista única, bottom}]
+{\small\raggedright\sloppy
+The object has one dominant plane of reflective symmetry. Point to the bottom of the seam.
+}
+\end{tcolorbox}
